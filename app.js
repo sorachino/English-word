@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '259'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '260'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -5024,8 +5024,20 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
     const segs = Array.isArray(pc.hl) ? pc.hl : [pc.hl];
     const low = pc.chunk.toLowerCase();
     let pos = 0, html = '';
+    // 前置詞などの短い語（on / of / to ...）が、decision や forced のような別の単語の途中に当たらないよう、単語の切れ目で探す
+    const findWord = (needle, from) => {
+      let i = low.indexOf(needle, from);
+      while (i >= 0) {
+        const before = i === 0 ? '' : low[i - 1], after = low[i + needle.length] || '';
+        const okStart = !/[a-z]/.test(needle[0]) || !/[a-z]/.test(before);
+        const okEnd = !/[a-z]/.test(needle[needle.length - 1]) || !/[a-z]/.test(after);
+        if (okStart && okEnd) return i;
+        i = low.indexOf(needle, i + 1);
+      }
+      return low.indexOf(needle, from); // 単語の切れ目で見つからなければ従来どおり
+    };
     for (const s of segs) {
-      const i = low.indexOf(String(s).toLowerCase(), pos);
+      const i = findWord(String(s).toLowerCase(), pos);
       if (i < 0) continue;
       html += escHtml(pc.chunk.slice(pos, i)) + '<b class="hl">' + escHtml(pc.chunk.slice(i, i + s.length)) + '</b>';
       pos = i + s.length;

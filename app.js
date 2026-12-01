@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '260'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '261'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -546,6 +546,22 @@ function srsDuePool(words) {
     const s = srsScore(wordKey(w));
     return s !== null && s <= 0;
   });
+}
+// 復習間隔の段階バー。次の出題までの間隔 1→2→4→8→16→32→60日 の7段階。reps（連続正解回数）が段階。
+// 不正解で0に戻る。ヒントを使った正解は間隔を据え置くので段階も進まない
+const SRS_LEVELS = 7;
+function srsBarHtml(entry) {
+  const lv = Math.min(SRS_LEVELS, Math.max(0, (entry && entry.reps) || 0));
+  const dots = Array.from({ length: SRS_LEVELS }, (_, i) => `<span class="srs-dot${i < lv ? ' on' : ''}"></span>`).join('');
+  const days = entry && entry.interval ? entry.interval : 1;
+  return `<span class="srs-bar-label">復習の段階</span><span class="srs-dots" aria-hidden="true">${dots}</span><span class="srs-bar-next">${lv}/${SRS_LEVELS}・次は${days}日後</span>`;
+}
+function showSrsBar(elId, entry) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.innerHTML = srsBarHtml(entry);
+  el.setAttribute('aria-label', `復習の段階 ${Math.min(SRS_LEVELS, (entry && entry.reps) || 0)}/${SRS_LEVELS}`);
+  el.hidden = false;
 }
 function srsNewPool(words) {
   return words.filter(w => isNewWord(wordKey(w)));
@@ -1220,6 +1236,7 @@ function showQuestion() {
   document.getElementById('choice-grid').innerHTML = '';
   document.getElementById('stamp-result').hidden = true;
   document.getElementById('stamp-result').innerHTML = '';
+  document.getElementById('srs-bar').hidden = true;
   document.getElementById('reveal-box').hidden = true;
   document.getElementById('reveal-wrong-info').hidden = true;
   document.getElementById('mark-wrong-btn').hidden = true;
@@ -1825,6 +1842,7 @@ function finishQuestion(ok, method, delay, userAnswer) {
     stamp.hidden = false;
     stamp.innerHTML = `<div class="stamp ${ok ? 'ok' : 'ng'}">${ok ? '正解' : '不正解'}</div>`;
     reveal.hidden = false;
+    showSrsBar('srs-bar', loadSrs()[key]);
     document.getElementById('pv-q-hint').textContent = '';
     if (q.chunk) { const sp = document.getElementById('pv-q-speak'); sp.hidden = false; sp.dataset.text = q.chunk.en; }
     if (quizState.mode === 'reverse' && q.chunk) document.getElementById('ja-preview').textContent = q.chunk.ja;
@@ -3890,6 +3908,7 @@ function markCurrentAsWrong() {
 
   // 復習間隔も「間違えた」扱いに戻す（正解で伸ばした間隔をリセット）
   updateSrs(key, false, false);
+  showSrsBar('srs-bar', loadSrs()[key]);
 
   const last = quizState.results[quizState.results.length - 1];
   if (last && last.verb === verb && last.ok) {
@@ -4959,6 +4978,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
     const q = idiomQuizState.questions[idiomQuizState.idx];
     document.getElementById('idiom-stamp-result').hidden = true;
     document.getElementById('idiom-stamp-result').innerHTML = '';
+    document.getElementById('idiom-srs-bar').hidden = true;
     document.getElementById('idiom-reveal-box').hidden = true;
     document.getElementById('idiom-q-idx').textContent = idiomQuizState.idx + 1;
     document.getElementById('idiom-q-total').textContent = idiomQuizState.questions.length;
@@ -5239,6 +5259,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
       const etymEl = document.getElementById('idiom-reveal-etym');
       if (q.item.etymology) { etymEl.innerHTML = etymHtml(q.item.etymology, ''); etymEl.hidden = false; }
       else { etymEl.innerHTML = ''; etymEl.hidden = true; }
+      showSrsBar('idiom-srs-bar', loadJSON(LS_IDIOM_SRS, {})[key]);
       document.getElementById('idiom-reveal-box').hidden = false;
 
       const markWrongBtn = document.getElementById('idiom-mark-wrong-btn');
@@ -5267,6 +5288,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
 
     recordIdiomResult(key, false);
     updateIdiomSrs(key, false);
+    showSrsBar('idiom-srs-bar', loadJSON(LS_IDIOM_SRS, {})[key]);
     pushIdiomStateToCloud(key);
 
     q.correct = false;

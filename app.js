@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '261'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '262'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -331,6 +331,7 @@ function makeQuestions(picks, words) {
     questions.push({
       word: w, answer: verb, questionHtml: blanked.html, full: blanked.full, ja: blanked.ja, usedEx: blanked.usedEx,
       chunk,
+      exHl: chunk ? null : highlightVerbInChunk(blanked.full, w.verb), // チャンクが無い語は、逆方向で例文そのものを問題として出す
       meaning: w.meaning, def: w.def, note: w.note, choices, meaningChoices,
       resolved: false, method: null, // 'first' | 'hint' | 'choice' | 'wrong'
       hintShown: false,
@@ -1214,17 +1215,18 @@ function showQuestion() {
     speak(q.full);
   } else if (quizState.mode === 'reverse') {
     if (q.chunk) document.getElementById('question-text').innerHTML = '<span class="pv-chunk">' + q.chunk.hlHtml + '</span>';
+    else if (q.exHl) document.getElementById('question-text').innerHTML = '<span class="pv-chunk">' + q.exHl + '</span>';
     else document.getElementById('question-text').textContent = q.answer;
     replayBtn.hidden = true;
-    speak(q.chunk ? q.chunk.en : q.answer); // 英文が問題として見えているときだけ自動で読み上げる
+    speak(q.chunk ? q.chunk.en : (q.exHl ? q.full : q.answer)); // 英文が問題として見えているときだけ自動で読み上げる
   } else {
     document.getElementById('question-text').innerHTML = q.chunk ? '<span class="pv-chunk">' + q.chunk.blankHtml + '</span>' : q.questionHtml;
     replayBtn.hidden = true;
   }
   // 英文が問題として見えている（逆方向）ときだけ、英文の再生ボタンを出す。通常方向は解答後に出す
   const pvSpeak = document.getElementById('pv-q-speak');
-  pvSpeak.hidden = !(q.chunk && quizState.mode === 'reverse');
-  pvSpeak.dataset.text = q.chunk ? q.chunk.en : '';
+  pvSpeak.hidden = !((q.chunk || q.exHl) && quizState.mode === 'reverse');
+  pvSpeak.dataset.text = q.chunk ? q.chunk.en : (q.exHl ? q.full : '');
   document.getElementById('ja-preview').textContent =
     (quizState.mode === 'reverse' || quizState.mode === 'listening') ? '' : (q.chunk ? q.chunk.ja : q.ja);
   document.getElementById('answer-input').placeholder = quizState.mode === 'reverse' ? '意味を日本語で入力' : '句動詞を入力';
@@ -1845,7 +1847,7 @@ function finishQuestion(ok, method, delay, userAnswer) {
     showSrsBar('srs-bar', loadSrs()[key]);
     document.getElementById('pv-q-hint').textContent = '';
     if (q.chunk) { const sp = document.getElementById('pv-q-speak'); sp.hidden = false; sp.dataset.text = q.chunk.en; }
-    if (quizState.mode === 'reverse' && q.chunk) document.getElementById('ja-preview').textContent = q.chunk.ja;
+    if (quizState.mode === 'reverse' && (q.chunk || q.exHl)) document.getElementById('ja-preview').textContent = q.chunk ? q.chunk.ja : q.ja;
     document.getElementById('answer-form').hidden = true;
     document.getElementById('submit-btn').hidden = true;
     document.getElementById('choice-grid').hidden = true;

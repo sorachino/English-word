@@ -725,3 +725,10 @@ select{
 /* 別語義の注：押すと同じ表記の別の語義を開く */
 .note-sense{cursor:pointer;}
 .note-sense-arrow{display:inline-block;margin-left:.3em;font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}
+
+/* 復習間隔の段階バー（解答後の問題カード内） */
+.srs-bar{display:flex; align-items:center; gap:8px; margin-top:12px; font-size:12px; color:var(--ink-soft); flex-wrap:wrap;}
+.srs-dots{display:inline-flex; gap:4px;}
+.srs-dot{width:11px; height:11px; border-radius:50%; background:#d9d2c3; display:inline-block;}
+.srs-dot.on{background:#c99a35;}
+.srs-bar-next{margin-left:auto; font-variant-numeric:tabular-nums;}

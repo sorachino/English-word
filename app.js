@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '265'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '267'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -4609,6 +4609,9 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
     el.addEventListener('change', () => { localStorage.setItem(key, el.value); if (onChange) onChange(); });
   }
 
+  // 起動時（クイズ内容が熟語のまま再読み込みしたとき）にも使うので、参照より前で定義する
+  const LS_IDIOM_KIMON = 'pv_idiom_kimon';
+
   // ---------- クイズタブ：出題内容の切り替え ----------
   let quizContent = localStorage.getItem('pv_quiz_content') || 'pv';
   function refreshQuizContentUI() {
@@ -4863,7 +4866,6 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
   }
 
   // ---------- 熟語の鬼門とおまかせミックス（句動詞と同じ仕組み・定義も共通） ----------
-  const LS_IDIOM_KIMON = 'pv_idiom_kimon';
   function loadIdiomKimon() { return loadJSON(LS_IDIOM_KIMON, {}); }
   function syncIdiomKimonRegistry() {
     const answered = loadJSON(LS_IDIOM_ANSWERED, {});

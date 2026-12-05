@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '267'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '269'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -2249,6 +2249,7 @@ function wordItemEl(w) {
       </div>
     </div>
     <div class="wi-meaning">${escHtml(w.meaning || '')}</div>
+    ${w.video ? `<div class="wi-video">🎬 ${escHtml(w.video)}</div>` : ''}
     <div class="wi-detail">
       <div class="wi-answer-stats">${answerStatsHtml(trackKey)}</div>
       ${w.nuance ? `<div class="reveal-nuance">💡 ${escHtml(w.nuance)}${altHtml(w)}</div>` : ''}
@@ -4774,6 +4775,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
           </div>
         </div>
         <div class="wi-meaning">${escHtml(it.meaning)}</div>
+        ${it.video ? `<div class="wi-video">🎬 ${escHtml(it.video)}</div>` : ''}
         <div class="wi-detail">
           <div class="wi-answer-stats">${idiomAnswerStatsHtml(key)}</div>
           ${it.nuance ? `<div class="reveal-nuance">💡 ${escHtml(it.nuance)}</div>` : ''}

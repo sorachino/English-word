@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '272'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '273'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -2194,7 +2194,7 @@ document.addEventListener('click', e => {
 }, true);
 const altHtml = w => (w.alt ? `<div class="nuance-alt">🔁 ${altLabel(w)}：${escHtml(w.alt)}</div>` : '');
 const altLabel = w => (w.freq === 'low' ? 'もっとよく使う言い方' : 'ほかによく使う言い方');
-const FREQ_LABEL = { high: '頻度:高', mid: '頻度:中', low: '頻度:低' };
+const FREQ_LABEL = { high: 'A1〜A2', mid: 'B1〜B2', low: 'C1〜C2' };
 // kind: 'pv' | 'id'、no: データの番号。押すと、その語の頻度の根拠（freqWhy）を出す
 const freqBadgeHtml = (f, kind, no) => FREQ_LABEL[f] ? `<span class="wi-freq wi-freq-${f} wi-freq-tap" role="button" tabindex="0" data-fq-kind="${kind || ''}" data-fq-no="${no == null ? '' : no}">${FREQ_LABEL[f]}</span>` : '';
 // 比較の行の末尾に「を使う」を足す（末尾の（くだけた言い方）などの補足は、その後ろに置く）

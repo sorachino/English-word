@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '272'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '274'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1782,7 +1782,7 @@ function finishQuestion(ok, method, delay, userAnswer) {
   document.getElementById('reveal-verb').textContent = q.answer;
   document.getElementById('reveal-meaning').textContent = q.meaning || '';
   const rf = document.getElementById('reveal-freq');
-  rf.innerHTML = freqBadgeHtml(q.word.freq, 'pv', q.word.no); rf.hidden = !rf.innerHTML;
+  rf.innerHTML = freqBadgeHtml(q.word.freq, 'pv', q.word.no, q.word.cefr); rf.hidden = !rf.innerHTML;
   document.getElementById('reveal-answer-stats').innerHTML = answerStatsHtml(key);
   document.getElementById('reveal-sentence').textContent = q.full;
   document.getElementById('reveal-speak-btn').dataset.text = q.full || '';
@@ -1961,7 +1961,7 @@ function renderDoneDetail() {
     ${markHtml}
     <div class="reveal-box dd-reveal">
       <div class="reveal-title-row"><div class="reveal-verb">${escHtml(it.verb)}</div>　　<div class="reveal-answer-stats">${answerStatsHtml(key)}</div></div>
-      ${freqBadgeHtml(w.freq, 'pv', w.no) ? `<div class="reveal-freq">${freqBadgeHtml(w.freq, 'pv', w.no)}</div>` : ''}
+      ${freqBadgeHtml(w.freq, 'pv', w.no, w.cefr) ? `<div class="reveal-freq">${freqBadgeHtml(w.freq, 'pv', w.no, w.cefr)}</div>` : ''}
       <div class="reveal-meaning">${escHtml(w.meaning || '')}</div>
       ${w.def ? `<div class="reveal-def">${escHtml(w.def)}</div>` : ''}
       ${w.nuance ? `<div class="reveal-nuance">💡 ${escHtml(w.nuance)}${altHtml(w)}</div>` : ''}
@@ -2194,9 +2194,13 @@ document.addEventListener('click', e => {
 }, true);
 const altHtml = w => (w.alt ? `<div class="nuance-alt">🔁 ${altLabel(w)}：${escHtml(w.alt)}</div>` : '');
 const altLabel = w => (w.freq === 'low' ? 'もっとよく使う言い方' : 'ほかによく使う言い方');
-const FREQ_LABEL = { high: '頻度:高', mid: '頻度:中', low: '頻度:低' };
-// kind: 'pv' | 'id'、no: データの番号。押すと、その語の頻度の根拠（freqWhy）を出す
-const freqBadgeHtml = (f, kind, no) => FREQ_LABEL[f] ? `<span class="wi-freq wi-freq-${f} wi-freq-tap" role="button" tabindex="0" data-fq-kind="${kind || ''}" data-fq-no="${no == null ? '' : no}">${FREQ_LABEL[f]}</span>` : '';
+const FREQ_LABEL = { high: 'A1〜A2', mid: 'B1〜B2', low: 'C1〜C2' };
+// kind: 'pv' | 'id'、no: データの番号。押すと、その語の根拠（freqWhy）を出す
+// 句動詞（pv）はCEFR難易度の単一レベル（cefr）を、熟語（id）は使用頻度の範囲表記を表示する
+const freqBadgeHtml = (f, kind, no, cefr) => {
+  const label = (kind === 'pv' && cefr) ? cefr : FREQ_LABEL[f];
+  return label ? `<span class="wi-freq wi-freq-${f} wi-freq-tap" role="button" tabindex="0" data-fq-kind="${kind || ''}" data-fq-no="${no == null ? '' : no}">${label}</span>` : '';
+};
 // 比較の行の末尾に「を使う」を足す（末尾の（くだけた言い方）などの補足は、その後ろに置く）
 function useTail(t) {
   const m = t.match(/^(.*?)(（[^（）]*）)?$/);
@@ -2207,7 +2211,7 @@ function showFreqWhy(kind, no) {
   const src = kind === 'id' ? (typeof IDIOM_DATA !== 'undefined' ? IDIOM_DATA : []) : allWords();
   const it = src.find(x => String(x.no) === String(no));
   if (!it || !it.freqWhy) return;
-  document.getElementById('freq-pop-title').innerHTML = `<span class="freq-pop-name">${escHtml(kind === 'id' ? it.phrase : baseForm(it.verb))}</span>${freqBadgeHtml(it.freq)}`;
+  document.getElementById('freq-pop-title').innerHTML = `<span class="freq-pop-name">${escHtml(kind === 'id' ? it.phrase : baseForm(it.verb))}</span>${freqBadgeHtml(it.freq, kind, it.no, it.cefr)}`;
   // 「。ただし〜」の前で改行し、「ふだんの言い方」と「この表現を使う場面」を分けて読みやすくする
   const fw = it.freqWhy, ti = fw.indexOf('。ただし');
   let why = fw;
@@ -2215,7 +2219,10 @@ function showFreqWhy(kind, no) {
     const scene = fw.slice(ti + 4), k = scene.lastIndexOf('は、');
     why = fw.slice(0, ti + 1) + '\n\nただし' + (k >= 0 ? scene.slice(0, k) + '\n→ ' + useTail(scene.slice(k + 2)) : scene);
   }
-  document.getElementById('freq-pop-body').textContent = why;
+  const head = kind === 'id'
+    ? '使用頻度: ' + (FREQ_LABEL[it.freq] || '') + '\n\n'
+    : (it.cefr ? 'CEFR難易度: ' + it.cefr + '（使用頻度: ' + (FREQ_LABEL[it.freq] || '') + '）\n\n' : '');
+  document.getElementById('freq-pop-body').textContent = head + why;
   document.getElementById('freq-pop').hidden = false;
 }
 // 頻度バッジは、一覧・解説カード・詳細のどこでも同じ動きにする（一覧の行を開く動きより先に受ける）
@@ -2242,7 +2249,7 @@ function wordItemEl(w) {
   const marked = loadMarked().has(verbKey);
   div.innerHTML = `
     <div class="wi-head">
-      <div><span class="wi-verb">${escHtml(baseForm(w.verb))}</span>${w.mine ? '<span class="wi-badge-mine">マイ単語</span>' : ''}${freqBadgeHtml(w.freq, 'pv', w.no)}</div>
+      <div><span class="wi-verb">${escHtml(baseForm(w.verb))}</span>${w.mine ? '<span class="wi-badge-mine">マイ単語</span>' : ''}${freqBadgeHtml(w.freq, 'pv', w.no, w.cefr)}</div>
       <div class="wi-right">
         <button class="wi-mark${marked ? ' on' : ''}" type="button" aria-label="マーク">${marked ? '★' : '☆'}</button>
         <span class="wi-stage">${w.mine ? 'MY' : 'ST.' + w.stage}</span>

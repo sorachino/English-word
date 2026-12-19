@@ -734,3 +734,6 @@ select{
 .srs-bar-next{margin-left:auto; font-variant-numeric:tabular-nums;}
 
 .srs-dot.lost{background:transparent; box-shadow:inset 0 0 0 1.5px #c99a35;}
+
+/* 辞書カードの動画タグ（参考にした動画のタイトル） */
+.wi-video{margin-top:4px; font-size:11px; color:var(--ink-soft); line-height:1.4;}

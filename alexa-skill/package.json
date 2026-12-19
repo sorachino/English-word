@@ -1,0 +1,1 @@
+{"description":"句動詞クイズ Alexaカスタムスキル（english-wordアプリとFirebaseで連動）","engines":{"node":">=18"},"name":"phrasal-verb-quiz-alexa-skill","private":true,"scripts":{"generate":"node scripts/generate-words.js","test":"node test/test.js"},"version":"1.0.0"}

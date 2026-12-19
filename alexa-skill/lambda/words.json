@@ -1,0 +1,4124 @@
+[
+ {
+  "no": 1,
+  "verb": "drop by",
+  "meaning": "ちょっと立ち寄る",
+  "ex": "I was in the neighborhood, so I dropped by your place — but nobody was home.",
+  "cefr": "A1",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 2,
+  "verb": "come over",
+  "meaning": "（自分のところへ）来る、遊びに来る",
+  "ex": "My internet's down. Mind if I come over to use yours?",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 3,
+  "verb": "look for",
+  "meaning": "探す",
+  "ex": "I've been looking for my glasses for ten minutes — and they're on my head.",
+  "cefr": "A1",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 4,
+  "verb": "get on",
+  "meaning": "（バス・電車・飛行機に）乗る",
+  "ex": "She got on the wrong bus and ended up two towns away.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 5,
+  "verb": "get in",
+  "meaning": "（車などに）乗り込む、中に入る",
+  "ex": "The dog wouldn't get in the car no matter how much we coaxed it.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 6,
+  "verb": "get off",
+  "meaning": "（バス・電車などから）降りる",
+  "ex": "I got off one stop too early and had to walk the rest of the way.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 7,
+  "verb": "clean up",
+  "meaning": "きれいに片づける、掃除する",
+  "ex": "My roommate finally cleaned up his side of the room after three weeks.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 1
+ },
+ {
+  "no": 8,
+  "verb": "look up",
+  "meaning": "（辞書などで）調べる",
+  "ex": "I looked up the word so many times I finally just memorized it.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 9,
+  "verb": "put on",
+  "meaning": "身につける、着る",
+  "ex": "It was freezing, so I put on every jacket I owned.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 10,
+  "verb": "take off",
+  "meaning": "脱ぐ",
+  "ex": "He took off his shoes at the door without even being asked.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 11,
+  "verb": "come back",
+  "meaning": "戻ってくる、帰ってくる",
+  "ex": "I left my umbrella at the café and had to come back for it.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 12,
+  "verb": "go back",
+  "meaning": "戻る、帰る（元いた場所へ）",
+  "ex": "Halfway to the station, I realized I forgot my ticket and had to go back home.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 13,
+  "verb": "come up with",
+  "meaning": "（案・解決策を）思いつく",
+  "ex": "We brainstormed for an hour before someone finally came up with a decent name.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 14,
+  "verb": "hang up",
+  "meaning": "電話を切る",
+  "ex": "She got so angry mid-call that she just hung up on me.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 15,
+  "verb": "go for",
+  "meaning": "（〜を）選ぶ、〜にする",
+  "ex": "Between the two options, I'll go for the cheaper one every time.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 16,
+  "verb": "run away",
+  "meaning": "逃げる、家出する",
+  "ex": "The cat ran away the moment the vacuum cleaner turned on.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 17,
+  "verb": "move in",
+  "meaning": "引っ越してくる、入居する",
+  "ex": "They just moved in next door, and their moving truck blocked our driveway all day.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 18,
+  "verb": "move out",
+  "meaning": "引っ越して出ていく、退去する",
+  "ex": "The tenants moved out overnight, leaving the fridge completely empty.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 19,
+  "verb": "show up",
+  "meaning": "現れる、姿を見せる",
+  "ex": "He promised to show up at seven, and at nine we were still waiting.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 20,
+  "verb": "turn up",
+  "meaning": "ひょっこり現れる、（なくし物が）出てくる",
+  "ex": "I thought I'd lost my wallet forever, but it turned up under the couch.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 21,
+  "verb": "come up",
+  "meaning": "（話題・用事が）出てくる、急に入る",
+  "ex": "Right before the deadline, a huge problem came up that nobody had planned for.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 22,
+  "verb": "put off",
+  "meaning": "先延ばしにする、後回しにする",
+  "ex": "We kept putting off the dentist appointment until the toothache got unbearable.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 23,
+  "verb": "come in",
+  "meaning": "入ってくる",
+  "ex": "She knocked twice, then just let herself come in without waiting for an answer.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 24,
+  "verb": "stay in",
+  "meaning": "家にいる、外出しない",
+  "ex": "It rained all weekend, so we just stayed in and watched movies.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 25,
+  "verb": "take on",
+  "meaning": "（仕事・責任を）引き受ける",
+  "ex": "Nobody else wanted the project, so I ended up taking it on myself.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 1
+ },
+ {
+  "no": 26,
+  "verb": "move on",
+  "meaning": "次に進む、気持ちを切り替える",
+  "ex": "It took months, but she finally moved on after the breakup.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 1
+ },
+ {
+  "no": 27,
+  "verb": "give up",
+  "meaning": "あきらめる、やめる",
+  "ex": "After the third failed attempt, he just gave up and went home.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 28,
+  "verb": "get to",
+  "meaning": "〜に着く",
+  "ex": "If we leave now, we should get to the airport with time to spare.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 29,
+  "verb": "keep up",
+  "meaning": "遅れないようについていく",
+  "ex": "He walks so fast that I have to jog just to keep up.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 30,
+  "verb": "hold down",
+  "meaning": "（仕事を）続ける、押さえつける",
+  "ex": "Even with two kids, she managed to hold down a full-time job.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 1
+ },
+ {
+  "no": 31,
+  "verb": "hand in",
+  "meaning": "出す、提出する",
+  "ex": "I handed in my essay ten minutes before the deadline, heart pounding.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 32,
+  "verb": "get away",
+  "meaning": "逃げる、（休暇で）出かける",
+  "ex": "The prisoner got away by hiding in the back of a delivery truck.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 33,
+  "verb": "go ahead",
+  "meaning": "先に進める、（許可して）どうぞ",
+  "ex": "The manager just nodded and said, \"Go ahead, I trust your judgment.\"",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 34,
+  "verb": "come from",
+  "meaning": "〜の出身だ、〜から来ている",
+  "ex": "Judging by his accent, I'd guess he comes from somewhere in the south.",
+  "cefr": "A1",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 35,
+  "verb": "go together",
+  "meaning": "合う、似合う",
+  "ex": "Those two colors really don't go together, but somehow the outfit works.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 36,
+  "verb": "get into",
+  "meaning": "中に入る／〜にハマる",
+  "ex": "After watching one documentary, he got into astronomy and never stopped.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 1
+ },
+ {
+  "no": 37,
+  "verb": "put up",
+  "meaning": "（看板・テントなどを）立てる、張る",
+  "ex": "It took all afternoon to put up the tent in the wind.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 38,
+  "verb": "go away",
+  "meaning": "あっちへ行く、（症状などが）なくなる",
+  "ex": "I told him to just go away, but he kept following me anyway.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 39,
+  "verb": "go down",
+  "meaning": "下がる、（日が）沈む",
+  "ex": "Stock prices went down the moment the news broke.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 40,
+  "verb": "get behind",
+  "meaning": "遅れる、たまっていく",
+  "ex": "He's always getting behind on rent, then scrambling to catch up.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 41,
+  "verb": "go out",
+  "meaning": "外出する、出かける",
+  "ex": "It was too nice a day to stay inside, so we went out for a walk.",
+  "cefr": "A1",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 42,
+  "verb": "go up to",
+  "meaning": "〜のところへ行く、近寄る",
+  "ex": "A stranger went up to her and asked if they'd met before.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 43,
+  "verb": "turn on",
+  "meaning": "（電源・明かりを）つける",
+  "ex": "I fumbled in the dark trying to turn on the light.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 44,
+  "verb": "turn off",
+  "meaning": "（電源・明かりを）消す",
+  "ex": "Please turn off your phone before the movie starts.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 45,
+  "verb": "run into",
+  "meaning": "偶然会う／（問題に）ぶつかる",
+  "ex": "I ran into my old roommate at the grocery store, of all places.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 46,
+  "verb": "put away",
+  "meaning": "片づける、しまう",
+  "ex": "After the party, we spent an hour putting away all the chairs.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 47,
+  "verb": "turn out",
+  "meaning": "結局〜になる、〜だとわかる",
+  "ex": "The trip that sounded like a disaster turned out to be the best one yet.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 48,
+  "verb": "look up to",
+  "meaning": "尊敬する",
+  "ex": "She's always looked up to her older sister, even as an adult.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 49,
+  "verb": "ask for",
+  "meaning": "頼む、求める",
+  "ex": "The toddler kept asking for one more cookie until we gave in.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 1
+ },
+ {
+  "no": 50,
+  "verb": "shut up",
+  "meaning": "黙る",
+  "ex": "The teacher told the noisy kids to shut up, then immediately felt bad about it.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 51,
+  "verb": "throw away",
+  "meaning": "捨てる",
+  "ex": "I almost threw away the receipt, and of course that's the one I needed for the refund.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 1
+ },
+ {
+  "no": 53,
+  "verb": "freshen up",
+  "meaning": "さっぱりする、身だしなみを整える",
+  "ex": "I splashed some cold water on my face to freshen up before the interview.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 54,
+  "verb": "check in",
+  "meaning": "チェックインする、受付を済ませる",
+  "ex": "We couldn't check in until three, so we left our bags at the front desk.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 55,
+  "verb": "check out",
+  "meaning": "チェックアウトする",
+  "ex": "We overslept and had to check out in a total panic.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 56,
+  "verb": "pick out",
+  "meaning": "選ぶ、選び出す",
+  "ex": "It took forever, but she finally picked out a dress for the wedding.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 57,
+  "verb": "get together",
+  "meaning": "集まる",
+  "ex": "The old classmates get together every year on the same weekend in July.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 58,
+  "verb": "go through",
+  "meaning": "ひと通り見る／（つらい経験を）くぐり抜ける",
+  "ex": "I went through the contract twice before I noticed the hidden fee.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 59,
+  "verb": "put down",
+  "meaning": "下に置く",
+  "ex": "She put down her phone the second the baby started crying.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 60,
+  "verb": "try on",
+  "meaning": "試着する",
+  "ex": "He tried on five shirts before settling on the plain white one.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 2
+ },
+ {
+  "no": 61,
+  "verb": "hold on",
+  "meaning": "少し待つ、電話を切らずに待つ",
+  "ex": "Hold on a second, I think I hear someone at the door.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 62,
+  "verb": "give out",
+  "meaning": "（無料サンプルなどを）配る",
+  "ex": "Volunteers gave out free water bottles to everyone in the marathon.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 63,
+  "verb": "pick up",
+  "meaning": "拾い上げる／車で迎えに行く",
+  "ex": "I bent down to pick up a coin and hit my head on the table.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 2
+ },
+ {
+  "no": 64,
+  "verb": "fall over",
+  "meaning": "つまずいて転ぶ",
+  "ex": "He fell over his own shoelaces right in front of the whole class.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 65,
+  "verb": "get up",
+  "meaning": "起きる、立ち上がる",
+  "ex": "I hit snooze three times before I finally got up.",
+  "cefr": "A1",
+  "freq": "high",
+  "stage": 2
+ },
+ {
+  "no": 66,
+  "verb": "run out of",
+  "meaning": "〜を切らす、使い果たす",
+  "ex": "We ran out of milk again, so cereal for breakfast is off the table.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 67,
+  "verb": "walk out",
+  "meaning": "途中で出ていく、席を立つ",
+  "ex": "The meeting got so boring that two people quietly walked out.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 68,
+  "verb": "catch up",
+  "meaning": "追いつく、遅れを取り戻す",
+  "ex": "I had to skip a whole week of classes, and it took ages to catch up.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 69,
+  "verb": "work out",
+  "meaning": "うまくいく／運動する",
+  "ex": "Against all odds, the risky plan actually worked out.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 70,
+  "verb": "turn back",
+  "meaning": "引き返す",
+  "ex": "Halfway up the mountain, the storm forced us to turn back.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 71,
+  "verb": "go after",
+  "meaning": "追いかける、（目標を）狙う",
+  "ex": "He quit his stable job to go after his dream of acting.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 72,
+  "verb": "stand up",
+  "meaning": "立ち上がる",
+  "ex": "The whole audience stood up and applauded the moment the song ended.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 2
+ },
+ {
+  "no": 73,
+  "verb": "speak up",
+  "meaning": "大きな声で話す、思い切って意見を言う",
+  "ex": "She was too shy to speak up, even though she had the best idea.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 74,
+  "verb": "pass on",
+  "meaning": "（情報を）伝える、回す",
+  "ex": "Can you pass on this message to the rest of the team?",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 75,
+  "verb": "come along",
+  "meaning": "一緒に来る／進展する",
+  "ex": "We invited him to come along, and he ended up being the funniest one there.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 76,
+  "verb": "come up",
+  "meaning": "（機会・話が）出てくる、生じる",
+  "ex": "A last-minute opportunity came up, so we changed our whole schedule.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 2
+ },
+ {
+  "no": 77,
+  "verb": "stand out",
+  "meaning": "目立つ、際立つ",
+  "ex": "Her bright red coat made her stand out in the crowd immediately.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 78,
+  "verb": "go over to",
+  "meaning": "〜へ移動する、〜側につく",
+  "ex": "Midway through the debate, one panelist went over to the other side.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 2
+ },
+ {
+  "no": 79,
+  "verb": "head to",
+  "meaning": "〜へ向かう",
+  "ex": "We need to head to the airport by six at the latest.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 80,
+  "verb": "look around",
+  "meaning": "見て回る",
+  "ex": "Feel free to look around; there's no obligation to buy anything.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 81,
+  "verb": "get through",
+  "meaning": "やり遂げる、乗り切る",
+  "ex": "It was a brutal exam, but somehow I got through it.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 2
+ },
+ {
+  "no": 82,
+  "verb": "turn in",
+  "meaning": "出す、提出する／寝る",
+  "ex": "I turned in my badge and keys on my very last day.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 2
+ },
+ {
+  "no": 83,
+  "verb": "get along",
+  "meaning": "仲良くやる、うまくやっていく",
+  "ex": "Even though they argue constantly, the roommates somehow get along.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 84,
+  "verb": "fool around",
+  "meaning": "ふざける、だらだらする",
+  "ex": "Instead of studying, they just fooled around on their phones all evening.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 85,
+  "verb": "give back",
+  "meaning": "返す、返却する",
+  "ex": "I borrowed his ladder and finally gave it back a month later.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 2
+ },
+ {
+  "no": 86,
+  "verb": "find out",
+  "meaning": "知る、突き止める",
+  "ex": "It took a private investigator three weeks to find out the truth.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 2
+ },
+ {
+  "no": 87,
+  "verb": "show off",
+  "meaning": "見せびらかす、自慢する",
+  "ex": "He couldn't resist showing off his new watch to everyone at the party.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 88,
+  "verb": "call back",
+  "meaning": "折り返し電話する",
+  "ex": "I missed her call, so I called back as soon as I could.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 2
+ },
+ {
+  "no": 89,
+  "verb": "go off",
+  "meaning": "（警報などが）鳴る、（機器が）止まる",
+  "ex": "The fire alarm went off at 3 a.m. for absolutely no reason.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 90,
+  "verb": "go with",
+  "meaning": "〜に合う／〜を選ぶ",
+  "ex": "That scarf really goes with your coat.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 91,
+  "verb": "stay together",
+  "meaning": "一緒にいる、離れずにいる",
+  "ex": "Through every hardship, the two of them managed to stay together.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 92,
+  "verb": "get around",
+  "meaning": "（あちこち）移動する／（噂が）広まる",
+  "ex": "He's lived here so long that he can get around the city with his eyes closed.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 93,
+  "verb": "get to",
+  "meaning": "〜するチャンスがある",
+  "ex": "After years of trying, she finally got to travel to Japan.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 94,
+  "verb": "listen up",
+  "meaning": "ちゃんと聞いて",
+  "ex": "The coach clapped twice and shouted, \"Listen up, everyone!\"",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 95,
+  "verb": "stand up",
+  "meaning": "（約束を）すっぽかす",
+  "ex": "He stood her up on their first date, and she never gave him a second chance.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 96,
+  "verb": "see off",
+  "meaning": "見送る",
+  "ex": "We waved from the platform as we saw her off on the train.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 97,
+  "verb": "meet up",
+  "meaning": "待ち合わせて会う",
+  "ex": "Let's meet up at the café near the station around noon.",
+  "cefr": "A1",
+  "freq": "high",
+  "stage": 2
+ },
+ {
+  "no": 98,
+  "verb": "look back on",
+  "meaning": "振り返る",
+  "ex": "Looking back on it now, quitting that job was the best decision I ever made.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 99,
+  "verb": "give out",
+  "meaning": "なくなる、（機械が）ダメになる",
+  "ex": "Halfway through the marathon, the free water gave out completely.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 100,
+  "verb": "pay for",
+  "meaning": "〜の代金を払う、お金を出す",
+  "ex": "We split the bill, but he insisted on paying for dessert.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 2
+ },
+ {
+  "no": 101,
+  "verb": "put up",
+  "meaning": "（人を）泊める",
+  "ex": "They put us up for the night after our flight got cancelled.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 102,
+  "verb": "hang out",
+  "meaning": "ぶらぶら過ごす、一緒に時間を過ごす",
+  "ex": "We used to hang out at that diner every Friday after school.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 2
+ },
+ {
+  "no": 103,
+  "verb": "come around",
+  "meaning": "ふらっと来る／考えを変えて賛成する",
+  "ex": "She was against the plan at first, but she came around after seeing the numbers.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 3
+ },
+ {
+  "no": 104,
+  "verb": "take in",
+  "meaning": "理解する、頭に入れる",
+  "ex": "The lecture was so fast that I could barely take in half of it.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 3
+ },
+ {
+  "no": 105,
+  "verb": "try out",
+  "meaning": "試してみる",
+  "ex": "Before buying, I always try out the mattress by lying on it for ten minutes.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 3
+ },
+ {
+  "no": 106,
+  "verb": "turn into",
+  "meaning": "〜に変わる、〜になっていく",
+  "ex": "What started as a small argument turned into a full-blown fight.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 107,
+  "verb": "watch out",
+  "meaning": "気をつける、注意する",
+  "ex": "Watch out! That step is loose and someone already fell once.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 108,
+  "verb": "get together",
+  "meaning": "（物・情報を）まとめる",
+  "ex": "Can you get together all the receipts before the accountant arrives?",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 109,
+  "verb": "make from",
+  "meaning": "（原料）から作る",
+  "ex": "This bread is made from just flour, water, and salt.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 3
+ },
+ {
+  "no": 110,
+  "verb": "make of",
+  "meaning": "（材料）でできている",
+  "ex": "The old bridge is made of stone that's over two hundred years old.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 3
+ },
+ {
+  "no": 111,
+  "verb": "break up",
+  "meaning": "別れる／解散する",
+  "ex": "They broke up right before the trip they'd been planning for months.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 112,
+  "verb": "get back",
+  "meaning": "戻る、帰る",
+  "ex": "I won't get back until well after midnight tonight.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 3
+ },
+ {
+  "no": 113,
+  "verb": "bring up",
+  "meaning": "（話題を）持ち出す",
+  "ex": "I wasn't going to mention it, but she brought up the loan first.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 114,
+  "verb": "take out",
+  "meaning": "取り出す、持ち出す",
+  "ex": "He took out his notebook and started scribbling ideas immediately.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 115,
+  "verb": "give away",
+  "meaning": "ただであげる／（秘密を）漏らす",
+  "ex": "We're giving away all the furniture since the new apartment is smaller.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 116,
+  "verb": "look out",
+  "meaning": "注意する、用心する",
+  "ex": "Look out for scammers calling about your \"unpaid taxes.\"",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 117,
+  "verb": "keep away",
+  "meaning": "近づかない、遠ざける",
+  "ex": "The sign said to keep away from the edge of the cliff.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 118,
+  "verb": "fill up",
+  "meaning": "いっぱいにする、満席になる",
+  "ex": "The stadium filled up an hour before kickoff.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 119,
+  "verb": "work out",
+  "meaning": "計算する、割り出す",
+  "ex": "It took a whole afternoon to work out how much everyone owed.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 120,
+  "verb": "run over",
+  "meaning": "（車が）ひく／時間を超過する",
+  "ex": "We ran over on time during the meeting and missed our next appointment.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 121,
+  "verb": "tell off",
+  "meaning": "叱る、きつく注意する",
+  "ex": "The coach told the team off for showing up late to practice.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 122,
+  "verb": "turn up",
+  "meaning": "（音量・温度を）上げる",
+  "ex": "Could you turn up the volume? I can barely hear the movie.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 123,
+  "verb": "turn down",
+  "meaning": "（音量・温度を）下げる",
+  "ex": "Please turn down the heater; it's like a sauna in here.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 124,
+  "verb": "help out",
+  "meaning": "手伝う、助ける",
+  "ex": "A stranger stopped to help out when our car broke down.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 125,
+  "verb": "go over",
+  "meaning": "見直す、詳しく確認する",
+  "ex": "Let's go over the numbers one more time before the presentation.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 126,
+  "verb": "look forward to",
+  "meaning": "楽しみにする",
+  "ex": "I've been looking forward to this vacation for the whole year.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 127,
+  "verb": "get back",
+  "meaning": "取り戻す、返してもらう",
+  "ex": "I finally got back the money he'd owed me for three years.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 128,
+  "verb": "get around",
+  "meaning": "（問題・規則を）うまくかわす",
+  "ex": "There's a loophole that lets you get around the age restriction.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 129,
+  "verb": "go out with",
+  "meaning": "（人と）付き合う",
+  "ex": "They've been going out with each other since high school.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 130,
+  "verb": "make out of",
+  "meaning": "（材料）を使って作る",
+  "ex": "She made a whole costume out of cardboard boxes.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 131,
+  "verb": "make into",
+  "meaning": "〜に作り変える",
+  "ex": "We made the leftover vegetables into a big pot of soup.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 132,
+  "verb": "break up",
+  "meaning": "小分けにする、分ける",
+  "ex": "The teacher broke up the class into groups of four.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 133,
+  "verb": "bring back",
+  "meaning": "持ち帰る、返す／思い出させる",
+  "ex": "The smell of that candle brings back memories of my grandmother's house.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 3
+ },
+ {
+  "no": 134,
+  "verb": "take back",
+  "meaning": "返品する／（発言を）取り消す",
+  "ex": "I want to take back what I said earlier — I was wrong.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 135,
+  "verb": "pick up",
+  "meaning": "（技能・言語を）自然に身につける",
+  "ex": "Kids pick up new languages so much faster than adults do.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 136,
+  "verb": "make up",
+  "meaning": "でっちあげる、作り話をする",
+  "ex": "He made up an excuse about traffic, but everyone knew he overslept.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 137,
+  "verb": "come by",
+  "meaning": "立ち寄る／手に入れる",
+  "ex": "Good apartments like this one are hard to come by these days.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 3
+ },
+ {
+  "no": 138,
+  "verb": "put out",
+  "meaning": "（火・明かりを）消す",
+  "ex": "Firefighters took hours to put out the blaze.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 139,
+  "verb": "calm down",
+  "meaning": "落ち着く、落ち着かせる",
+  "ex": "Take a deep breath and calm down before you reply to that email.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 140,
+  "verb": "look after",
+  "meaning": "世話をする、面倒を見る",
+  "ex": "My neighbor looks after my plants whenever I travel.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 3
+ },
+ {
+  "no": 141,
+  "verb": "call up",
+  "meaning": "電話をかける",
+  "ex": "I called up an old friend I hadn't spoken to in a decade.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 142,
+  "verb": "turn to",
+  "meaning": "（人・物に）頼る",
+  "ex": "When things got hard, she always turned to her older brother for advice.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 143,
+  "verb": "go by",
+  "meaning": "（時が）過ぎる、通り過ぎる",
+  "ex": "The years went by so fast that I barely noticed my kids growing up.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 144,
+  "verb": "put down",
+  "meaning": "けなす、こきおろす",
+  "ex": "He has a bad habit of putting down other people's ideas in meetings.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 145,
+  "verb": "keep out",
+  "meaning": "入らせない、締め出す",
+  "ex": "A tall fence keeps stray animals out of the garden.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 146,
+  "verb": "stay up",
+  "meaning": "夜更かしする",
+  "ex": "We stayed up all night finishing the project the day before it was due.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 147,
+  "verb": "put back",
+  "meaning": "元の場所に戻す",
+  "ex": "Please put the milk back in the fridge when you're done.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 148,
+  "verb": "put in",
+  "meaning": "取りつける／（時間・労力を）つぎ込む",
+  "ex": "It took the plumber all day to put in the new water heater.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 149,
+  "verb": "stand for",
+  "meaning": "〜の略である、〜を表す",
+  "ex": "Nobody at the meeting could remember what the acronym stood for.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 150,
+  "verb": "pass out",
+  "meaning": "気を失う",
+  "ex": "The heat was so intense that one runner passed out near the finish line.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 151,
+  "verb": "check out",
+  "meaning": "調べる、確認してみる",
+  "ex": "Before you sign anything, check out the reviews online first.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 3
+ },
+ {
+  "no": 152,
+  "verb": "break into",
+  "meaning": "押し入る、忍び込む",
+  "ex": "Someone broke into the office over the weekend and took two laptops.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 153,
+  "verb": "open up",
+  "meaning": "開ける、オープンする",
+  "ex": "The new bakery on the corner just opened up last week.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 154,
+  "verb": "come around",
+  "meaning": "意識が戻る",
+  "ex": "It took the boxer almost a full minute to come around after the knockout.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 4
+ },
+ {
+  "no": 155,
+  "verb": "make up",
+  "meaning": "仲直りする",
+  "ex": "They fought for a week straight, but somehow made up by Sunday.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 156,
+  "verb": "open up",
+  "meaning": "心を開いて話す",
+  "ex": "It took a lot of trust for him to finally open up about his past.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 4
+ },
+ {
+  "no": 157,
+  "verb": "hang on",
+  "meaning": "少し待つ、持ちこたえる",
+  "ex": "Hang on, I need to grab my coat before we leave.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 158,
+  "verb": "pick on",
+  "meaning": "いじめる、目の敵にする",
+  "ex": "Kids used to pick on him for his accent, but he never let it show.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 159,
+  "verb": "stay away",
+  "meaning": "近寄らない",
+  "ex": "The vet told us to stay away from other dogs until the vaccine kicks in.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 4
+ },
+ {
+  "no": 160,
+  "verb": "keep in",
+  "meaning": "中にとどめておく、外に出さない",
+  "ex": "We kept the puppy in the yard so it wouldn't run into the street.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 161,
+  "verb": "take in",
+  "meaning": "だます",
+  "ex": "The scam artist took in dozens of investors before anyone noticed.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 162,
+  "verb": "call off",
+  "meaning": "中止する、取りやめる",
+  "ex": "The concert was called off at the last minute due to the storm.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 163,
+  "verb": "turn around",
+  "meaning": "向きを変える／（業績を）立て直す",
+  "ex": "Sales figures turned around completely after the new manager took over.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 164,
+  "verb": "get by",
+  "meaning": "何とかやっていく",
+  "ex": "On a student's budget, we somehow got by on rice and eggs for a month.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 165,
+  "verb": "bring in",
+  "meaning": "取り入れる、（人・お金を）呼び込む",
+  "ex": "The startup brought in a new investor to fund the next phase.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 4
+ },
+ {
+  "no": 166,
+  "verb": "put out",
+  "meaning": "外に出す",
+  "ex": "She put the cat out for the night after it scratched the couch again.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 4
+ },
+ {
+  "no": 168,
+  "verb": "fall down",
+  "meaning": "転ぶ、倒れる",
+  "ex": "He tripped on the rug and fell down right in the doorway.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 169,
+  "verb": "point out",
+  "meaning": "指摘する、指し示す",
+  "ex": "A colleague kindly pointed out the typo before I sent the email to the whole team.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 170,
+  "verb": "get out",
+  "meaning": "出る、抜け出す",
+  "ex": "He couldn't wait to get out of the dentist's chair.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 171,
+  "verb": "hold off",
+  "meaning": "待つ、先延ばしにする",
+  "ex": "We're holding off on the announcement until the contract is fully signed.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 4
+ },
+ {
+  "no": 172,
+  "verb": "give in",
+  "meaning": "折れる、言うことを聞く",
+  "ex": "After hours of arguing, he finally gave in and agreed to her plan.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 173,
+  "verb": "drop in",
+  "meaning": "ふらっと立ち寄る",
+  "ex": "An old friend just dropped in unannounced while I was still in pajamas.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 4
+ },
+ {
+  "no": 174,
+  "verb": "put in",
+  "meaning": "（申請などを）出す、申し込む",
+  "ex": "She put in her application the night before the deadline.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 175,
+  "verb": "push over",
+  "meaning": "押し倒す",
+  "ex": "The wrestler pushed his opponent over with one shove.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 4
+ },
+ {
+  "no": 176,
+  "verb": "figure out",
+  "meaning": "わかる、答えを出す",
+  "ex": "It took me a while to figure out why the code kept crashing.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 177,
+  "verb": "cheer up",
+  "meaning": "元気づける、元気を出す",
+  "ex": "Her friends threw a surprise party just to cheer her up.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 178,
+  "verb": "bring along",
+  "meaning": "一緒に連れて行く、持って行く",
+  "ex": "Do you mind if I bring along my little sister to the movie?",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 4
+ },
+ {
+  "no": 179,
+  "verb": "drop out",
+  "meaning": "学校をやめる、脱落する",
+  "ex": "He dropped out of college in his second year to start a company.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 181,
+  "verb": "pay back",
+  "meaning": "お金を返す",
+  "ex": "It'll take at least five years to pay back the student loans.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 182,
+  "verb": "make out",
+  "meaning": "（やっと）見える、読み取れる",
+  "ex": "Through the fog, I could barely make out the shape of the lighthouse.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 183,
+  "verb": "bring out",
+  "meaning": "発売する、（良さを）引き出す",
+  "ex": "The lab is about to bring out a new vaccine after years of testing.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 184,
+  "verb": "catch up",
+  "meaning": "近況を話す、情報を教え合う",
+  "ex": "We stayed on the phone for two hours just catching up.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 185,
+  "verb": "take down",
+  "meaning": "取り壊す、片づける",
+  "ex": "The old stadium was taken down to make room for a shopping mall.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 186,
+  "verb": "bring down",
+  "meaning": "下げる、引きずり下ろす",
+  "ex": "The scandal eventually brought down the entire cabinet.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 187,
+  "verb": "put out",
+  "meaning": "迷惑をかける、手間をかけさせる",
+  "ex": "I'm sorry to put you out, but could you drive me to the airport?",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 4
+ },
+ {
+  "no": 188,
+  "verb": "pull off",
+  "meaning": "やってのける、成功させる",
+  "ex": "Somehow he pulled off the entire presentation without any notes.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 4
+ },
+ {
+  "no": 189,
+  "verb": "pull over",
+  "meaning": "（車を）路肩に寄せて止める",
+  "ex": "A police officer pulled us over for a broken taillight.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 190,
+  "verb": "tag along",
+  "meaning": "くっついていく、同行する",
+  "ex": "My little brother insisted on tagging along to every party I went to.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 191,
+  "verb": "hold out",
+  "meaning": "持ちこたえる、もつ",
+  "ex": "The old battery held out much longer than we expected.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 192,
+  "verb": "brush up",
+  "meaning": "復習する、磨き直す",
+  "ex": "I need to brush up on my French before the trip to Paris.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 4
+ },
+ {
+  "no": 193,
+  "verb": "pay off",
+  "meaning": "全部返し終える",
+  "ex": "It took twenty years, but they finally paid off the house.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 194,
+  "verb": "push back",
+  "meaning": "反発する、いやな顔をする",
+  "ex": "Employees pushed back hard against the new overtime policy.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 195,
+  "verb": "put on",
+  "meaning": "体重が増える",
+  "ex": "He's put on quite a bit of weight since he quit playing soccer.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 196,
+  "verb": "chill out",
+  "meaning": "リラックスする、落ち着く",
+  "ex": "Just chill out, the flight isn't for another three hours.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 197,
+  "verb": "pay off",
+  "meaning": "（努力が）実を結ぶ",
+  "ex": "Years of hard work finally paid off when she got the promotion.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 198,
+  "verb": "make out",
+  "meaning": "うまくやる、首尾よくいく",
+  "ex": "Despite the rocky start, the two roommates somehow made out just fine.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 199,
+  "verb": "make up",
+  "meaning": "（足りない分を）埋め合わせる",
+  "ex": "She took a second job on weekends just to make up the difference in rent.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 200,
+  "verb": "take up",
+  "meaning": "始める／（時間・場所を）とる",
+  "ex": "He took up painting during the pandemic and never stopped.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 201,
+  "verb": "take out",
+  "meaning": "（保険・ローンを）契約する",
+  "ex": "We took out a small loan to cover the wedding costs.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 4
+ },
+ {
+  "no": 202,
+  "verb": "go into",
+  "meaning": "詳しく話す／（分野に）進む",
+  "ex": "The professor didn't have time to go into much detail about the exam.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 4
+ },
+ {
+  "no": 203,
+  "verb": "blow away",
+  "meaning": "感動させる、圧倒する",
+  "ex": "The magician's final trick blew everyone in the audience away.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 204,
+  "verb": "come along",
+  "meaning": "（機会が）めぐってくる、現れる",
+  "ex": "An opportunity like this doesn't come along very often, so take it.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 205,
+  "verb": "kick out",
+  "meaning": "追い出す、除名する",
+  "ex": "He was kicked out of the club for breaking the rules twice.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 206,
+  "verb": "take back",
+  "meaning": "元の場所へ戻す／思い出させる",
+  "ex": "Please take the ladder back to the garage when you're finished.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 207,
+  "verb": "back off",
+  "meaning": "引き下がる、手を引く",
+  "ex": "The dog growled once, and the stranger immediately backed off.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 208,
+  "verb": "make up",
+  "meaning": "〜を占める、〜からできている",
+  "ex": "Freelancers now make up almost a third of the entire workforce.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 209,
+  "verb": "bring up",
+  "meaning": "育てる",
+  "ex": "She was brought up by her grandparents in a small fishing village.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 210,
+  "verb": "take down",
+  "meaning": "やり込める、打ち負かす",
+  "ex": "The underdog took down the reigning champion in the final round.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 211,
+  "verb": "break down",
+  "meaning": "壊れる、（人が）取り乱す",
+  "ex": "Our car broke down halfway through the road trip.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 5
+ },
+ {
+  "no": 212,
+  "verb": "dress up",
+  "meaning": "おしゃれする、正装する",
+  "ex": "Everyone dressed up for the gala, even the kids.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 213,
+  "verb": "get in",
+  "meaning": "（組織・学校に）入る、合格する",
+  "ex": "She studied for two years straight just to get in to that university.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 214,
+  "verb": "keep on",
+  "meaning": "〜し続ける",
+  "ex": "Even after the injury, he kept on training every single day.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 215,
+  "verb": "take away",
+  "meaning": "持っていく、取り上げる",
+  "ex": "Security took away his badge the moment he was fired.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 216,
+  "verb": "fill in",
+  "meaning": "記入する",
+  "ex": "Please fill in your name and address at the top of the form.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 5
+ },
+ {
+  "no": 217,
+  "verb": "take apart",
+  "meaning": "ばらす、分解する",
+  "ex": "My dad took apart the toaster just to see how it worked.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 218,
+  "verb": "hold in",
+  "meaning": "（感情を）抑える",
+  "ex": "She held in her laughter until the meeting was completely over.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 219,
+  "verb": "keep off",
+  "meaning": "近づかない、（話題を）避ける",
+  "ex": "The sign at the park says to keep off the grass.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 220,
+  "verb": "cover up",
+  "meaning": "隠す、もみ消す",
+  "ex": "The company tried to cover up the leak for as long as possible.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 221,
+  "verb": "turn down",
+  "meaning": "断る、ボツにする",
+  "ex": "I asked her out, but she politely turned me down.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 222,
+  "verb": "catch on",
+  "meaning": "人気が出る、広まる",
+  "ex": "The trend caught on so fast that every store ran out of stock.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 223,
+  "verb": "come around",
+  "meaning": "（時期が）めぐってくる",
+  "ex": "Winter always comes around faster than I'd like.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 224,
+  "verb": "put together",
+  "meaning": "組み立てる、まとめ上げる",
+  "ex": "It took us three hours to put together the bookshelf from the manual.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 225,
+  "verb": "hold in",
+  "meaning": "（熱・水などを）逃がさない",
+  "ex": "The thick curtains hold in the heat during winter nights.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 226,
+  "verb": "break down",
+  "meaning": "分解する、内訳を出す",
+  "ex": "Can you break down the total cost into monthly payments?",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 227,
+  "verb": "slack off",
+  "meaning": "手を抜く、怠ける",
+  "ex": "The moment the manager left, half the team started slacking off.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 228,
+  "verb": "cover for",
+  "meaning": "代わりをする、かばう",
+  "ex": "She covered for me at work while I was in the hospital.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 229,
+  "verb": "kick off",
+  "meaning": "始める",
+  "ex": "The festival kicks off with a fireworks show at sunset.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 230,
+  "verb": "hold up",
+  "meaning": "遅らせる／（強盗が）襲う",
+  "ex": "Roadwork on the highway held up traffic for over an hour.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 231,
+  "verb": "come across",
+  "meaning": "偶然見つける、出くわす",
+  "ex": "I came across an old photo of us while cleaning out the closet.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 232,
+  "verb": "put up with",
+  "meaning": "我慢する、耐える",
+  "ex": "I can put up with the noise, but the smell is unbearable.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 233,
+  "verb": "look into",
+  "meaning": "調べる、検討する",
+  "ex": "The detective agreed to look into the missing car case.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 234,
+  "verb": "use up",
+  "meaning": "使い切る",
+  "ex": "We used up all the paint before finishing even one wall.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 235,
+  "verb": "get over",
+  "meaning": "立ち直る、乗り越える",
+  "ex": "It took him nearly a year to get over the loss of his job.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 236,
+  "verb": "sit on",
+  "meaning": "（対応を）放っておく、握りつぶす",
+  "ex": "The manager just sat on the complaint for weeks without acting.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 237,
+  "verb": "cheer on",
+  "meaning": "声援を送る、応援する",
+  "ex": "The whole crowd cheered on the last runner as she crossed the line.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 238,
+  "verb": "take up",
+  "meaning": "（提案を）受け入れる／（問題を）取り上げる",
+  "ex": "The board decided to take up the proposal at the next meeting.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 239,
+  "verb": "pull away",
+  "meaning": "離れていく、引き離す",
+  "ex": "The train slowly pulled away from the platform as I waved goodbye.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 240,
+  "verb": "own up",
+  "meaning": "白状する、認める",
+  "ex": "After days of denial, he finally owned up to breaking the vase.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 241,
+  "verb": "fit in",
+  "meaning": "なじむ、溶け込む",
+  "ex": "It took a few weeks, but the new intern finally fit in with the team.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 242,
+  "verb": "stay over",
+  "meaning": "泊まる、外泊する",
+  "ex": "My cousin is staying over at our place this weekend.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 243,
+  "verb": "step out",
+  "meaning": "少し席を外す",
+  "ex": "I need to step out for a minute, but I'll be right back.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 244,
+  "verb": "head off",
+  "meaning": "先回りして止める",
+  "ex": "The company headed off the strike by offering a small raise.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 245,
+  "verb": "fill in for",
+  "meaning": "代わりに入る",
+  "ex": "Could you fill in for me at the front desk during lunch?",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 246,
+  "verb": "mix up",
+  "meaning": "ごっちゃにする、取り違える",
+  "ex": "The twins look so alike that people constantly mix them up.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 247,
+  "verb": "pick up",
+  "meaning": "持ち直す、勢いが出る",
+  "ex": "Sales picked up right after the holiday advertising started.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 248,
+  "verb": "tell apart",
+  "meaning": "見分ける、区別する",
+  "ex": "The two brands look almost identical; I can barely tell them apart.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 249,
+  "verb": "clear up",
+  "meaning": "（天気が）晴れる／（誤解を）解く",
+  "ex": "The sky cleared up just in time for the outdoor wedding.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 250,
+  "verb": "dive in",
+  "meaning": "思い切って飛び込む",
+  "ex": "Without reading the manual, he just dove in and started assembling it.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 5
+ },
+ {
+  "no": 251,
+  "verb": "cut off",
+  "meaning": "止める、断つ",
+  "ex": "The storm cut off power to the whole neighborhood for two days.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 252,
+  "verb": "miss out",
+  "meaning": "（機会を）逃す",
+  "ex": "I fell asleep and missed out on the entire second half of the game.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 5
+ },
+ {
+  "no": 253,
+  "verb": "sort out",
+  "meaning": "整理する、解決する",
+  "ex": "It took all weekend to sort out the mess in the garage.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 254,
+  "verb": "break out",
+  "meaning": "（火事・争いが）急に起こる",
+  "ex": "A fire broke out in the kitchen just minutes before closing.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 255,
+  "verb": "look through",
+  "meaning": "ざっと目を通す",
+  "ex": "I only had time to look through the report, not read every page.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 256,
+  "verb": "give off",
+  "meaning": "（においや光・熱を）出す",
+  "ex": "The old fridge gives off a strange humming noise all night.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 257,
+  "verb": "pick through",
+  "meaning": "じっくり探す、選り分ける",
+  "ex": "She spent an hour picking through the bargain bin for the right size.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 258,
+  "verb": "wear out",
+  "meaning": "すり切れる／ぐったりさせる",
+  "ex": "These running shoes wore out after just three months.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 259,
+  "verb": "fill out",
+  "meaning": "（書類に）記入する",
+  "ex": "Please fill out this form before you see the doctor.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 6
+ },
+ {
+  "no": 260,
+  "verb": "break off",
+  "meaning": "途中でやめる、打ち切る",
+  "ex": "They broke off the negotiations without any warning.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 261,
+  "verb": "pass off",
+  "meaning": "〜として通す、ごまかす",
+  "ex": "He tried to pass off the copy as an original painting.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 262,
+  "verb": "make out",
+  "meaning": "〜だと言い張る、〜のふりをする",
+  "ex": "She made it out like the whole idea had been hers from the start.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 263,
+  "verb": "come on to",
+  "meaning": "言い寄る",
+  "ex": "Some guy at the bar kept coming on to her all night.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 264,
+  "verb": "come off",
+  "meaning": "取れる、外れる／うまくいく",
+  "ex": "The button came off my coat on the very first day I wore it.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 265,
+  "verb": "throw in",
+  "meaning": "おまけに付ける",
+  "ex": "The salesman threw in a free case if we bought the phone that day.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 266,
+  "verb": "deal with",
+  "meaning": "対処する、扱う",
+  "ex": "I'll deal with the complaints tomorrow; I'm too tired tonight.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 267,
+  "verb": "come down with",
+  "meaning": "（病気に）かかる",
+  "ex": "Half the office came down with the flu the same week.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 268,
+  "verb": "hop on",
+  "meaning": "ひょいと乗る、（会議に）参加する",
+  "ex": "Just hop on the call whenever you're ready; we haven't started yet.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 269,
+  "verb": "drop off",
+  "meaning": "送っていく／（数が）減る",
+  "ex": "I can drop you off at the station on my way to work.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 270,
+  "verb": "go along with",
+  "meaning": "賛成する、（方針に）合わせる",
+  "ex": "Reluctantly, he went along with the team's decision.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 271,
+  "verb": "go against",
+  "meaning": "反する、逆らう",
+  "ex": "Her final decision went completely against her parents' wishes.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 272,
+  "verb": "get out of",
+  "meaning": "うまく逃れる",
+  "ex": "He managed to get out of jury duty by claiming he was self-employed.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 273,
+  "verb": "get at",
+  "meaning": "言おうとする、ほのめかす",
+  "ex": "What exactly are you getting at by saying that?",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 274,
+  "verb": "step back",
+  "meaning": "一歩引いて考える",
+  "ex": "Take a step back and look at the whole picture before deciding.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 275,
+  "verb": "play along",
+  "meaning": "話を合わせる",
+  "ex": "I didn't believe his story, but I played along to avoid an argument.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 277,
+  "verb": "bump into",
+  "meaning": "偶然会う",
+  "ex": "I bumped into my old teacher at the airport of all places.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 278,
+  "verb": "count on",
+  "meaning": "頼りにする、当てにする",
+  "ex": "You can always count on her to show up early.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 279,
+  "verb": "hear from",
+  "meaning": "〜から連絡をもらう",
+  "ex": "I still haven't heard from him about the weekend plans.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 280,
+  "verb": "throw up",
+  "meaning": "吐く",
+  "ex": "The turbulence was so bad that a few passengers threw up.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 281,
+  "verb": "get back at",
+  "meaning": "仕返しをする",
+  "ex": "Instead of getting back at him, she just walked away.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 282,
+  "verb": "start off",
+  "meaning": "まず〜から始める",
+  "ex": "Let's start off with a quick review of last week's homework.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 283,
+  "verb": "check in with",
+  "meaning": "（人に）状況を確認する、連絡を取る",
+  "ex": "My manager checks in with me every Monday morning.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 284,
+  "verb": "fall apart",
+  "meaning": "ばらばらになる、ダメになる",
+  "ex": "Their whole plan fell apart the moment the sponsor pulled out.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 285,
+  "verb": "pull up",
+  "meaning": "（車が）止まる、止める",
+  "ex": "A taxi pulled up right outside just as it started to rain.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 286,
+  "verb": "pick up",
+  "meaning": "（電話に）出る",
+  "ex": "I called three times, but nobody picked up.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 287,
+  "verb": "follow through",
+  "meaning": "最後までやり遂げる",
+  "ex": "It's easy to make plans, but hard to actually follow through on them.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 288,
+  "verb": "settle in",
+  "meaning": "（新しい環境に）慣れる",
+  "ex": "It took the new family a few months to settle in.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 289,
+  "verb": "take out on",
+  "meaning": "八つ当たりする",
+  "ex": "He was having a bad day and ended up taking it out on his coworkers.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 290,
+  "verb": "sign off",
+  "meaning": "OKを出す／（作業を）終える",
+  "ex": "The manager signed off on the budget without even reading it fully.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 291,
+  "verb": "talk over",
+  "meaning": "じっくり話し合う",
+  "ex": "We stayed up late talking over the pros and cons of the offer.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 292,
+  "verb": "catch out",
+  "meaning": "見破る、ぼろを出させる",
+  "ex": "The teacher caught him out with a question he clearly hadn't prepared for.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 293,
+  "verb": "eat up",
+  "meaning": "平らげる／（時間・資源を）食う",
+  "ex": "The kids ate up the entire pizza before I even sat down.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 294,
+  "verb": "call out",
+  "meaning": "大声で呼ぶ／名指しで責める",
+  "ex": "The activist called out the company for its false advertising.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 295,
+  "verb": "check out",
+  "meaning": "確認が取れる、裏が取れる",
+  "ex": "It took two days, but the alibi finally checked out.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 296,
+  "verb": "talk down",
+  "meaning": "見下した話し方をする",
+  "ex": "Even as the boss, he never talks down to his employees.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 297,
+  "verb": "hit up",
+  "meaning": "連絡を取る、頼む",
+  "ex": "I might hit up my cousin to see if he can lend us his truck.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 298,
+  "verb": "get behind",
+  "meaning": "支持する、後押しする",
+  "ex": "The whole neighborhood got behind the campaign to save the old library.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 299,
+  "verb": "take off",
+  "meaning": "離陸する／（売上などが）一気に伸びる",
+  "ex": "The plane finally took off two hours after the scheduled time.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 300,
+  "verb": "come across as",
+  "meaning": "〜に見える、〜な印象を与える",
+  "ex": "Even though he means well, he can come across as rude sometimes.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 6
+ },
+ {
+  "no": 301,
+  "verb": "turn in",
+  "meaning": "（犯人を）引き渡す、通報する",
+  "ex": "After weeks on the run, he finally turned himself in to the police.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 302,
+  "verb": "mess up",
+  "meaning": "台無しにする、しくじる",
+  "ex": "I really messed up the presentation by mixing up the slides.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 6
+ },
+ {
+  "no": 303,
+  "verb": "feel out",
+  "meaning": "探りを入れる",
+  "ex": "Before making an offer, we decided to feel out how flexible they were on price.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 304,
+  "verb": "relate to",
+  "meaning": "共感する、理解できる",
+  "ex": "I can really relate to what you're going through right now.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 305,
+  "verb": "bum out",
+  "meaning": "がっかりさせる",
+  "ex": "It really bummed me out when the concert got cancelled.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 306,
+  "verb": "push back",
+  "meaning": "（予定を）後ろにずらす",
+  "ex": "We had to push the wedding back a month because of the venue.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 307,
+  "verb": "jump in",
+  "meaning": "途中から加わる、口を挟む",
+  "ex": "Feel free to jump in anytime if you have questions.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 308,
+  "verb": "butt in",
+  "meaning": "話に割り込む",
+  "ex": "I hate it when people butt in on a private conversation.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 309,
+  "verb": "call out",
+  "meaning": "呼び出す、呼び集める",
+  "ex": "The general called out three units for the emergency mission.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 310,
+  "verb": "freak out",
+  "meaning": "パニックになる、取り乱す",
+  "ex": "She froze and completely freaked out when the spider crawled onto her hand.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 311,
+  "verb": "fall for",
+  "meaning": "恋に落ちる／だまされる",
+  "ex": "He fell for her the moment she laughed at his terrible joke.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 312,
+  "verb": "let out",
+  "meaning": "外に出す／（情報を）漏らす",
+  "ex": "We let the dog out into the backyard before bed every night.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 313,
+  "verb": "eat out",
+  "meaning": "外食する",
+  "ex": "We're too tired to cook tonight, so let's just eat out.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 314,
+  "verb": "eat in",
+  "meaning": "家で食べる、店内で食べる",
+  "ex": "It's cheaper to eat in most nights and save eating out for weekends.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 7
+ },
+ {
+  "no": 315,
+  "verb": "ease into",
+  "meaning": "少しずつ慣れる、ゆっくり始める",
+  "ex": "The coach eased the injured player back into full training slowly.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 316,
+  "verb": "pull out",
+  "meaning": "抜く／手を引く",
+  "ex": "The dentist had to pull out the tooth; it was too far gone to save.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 317,
+  "verb": "pull into",
+  "meaning": "（車が）〜に入って止まる",
+  "ex": "A car suddenly pulled into the driveway just as we were leaving.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 318,
+  "verb": "cut off",
+  "meaning": "話をさえぎる",
+  "ex": "Sorry to cut you off, but we're running out of time.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 319,
+  "verb": "push through",
+  "meaning": "押し通す、成立させる",
+  "ex": "They finally pushed the new policy through after months of debate.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 320,
+  "verb": "end up",
+  "meaning": "結局〜になる",
+  "ex": "We got lost and ended up on the completely wrong side of town.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 321,
+  "verb": "pull up",
+  "meaning": "（データ・画面を）呼び出す",
+  "ex": "Let me pull up the file so we can look at it together.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 322,
+  "verb": "spice up",
+  "meaning": "盛り上げる、味をつける",
+  "ex": "A little lemon zest can really spice up a plain salad.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 323,
+  "verb": "start out",
+  "meaning": "（最初は）〜として始まる",
+  "ex": "The dish started out simple but grew more complicated with each request.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 324,
+  "verb": "stick up for",
+  "meaning": "かばう、味方する",
+  "ex": "She always sticks up for her younger brother, no matter what he does.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 325,
+  "verb": "settle for",
+  "meaning": "妥協して受け入れる",
+  "ex": "We couldn't afford the house we wanted, so we settled for a smaller one.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 326,
+  "verb": "talk back",
+  "meaning": "口答えする",
+  "ex": "The kid talked back to the teacher and got sent to the office.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 327,
+  "verb": "go down",
+  "meaning": "（システムが）止まる、（記録に）残る",
+  "ex": "The entire payment system went down for almost three hours.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 328,
+  "verb": "let off",
+  "meaning": "大目に見る、見逃す",
+  "ex": "The officer let him off with just a warning.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 329,
+  "verb": "line up",
+  "meaning": "並ぶ／手配する、そろえる",
+  "ex": "People started lining up outside the store before it even opened.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 330,
+  "verb": "cut off",
+  "meaning": "（関係・支援を）打ち切る",
+  "ex": "His parents cut off his allowance after he dropped out of school.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 331,
+  "verb": "drag into",
+  "meaning": "巻き込む",
+  "ex": "I never wanted to get involved, but he dragged me into the argument anyway.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 332,
+  "verb": "hold off",
+  "meaning": "食い止める、寄せつけない",
+  "ex": "The dam is designed to hold off flooding during the rainy season.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 333,
+  "verb": "play out",
+  "meaning": "展開する、決着がつく",
+  "ex": "Nobody could have predicted how the trial would play out.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 334,
+  "verb": "take over",
+  "meaning": "引き継ぐ、乗っ取る",
+  "ex": "She's taking over the department once the current manager retires.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 335,
+  "verb": "fit in",
+  "meaning": "（予定に）入れる、都合をつける",
+  "ex": "Can you fit in a quick call sometime this afternoon?",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 336,
+  "verb": "stick to",
+  "meaning": "変えずに守る、こだわる",
+  "ex": "Despite the criticism, he stuck to his original plan.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 337,
+  "verb": "play up",
+  "meaning": "強調する、大げさに言う",
+  "ex": "The ad played up the car's fuel efficiency more than anything else.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 338,
+  "verb": "check off",
+  "meaning": "チェックを入れる、消し込む",
+  "ex": "I checked off every item on the list before leaving the store.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 339,
+  "verb": "fill in",
+  "meaning": "（不在の間の情報を）伝える",
+  "ex": "Could you fill me in on what happened while I was out?",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 340,
+  "verb": "let on",
+  "meaning": "口を滑らせる、そぶりを見せる",
+  "ex": "She never let on that she already knew about the surprise party.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 341,
+  "verb": "sit back",
+  "meaning": "ゆったり座る／様子を見る",
+  "ex": "Just sit back and enjoy the show; you don't need to do anything.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 342,
+  "verb": "scoot over",
+  "meaning": "席を詰めて寄る",
+  "ex": "Could you scoot over a little? There's barely any room left on this bench.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 343,
+  "verb": "take away from",
+  "meaning": "魅力を減らす、価値を下げる",
+  "ex": "A few typos here and there don't take away from how good the essay is.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 344,
+  "verb": "get across",
+  "meaning": "（考えを）伝える、理解させる",
+  "ex": "It's hard to get across how much this opportunity means to me.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 345,
+  "verb": "stand for",
+  "meaning": "黙って受け入れる、我慢する",
+  "ex": "I won't stand for being talked to like that.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 346,
+  "verb": "hand over",
+  "meaning": "渡す、引き継ぐ",
+  "ex": "After thirty years, he finally handed over the family business to his daughter.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 347,
+  "verb": "pass out",
+  "meaning": "配る",
+  "ex": "Volunteers passed out flyers about the upcoming election.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 348,
+  "verb": "stick around",
+  "meaning": "その場に残る、居残る",
+  "ex": "Everyone else left, but she stuck around to help clean up.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 349,
+  "verb": "work on",
+  "meaning": "取り組む、改善する",
+  "ex": "We've been working on the design for nearly six months now.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 7
+ },
+ {
+  "no": 350,
+  "verb": "come down to",
+  "meaning": "結局〜次第である",
+  "ex": "In the end, it all comes down to how much you're willing to risk.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 351,
+  "verb": "settle down",
+  "meaning": "落ち着く／身を固める",
+  "ex": "After years of traveling, he finally settled down in a small coastal town.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 352,
+  "verb": "catch on",
+  "meaning": "わかる、のみ込む",
+  "ex": "I explained the rule three times before it finally caught on.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 7
+ },
+ {
+  "no": 353,
+  "verb": "hash out",
+  "meaning": "議論して詰める",
+  "ex": "The two sides spent all night hashing out the final terms.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 354,
+  "verb": "read up on",
+  "meaning": "（事前に）読み込む、調べる",
+  "ex": "I read up on the company before walking into the interview.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 355,
+  "verb": "dig into",
+  "meaning": "深く掘り下げる",
+  "ex": "The documentary really digs into the causes behind the crisis.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 356,
+  "verb": "take up on",
+  "meaning": "（申し出を）受ける",
+  "ex": "She finally took him up on his offer to help move the couch.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 357,
+  "verb": "sit through",
+  "meaning": "最後まで座って耐える",
+  "ex": "I could barely sit through the entire three-hour lecture.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 358,
+  "verb": "whip out",
+  "meaning": "さっと取り出す",
+  "ex": "He whipped out his phone the moment the deal was mentioned.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 359,
+  "verb": "rough up",
+  "meaning": "手荒く扱う、痛めつける",
+  "ex": "The bouncers roughed him up before throwing him out of the club.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 360,
+  "verb": "get on with",
+  "meaning": "（仕事を）進める",
+  "ex": "Let's stop chatting and get on with the actual work.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 361,
+  "verb": "stay out",
+  "meaning": "外にいて帰らない",
+  "ex": "She stayed out past midnight without telling anyone where she was.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 362,
+  "verb": "branch out",
+  "meaning": "手を広げる、新分野に進出する",
+  "ex": "The bakery decided to branch out into wedding cakes this year.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 363,
+  "verb": "sneak out",
+  "meaning": "こっそり抜け出す",
+  "ex": "The teenagers snuck out through the window after their parents fell asleep.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 364,
+  "verb": "chip away at",
+  "meaning": "少しずつ削る、地道に取り組む",
+  "ex": "We've been chipping away at the debt for three years now.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 365,
+  "verb": "hook up",
+  "meaning": "接続する、つなぐ",
+  "ex": "Can you help me hook up the new printer to the Wi-Fi?",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 366,
+  "verb": "hook up with",
+  "meaning": "（人と）落ち合う、組む",
+  "ex": "Let's hook up with Sam for coffee sometime next week.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 367,
+  "verb": "stack up",
+  "meaning": "肩を並べる、見劣りしない",
+  "ex": "Their new phone just doesn't stack up against the competition.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 368,
+  "verb": "go off on",
+  "meaning": "怒鳴りつける",
+  "ex": "The coach went off on the referee after the missed call.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 369,
+  "verb": "pack up",
+  "meaning": "荷物をまとめる、片づける",
+  "ex": "We need to pack up the whole apartment before Saturday.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 370,
+  "verb": "suck up to",
+  "meaning": "ごまをする、へつらう",
+  "ex": "He's always sucking up to the boss, and everyone notices it.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 371,
+  "verb": "get back together",
+  "meaning": "よりを戻す、再び組む",
+  "ex": "After a year apart, they finally got back together.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 372,
+  "verb": "narrow down",
+  "meaning": "絞り込む",
+  "ex": "We narrowed down the list of candidates from twenty to three.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 373,
+  "verb": "wrap up",
+  "meaning": "まとめる、終える",
+  "ex": "Let's wrap up the meeting; everyone has somewhere else to be.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 374,
+  "verb": "squeeze in",
+  "meaning": "無理に入れる、時間をひねり出す",
+  "ex": "Somehow she squeezed in a haircut between two back-to-back meetings.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 375,
+  "verb": "sink in",
+  "meaning": "実感が湧く、腑に落ちる",
+  "ex": "It hadn't sunk in that I'd actually gotten the job until I saw the contract.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 376,
+  "verb": "crack up",
+  "meaning": "大笑いする",
+  "ex": "His impression of the teacher made the whole class crack up.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 377,
+  "verb": "play into",
+  "meaning": "（相手の）思うつぼになる",
+  "ex": "By getting angry, you're just playing into his hands.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 378,
+  "verb": "pull off",
+  "meaning": "（道路脇に）車を寄せて止める",
+  "ex": "She pulled off onto the shoulder to check the strange noise.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 379,
+  "verb": "bank on",
+  "meaning": "当てにする、頼りにする",
+  "ex": "Don't bank on the weather being good; bring an umbrella just in case.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 380,
+  "verb": "rule out",
+  "meaning": "外す、可能性を消す",
+  "ex": "The doctors ruled out anything serious after running the tests.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 381,
+  "verb": "come off as",
+  "meaning": "〜に見える（言動・態度から）",
+  "ex": "He didn't mean to be rude, but his comment came off as cold.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 382,
+  "verb": "throw together",
+  "meaning": "急ごしらえで作る",
+  "ex": "We threw together a quick dinner from whatever was left in the fridge.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 383,
+  "verb": "buzz in",
+  "meaning": "（解錠して）中に入れる",
+  "ex": "Could you buzz me in? I forgot my key at home.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 384,
+  "verb": "space out",
+  "meaning": "ぼんやりする、上の空になる",
+  "ex": "I completely spaced out during the meeting and missed my cue.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 385,
+  "verb": "throw off",
+  "meaning": "調子を狂わせる、混乱させる",
+  "ex": "The last-minute schedule change really threw off our whole plan.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 386,
+  "verb": "chip in",
+  "meaning": "出し合う／口を挟む",
+  "ex": "We all chipped in to buy her a nice retirement gift.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 387,
+  "verb": "get to",
+  "meaning": "悩ませる、こたえる",
+  "ex": "Something about his tone really gets to me.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 388,
+  "verb": "stumble on",
+  "meaning": "偶然見つける",
+  "ex": "I stumbled on this little café while looking for a parking spot.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 389,
+  "verb": "wind down",
+  "meaning": "徐々に終わる、くつろぐ",
+  "ex": "The party started winding down around midnight.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 390,
+  "verb": "gross out",
+  "meaning": "気持ち悪がらせる",
+  "ex": "The smell from the fridge was enough to gross out the whole kitchen.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 391,
+  "verb": "ask out",
+  "meaning": "デートに誘う",
+  "ex": "He finally worked up the courage to ask her out.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 392,
+  "verb": "talk around",
+  "meaning": "遠回しに話す、核心を避ける",
+  "ex": "She talked around the question instead of giving a real answer.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 393,
+  "verb": "sell out",
+  "meaning": "売り切れる／信念を売る",
+  "ex": "The concert tickets sold out within ten minutes of going on sale.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 394,
+  "verb": "block out",
+  "meaning": "さえぎる／（時間を）確保する",
+  "ex": "I always block out Friday afternoons for deep, focused work.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 395,
+  "verb": "weird out",
+  "meaning": "気味悪がらせる、戸惑わせる",
+  "ex": "His sudden mood swings really weirded her out.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 396,
+  "verb": "sniff out",
+  "meaning": "嗅ぎつける、探り当てる",
+  "ex": "The journalist sniffed out the scandal months before anyone else.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 397,
+  "verb": "egg on",
+  "meaning": "あおる",
+  "ex": "His friends egged him on until he finally jumped off the diving board.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 398,
+  "verb": "cut back on",
+  "meaning": "減らす、切り詰める",
+  "ex": "We're trying to cut back on takeout and cook more at home.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 399,
+  "verb": "pull up",
+  "meaning": "上げる",
+  "ex": "The new coach managed to pull up the team's ranking in just one season.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 8
+ },
+ {
+  "no": 400,
+  "verb": "stand up to",
+  "meaning": "立ち向かう、耐える",
+  "ex": "She stood up to her boss when he tried to take credit for her work.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 401,
+  "verb": "slip out",
+  "meaning": "こっそり抜け出す／（言葉が）口をつく",
+  "ex": "I slipped out during the boring part of the ceremony.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 402,
+  "verb": "run by",
+  "meaning": "（確認のため）意見を聞く",
+  "ex": "Can I run this idea by you before I bring it to the client?",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 8
+ },
+ {
+  "no": 403,
+  "verb": "break in",
+  "meaning": "侵入する",
+  "ex": "Someone broke in while I was on vacation, and only the TV was missing.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 404,
+  "verb": "burn down",
+  "meaning": "全焼する",
+  "ex": "The old barn burned down before anyone could call the fire department.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 405,
+  "verb": "carry on",
+  "meaning": "〜を続ける、そのまま進める",
+  "ex": "Even after the injury, he carried on training every single day.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 406,
+  "verb": "come about",
+  "meaning": "起こる",
+  "ex": "How did that come about? Nobody told me about the schedule change.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 407,
+  "verb": "come out",
+  "meaning": "（ニュースなどが）明らかになる",
+  "ex": "The truth about the scandal finally came out years later.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 408,
+  "verb": "go on",
+  "meaning": "続く、〜し続ける",
+  "ex": "The meeting went on for three hours longer than planned.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 409,
+  "verb": "grow up",
+  "meaning": "大人になる、育つ",
+  "ex": "He grew up in a small fishing village on the coast.",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 9
+ },
+ {
+  "no": 410,
+  "verb": "hurry up",
+  "meaning": "急ぐ",
+  "ex": "Hurry up, or we'll miss the last train home.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 411,
+  "verb": "look back",
+  "meaning": "〜を思い返す",
+  "ex": "Looking back on it now, quitting that job was the best decision I ever made.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 412,
+  "verb": "look on",
+  "meaning": "手を出さずに見ている",
+  "ex": "Most of them looked on as the man was robbing the bank.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 413,
+  "verb": "pass away",
+  "meaning": "（人が）亡くなる",
+  "ex": "Her grandmother passed away peacefully in her sleep last spring.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 414,
+  "verb": "pass by",
+  "meaning": "通り過ぎる",
+  "ex": "I ran into my old roommate as she passed by the coffee shop.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 415,
+  "verb": "run out",
+  "meaning": "（物資などが）なくなる",
+  "ex": "We ran out of milk again, so cereal for breakfast is off the table.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 416,
+  "verb": "set in",
+  "meaning": "（よくないことが）起こり始める",
+  "ex": "Panic set in once the passengers realized the flight was cancelled.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 417,
+  "verb": "set out",
+  "meaning": "〜に向けて出発する",
+  "ex": "We set out on the journey at dawn, before the roads got crowded.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 418,
+  "verb": "slow down",
+  "meaning": "スピードを落とす、（人に）落ち着くよう言う",
+  "ex": "Slow down, we still have twenty minutes before the meeting starts.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 419,
+  "verb": "speak out",
+  "meaning": "はっきり意見を言う",
+  "ex": "Few employees were willing to speak out against the new policy.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 420,
+  "verb": "blow up",
+  "meaning": "〜を爆破する",
+  "ex": "The demolition crew blew up the old bridge in under ten seconds.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 421,
+  "verb": "bring about",
+  "meaning": "（悪い結果などを）引き起こす",
+  "ex": "The new regulation brought about major changes in how we handle client data.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 422,
+  "verb": "carry out",
+  "meaning": "（計画などを）実行する",
+  "ex": "The team carried out the entire migration over a single weekend.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 423,
+  "verb": "cut down",
+  "meaning": "〜を減らす",
+  "ex": "We're trying to cut down on takeout and cook more at home.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 425,
+  "verb": "hand down",
+  "meaning": "（判決などを）言い渡す",
+  "ex": "The judge handed down the ruling after a two-week trial.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 426,
+  "verb": "have on",
+  "meaning": "（服などを）着ている",
+  "ex": "I didn't even notice what he had on until someone mentioned it.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 427,
+  "verb": "hold back",
+  "meaning": "（人・物を）引き止める、抑える",
+  "ex": "She held back her tears until the meeting was completely over.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 428,
+  "verb": "leave out",
+  "meaning": "〜を（…から）外す",
+  "ex": "We left out the last paragraph to keep the report short.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 429,
+  "verb": "let down",
+  "meaning": "〜をがっかりさせる",
+  "ex": "I felt like I'd let everyone down after missing that deadline.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 430,
+  "verb": "look over",
+  "meaning": "〜にざっと目を通す",
+  "ex": "Could you look over my résumé before I send it?",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 431,
+  "verb": "put forward",
+  "meaning": "（意見・案などを）出す",
+  "ex": "She put forward a proposal to cut costs by working with local vendors.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 432,
+  "verb": "set aside",
+  "meaning": "（お金・時間などを）取っておく",
+  "ex": "We set aside a small budget for unexpected repairs.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 434,
+  "verb": "set off",
+  "meaning": "〜を引き起こす、きっかけになる",
+  "ex": "A single spark set off the entire fire alarm system.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 435,
+  "verb": "set up",
+  "meaning": "（組織・仕組み・機器などを）立ち上げる、整える",
+  "ex": "They set up the whole home office in a single weekend.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 436,
+  "verb": "shut down",
+  "meaning": "（工場・店などを）閉める、止める",
+  "ex": "The entire payment system went down for almost three hours, forcing us to shut down checkout.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 437,
+  "verb": "sum up",
+  "meaning": "（意見・考えなどを）まとめる",
+  "ex": "Let's wrap up the meeting; everyone has somewhere else to be, but first let me sum up what we agreed on.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 438,
+  "verb": "think over",
+  "meaning": "〜をじっくり考える",
+  "ex": "Take a step back and think over the whole plan before deciding.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 439,
+  "verb": "turn over",
+  "meaning": "（財産などを）（…に）譲る",
+  "ex": "After thirty years, he finally turned the family business over to his daughter.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 440,
+  "verb": "write down",
+  "meaning": "〜を書き留める",
+  "ex": "I write down every idea the moment it comes to me, or I forget it by lunch.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 441,
+  "verb": "catch up with",
+  "meaning": "〜に追いつく",
+  "ex": "He walks so fast that I have to jog just to catch up with him.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 442,
+  "verb": "do away with",
+  "meaning": "〜を処分する、やめる",
+  "ex": "We finally did away with the old paper-based approval process.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 443,
+  "verb": "get along with",
+  "meaning": "（人と）仲よくやっていく",
+  "ex": "Even though they argue constantly, the roommates somehow get along with each other.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 444,
+  "verb": "keep up with",
+  "meaning": "〜に遅れないでついていく",
+  "ex": "He walks so fast that I have to jog just to keep up with him.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 445,
+  "verb": "look down on",
+  "meaning": "（人・流行などを）見下す",
+  "ex": "He never looks down on people just because they're new to the field.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 446,
+  "verb": "look out for",
+  "meaning": "〜に目を配る、注意しておく",
+  "ex": "Look out for deer when you drive through the forest at night.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 447,
+  "verb": "make up for",
+  "meaning": "（損失などの）埋め合わせをする",
+  "ex": "She took a second job on weekends just to make up for the difference in rent.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 448,
+  "verb": "speak ill of",
+  "meaning": "（人の）悪口を言う",
+  "ex": "He never speaks ill of anyone, even people who've wronged him.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 449,
+  "verb": "speak well of",
+  "meaning": "（人の）ことをほめる",
+  "ex": "Everyone who's worked with her speaks well of her leadership.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 450,
+  "verb": "watch out for",
+  "meaning": "〜に気をつける、警戒する",
+  "ex": "Watch out for the loose step on the way down.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 451,
+  "verb": "walk through",
+  "meaning": "（人に）順を追って説明する、案内する",
+  "ex": "Could you walk me through the new expense system?",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 452,
+  "verb": "throw out",
+  "meaning": "捨てる／（案を）ボツにする",
+  "ex": "He threw out the idea before I even finished explaining it.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 3
+ },
+ {
+  "no": 453,
+  "verb": "finish off",
+  "meaning": "仕上げる、締めくくる",
+  "ex": "We went vinyl shopping and finished it off with coffee at a nearby café.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 454,
+  "verb": "get down",
+  "meaning": "降りる、身を低くする",
+  "ex": "Get down from there before you fall!",
+  "cefr": "A2",
+  "freq": "high",
+  "stage": 9
+ },
+ {
+  "no": 455,
+  "verb": "get into",
+  "meaning": "（人を）〜に夢中にさせる、引き込む",
+  "ex": "What got you into jazz?",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 456,
+  "verb": "speak for",
+  "meaning": "〜を代弁する、〜の代わりに話す",
+  "ex": "I can't speak for everyone, but I'm happy with the new schedule.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 457,
+  "verb": "speak for",
+  "meaning": "（物事が）それだけでよく物語っている",
+  "ex": "The sales figures speak for themselves.",
+  "cefr": "C2",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 458,
+  "verb": "have over",
+  "meaning": "（人を）家に招く、家に迎える",
+  "ex": "We're having some friends over for dinner on Saturday.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 459,
+  "verb": "invite over",
+  "meaning": "（人を）家に招待する、家に誘う",
+  "ex": "I invited my new neighbors over for coffee.",
+  "cefr": "C1",
+  "freq": "low",
+  "stage": 9
+ },
+ {
+  "no": 460,
+  "verb": "look at",
+  "meaning": "（提案・数字・案件などを）検討する、見て考える",
+  "ex": "We looked at the budget for an hour, and the answer was still \"no.\"",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 461,
+  "verb": "sleep in",
+  "meaning": "（朝）いつもより遅くまで寝ている、朝寝坊する",
+  "ex": "It's Sunday, so I'm going to sleep in until noon, and nobody can stop me.",
+  "cefr": "A1",
+  "freq": "high",
+  "stage": 9
+ },
+ {
+  "no": 462,
+  "verb": "burst out",
+  "meaning": "突然〜しだす（笑う・泣く）、突然言い放つ",
+  "ex": "The whole room burst out laughing when he walked in wearing a Santa hat in July.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 463,
+  "verb": "wipe down",
+  "meaning": "（机・カウンターなどの表面を）さっと拭く",
+  "ex": "Please wipe down the counters before you leave.",
+  "cefr": "B1",
+  "freq": "mid",
+  "stage": 9
+ },
+ {
+  "no": 464,
+  "verb": "scrub off",
+  "meaning": "（汚れなどを）ごしごしこすって落とす",
+  "ex": "I had to scrub the paint off my hands.",
+  "cefr": "B2",
+  "freq": "mid",
+  "stage": 9
+ }
+]

@@ -751,3 +751,21 @@ select{
 .own-sent-ok{background:var(--ok-soft); color:var(--ok);}
 .own-sent-ng{background:#f3e3b8; color:#8a6410;}
 .own-sent-view{margin-top:8px; font-size:13px; line-height:1.5;}
+.own-sent-judge{font-size:10px; font-weight:700; padding:1px 6px; border-radius:4px; margin-left:6px; background:#e4ddf3; color:#4b3a7a;}
+.own-sent-judge.unreviewed{background:#4b3a7a; color:#fff;}
+.own-judge-open{font-size:11px; padding:2px 8px; margin-left:6px; border:1px solid #4b3a7a; background:#fff; color:#4b3a7a; border-radius:6px; cursor:pointer; vertical-align:middle;}
+.tab{position:relative;}
+.own-judge-tab-badge{position:absolute; top:3px; right:4px; min-width:16px; height:16px; padding:0 4px; box-sizing:border-box; border-radius:8px; background:var(--hanko, #b23a2e); color:#fff; font-size:10px; font-weight:800; line-height:16px; text-align:center;}
+.own-judge-tab-badge[hidden]{display:none;}
+.own-judge-meaning{font-size:13px; color:var(--ink-soft);}
+.own-judge-body{margin-bottom:16px;}
+.own-judge-label{font-size:11px; font-weight:700; color:var(--ink-soft); margin:10px 0 3px;}
+.own-judge-label:first-child{margin-top:0;}
+.own-judge-text{font-size:15px; line-height:1.6; color:var(--ink);}
+.own-judge-fixed{background:#fbf6e8; border:1px dashed #c99a35; border-radius:8px; padding:8px 10px;}
+.own-judge-result{margin-top:12px; font-weight:800; font-size:14px;}
+.own-judge-result.ok{color:var(--ok);}
+.own-judge-result.fix{color:#b23a2e;}
+.own-judge-comment{margin-top:8px; font-size:13px; line-height:1.7; color:var(--ink-soft);}
+.own-judge-adopt{width:100%; margin:0 0 8px;}
+.own-judge-adopt[hidden]{display:none;}

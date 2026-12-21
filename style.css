@@ -67,10 +67,13 @@ body{
   padding:5px 10px; border-radius:20px; flex:none;
 }
 .head-right{display:flex; align-items:center; gap:8px; flex:none;}
-.sound-toggle{
+.notify-btn{
+  position:relative;
   background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18);
   border-radius:20px; padding:5px 9px; font-size:14px; cursor:pointer; flex:none;
 }
+.notify-badge{position:absolute; top:-5px; right:-5px; min-width:16px; height:16px; padding:0 4px; box-sizing:border-box; border-radius:8px; background:var(--hanko, #b23a2e); color:#fff; font-size:10px; font-weight:800; line-height:16px; text-align:center;}
+.notify-badge[hidden]{display:none;}
 
 /* ---------- Folder-tab nav ---------- */
 .tabs{
@@ -755,8 +758,15 @@ select{
 .own-sent-judge.unreviewed{background:#4b3a7a; color:#fff;}
 .own-judge-open{font-size:11px; padding:2px 8px; margin-left:6px; border:1px solid #4b3a7a; background:#fff; color:#4b3a7a; border-radius:6px; cursor:pointer; vertical-align:middle;}
 .tab{position:relative;}
-.own-judge-tab-badge{position:absolute; top:3px; right:4px; min-width:16px; height:16px; padding:0 4px; box-sizing:border-box; border-radius:8px; background:var(--hanko, #b23a2e); color:#fff; font-size:10px; font-weight:800; line-height:16px; text-align:center;}
-.own-judge-tab-badge[hidden]{display:none;}
+.own-judge-list-card{max-height:82vh; display:flex; flex-direction:column;}
+.own-judge-list-body{overflow-y:auto; margin-bottom:16px; text-align:left;}
+.own-judge-list-empty{font-size:13px; line-height:1.7; color:var(--ink-soft); padding:8px 0;}
+.own-judge-list-item{border-top:1px solid #e3ddcf; padding:12px 0;}
+.own-judge-list-item:first-child{border-top:none; padding-top:2px;}
+.own-judge-list-head{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;}
+.own-judge-list-phrase{font-size:16px; font-weight:800; color:var(--ink);}
+.own-judge-list-new{font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; background:var(--hanko, #b23a2e); color:#fff;}
+.own-judge-list-adopt{margin-top:10px; width:100%;}
 .own-judge-meaning{font-size:13px; color:var(--ink-soft);}
 .own-judge-body{margin-bottom:16px;}
 .own-judge-label{font-size:11px; font-weight:700; color:var(--ink-soft); margin:10px 0 3px;}

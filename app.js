@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '278'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '279'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -604,14 +604,18 @@ function ownSentPhraseMeaning(key, entry) {
 function ownSentUnreviewedCount() {
   return Object.values(loadOwnSent()).filter(o => o && o.text && o.judge && o.reviewed === false).length;
 }
-// 辞書タブの未振り返り件数バッジ
+// ヘッダーの通知ボタンの未振り返り件数バッジ
 function updateOwnJudgeBadge() {
-  const el = document.getElementById('own-judge-tab-badge');
+  const el = document.getElementById('notify-badge');
   if (!el) return;
   const n = ownSentUnreviewedCount();
   el.hidden = !n;
   el.textContent = n ? String(n) : '';
-  el.title = n ? `自分の例文の判定が${n}件、未振り返りです` : '';
+  const btn = document.getElementById('notify-btn');
+  if (btn) {
+    btn.title = n ? `自分の例文の判定が${n}件、未振り返りです` : '判定の振り返り';
+    btn.setAttribute('aria-label', n ? `判定の通知（未振り返り${n}件）` : '判定の通知');
+  }
 }
 function ownSentJudgeBadgeHtml(key, o) {
   if (!o.judge) return '';
@@ -626,7 +630,7 @@ function ownSentViewHtml(key) {
   if (!ownSentFor(key)) return '';
   return `<div class="own-sent-view" data-own-sent-view="${escAttr(key)}">${ownSentViewInnerHtml(key)}</div>`;
 }
-// 自分の例文の表示（解答後カード・辞書カード・タブバッジ）を今の内容にそろえる。
+// 自分の例文の表示（解答後カード・辞書カード・通知バッジ）を今の内容にそろえる。
 // 辞書一覧は作り直さず、表示中の自分の例文の部分だけ書き換える（開いているカードを閉じないため）
 const ownSentCardArgs = {};
 function refreshOwnSentViews() {
@@ -750,7 +754,7 @@ async function mergeOwnSentFromCloud(cloudOwn) {
   updateOwnJudgeBadge();
   [...new Set(pushBack)].forEach(key => pushOwnSentToCloud(key));
   if (newJudgments) {
-    toast(`自分の例文の判定が届きました（未振り返り${ownSentUnreviewedCount()}件）。辞書カードの「判定を振り返る」から確認できます`, 5000);
+    toast(`自分の例文の判定が届きました（未振り返り${ownSentUnreviewedCount()}件）。右上の通知ボタン🔔から振り返れます`, 5000);
   }
   return changed;
 }
@@ -783,6 +787,62 @@ function closeOwnJudgePopup() {
   document.getElementById('own-judge-pop').hidden = true;
   ownJudgeCurrentKey = null;
 }
+// 直した文を採用して確認済みにする（単体ポップアップ・一覧ポップアップ共通）
+function adoptOwnJudgeFix(key) {
+  const all = loadOwnSent();
+  const o = key && all[key];
+  if (!o || !o.judge || !o.judge.fixed) return false;
+  o.text = o.judge.fixed; o.ok = true; o.reviewed = true; o.ts = Date.now();
+  saveJSON(LS_OWN_SENT, all);
+  pushOwnSentToCloud(key); // status:"confirmed" で同期し、判定待ちから外す
+  refreshOwnSentViews();
+  return true;
+}
+// ---------- 判定一覧ポップアップ（ヘッダーの通知ボタンから開く） ----------
+function ownJudgeListItemHtml(key, o) {
+  const pm = ownSentPhraseMeaning(key, o);
+  const j = o.judge;
+  const adopted = j.status === 'fix' && j.fixed && o.text === j.fixed;
+  return `<div class="own-judge-list-item">
+    <div class="own-judge-list-head"><span class="own-judge-list-phrase">${escHtml(pm.phrase)}</span>${pm.meaning ? `<span class="own-judge-meaning">${escHtml(pm.meaning)}</span>` : ''}${o.reviewed === false ? '<span class="own-judge-list-new">未振り返り</span>' : ''}</div>
+    <div class="own-judge-label">自分の例文</div>
+    <div class="own-judge-text">${escHtml(o.text)}</div>
+    <div class="own-judge-result ${j.status === 'ok' ? 'ok' : 'fix'}">${j.status === 'ok' ? '判定：OK（自然な使い方です）' : (adopted ? '判定：要修正（直した文を採用済み）' : '判定：要修正')}</div>
+    ${j.status === 'fix' && j.fixed && !adopted ? `<div class="own-judge-label">直した文</div><div class="own-judge-text own-judge-fixed">${escHtml(j.fixed)}</div>` : ''}
+    ${j.comment ? `<div class="own-judge-comment">${escHtml(j.comment)}</div>` : ''}
+    ${j.status === 'ok' ? '<div class="own-judge-comment">この文は確認済みとして、この語の出題にも使われます。</div>' : ''}
+    ${j.status === 'fix' && j.fixed && !adopted ? `<button type="button" class="btn-primary own-judge-list-adopt" data-own-judge-adopt-key="${escAttr(key)}">直した文を採用して確認済みにする</button>` : ''}
+  </div>`;
+}
+function renderOwnJudgeList() {
+  const body = document.getElementById('own-judge-list-body');
+  if (!body) return;
+  const entries = Object.entries(loadOwnSent())
+    .filter(([, o]) => o && o.text && o.judge)
+    .sort((a, b) => {
+      const unA = a[1].reviewed === false ? 0 : 1;
+      const unB = b[1].reviewed === false ? 0 : 1;
+      if (unA !== unB) return unA - unB; // 未振り返りを先に
+      return (b[1].judge.judgedTs || 0) - (a[1].judge.judgedTs || 0); // 新しい判定順
+    });
+  body.innerHTML = entries.length
+    ? entries.map(([key, o]) => ownJudgeListItemHtml(key, o)).join('')
+    : '<div class="own-judge-list-empty">まだ判定結果はありません。<br>自分の例文を保存すると、自動判定の結果がここに届きます。</div>';
+}
+function openOwnJudgeList() {
+  renderOwnJudgeList(); // 未振り返り表示を出すため、振り返り済み化より先に描画する
+  const all = loadOwnSent();
+  let changed = false;
+  Object.values(all).forEach(o => {
+    if (o && o.text && o.judge && o.reviewed === false) { o.reviewed = true; changed = true; }
+  });
+  if (changed) saveJSON(LS_OWN_SENT, all); // 一覧を開いたら振り返り済み（単体ポップアップと同じ扱い）
+  document.getElementById('own-judge-list-pop').hidden = false;
+  refreshOwnSentViews();
+}
+function closeOwnJudgeList() {
+  document.getElementById('own-judge-list-pop').hidden = true;
+}
 // 辞書カード内のボタンは、カードの開閉クリックより先に拾う（capture）
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-own-judge-key]');
@@ -795,16 +855,21 @@ document.addEventListener('click', e => {
   document.getElementById('own-judge-close').addEventListener('click', closeOwnJudgePopup);
   document.getElementById('own-judge-backdrop').addEventListener('click', closeOwnJudgePopup);
   document.getElementById('own-judge-adopt').addEventListener('click', () => {
-    const key = ownJudgeCurrentKey;
-    const all = loadOwnSent();
-    const o = key && all[key];
-    if (!o || !o.judge || !o.judge.fixed) { closeOwnJudgePopup(); return; }
-    o.text = o.judge.fixed; o.ok = true; o.reviewed = true; o.ts = Date.now();
-    saveJSON(LS_OWN_SENT, all);
-    pushOwnSentToCloud(key); // status:"confirmed" で同期し、判定待ちから外す
+    if (!adoptOwnJudgeFix(ownJudgeCurrentKey)) { closeOwnJudgePopup(); return; }
     closeOwnJudgePopup();
-    refreshOwnSentViews();
     toast('直した文を採用して確認済みにしました');
+  });
+  const notifyBtn = document.getElementById('notify-btn');
+  if (notifyBtn) notifyBtn.addEventListener('click', openOwnJudgeList);
+  document.getElementById('own-judge-list-close').addEventListener('click', closeOwnJudgeList);
+  document.getElementById('own-judge-list-backdrop').addEventListener('click', closeOwnJudgeList);
+  document.getElementById('own-judge-list-body').addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-own-judge-adopt-key]');
+    if (!b) return;
+    if (adoptOwnJudgeFix(b.dataset.ownJudgeAdoptKey)) {
+      renderOwnJudgeList();
+      toast('直した文を採用して確認済みにしました');
+    }
   });
   updateOwnJudgeBadge();
 })();
@@ -1748,7 +1813,6 @@ function scheduleChime(ctx, correct) {
 let soundSeq = 0;
 let lastChimeAt = 0;
 function playResultSound(correct) {
-  if (loadJSON('pv_sound_off', false)) return;
   const mySeq = ++soundSeq;
   // 後から来た音があれば古い予約は鳴らさない／ごく短時間の重複も鳴らさない
   const fire = (c) => {
@@ -2026,17 +2090,6 @@ document.getElementById('voice-diag-btn').addEventListener('click', () => {
   });
   resultEl.textContent = `英語音声：${en.length}件 / 全体：${voices.length}件\n\n` + lines.join('\n');
 });
-
-function refreshSoundToggle() {
-  const off = loadJSON('pv_sound_off', false);
-  document.getElementById('sound-toggle').textContent = off ? '🔇' : '🔊';
-}
-document.getElementById('sound-toggle').addEventListener('click', () => {
-  const off = loadJSON('pv_sound_off', false);
-  saveJSON('pv_sound_off', !off);
-  refreshSoundToggle();
-});
-refreshSoundToggle();
 
 function finishQuestion(ok, method, delay, userAnswer) {
   const q = quizState.questions[quizState.idx];

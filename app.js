@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '282'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '283'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -577,7 +577,7 @@ function showSrsBar(elId, entry, lost) {
 // ===================== 自分用例文（段階が上がった語に、自分の文を書いて保存） =====================
 // 連続正解が OWN_SENT_MIN_REPS 回以上の語の解答後カードに、自分の文を書く欄を出す。
 // 保存した文は初め「未確認」で、クラウド（users/{nickname}/ownSentences/{key}、status:"pending"）にも置く。
-// Muse側が判定キューを見張って judgment 子ノードに判定を書き戻し、起動時の取り込みで
+// Muse側が判定キューを見張って judgment 子ノードに判定を書き戻し、起動時と開いている間の定期取り込みで
 // 署名検証（下記）を通った判定だけを反映する。判定OKなら確認済みになり、句動詞の出題にも使われる。
 // 要修正なら「判定を振り返る」ポップアップで直した文を見て、採用するかどうか本人が選ぶ（勝手に差し替えない）。
 // 確認済み化は判定OK時と、直した文を採用したときだけ。オフライン・未ログイン時は
@@ -788,6 +788,7 @@ function requestOwnRejudge(key, comment) {
   delete o.judge;
   saveJSON(LS_OWN_SENT, all);
   pushOwnSentToCloud(key); // status:"pending" + userComment/rejudgeTs で同期（古いjudgmentも消える）
+  kickOwnJudgePoll();
   refreshOwnSentViews();
   return true;
 }
@@ -842,7 +843,7 @@ function ownJudgeListItemHtml(key, o) {
     <div class="own-judge-label">自分の例文</div>
     <div class="own-judge-text">${escHtml(o.text)}</div>
     ${o.userComment ? `<div class="own-judge-label">あなたのコメント</div><div class="own-judge-comment">${escHtml(o.userComment)}</div>` : ''}
-    <div class="own-judge-comment">コメント付きで再判定中です（1〜2分で結果が届きます。アプリを更新して確認してください）。</div>
+    <div class="own-judge-comment">コメント付きで再判定中です（1〜2分で結果が届き、この画面にそのまま反映されます）。</div>
   </div>`;
   }
   const adopted = j.status === 'fix' && j.fixed && o.text === j.fixed;
@@ -894,6 +895,57 @@ function openOwnJudgeList() {
 function closeOwnJudgeList() {
   document.getElementById('own-judge-list-pop').hidden = true;
 }
+// ---------- 判定の定期取り込み（アプリを開き直さなくても反映する） ----------
+// 開いている間、ownSentences ノードだけを定期取得して mergeOwnSentFromCloud に流す。
+// 判定待ち／再判定中の文があるときは30秒間隔、無いときは5分間隔（別端末で書いた分の拾い上げ用）。
+// タブが隠れている間は取得せず、画面に戻った時に即取得する。オフライン時も取得しない。
+const OWN_JUDGE_POLL_FAST_MS = 30 * 1000;
+const OWN_JUDGE_POLL_SLOW_MS = 5 * 60 * 1000;
+let ownJudgePollTimer = null;
+let ownJudgePollInflight = false;
+function ownSentHasPending() {
+  return Object.values(loadOwnSent()).some(o => o && o.text && !o.ok && !o.judge);
+}
+function scheduleOwnJudgePoll() {
+  if (ownJudgePollTimer) clearTimeout(ownJudgePollTimer);
+  ownJudgePollTimer = setTimeout(pollOwnJudgments, ownSentHasPending() ? OWN_JUDGE_POLL_FAST_MS : OWN_JUDGE_POLL_SLOW_MS);
+}
+// 一覧ポップアップが開いていればその場で描き直す。ただしコメント入力中（フォーカス中／入力済み）の
+// 欄があるときは、入力を消さないよう描き直しを見送る（バッジとカード表示は更新される）
+function refreshOwnJudgeListIfOpen() {
+  const pop = document.getElementById('own-judge-list-pop');
+  if (!pop || pop.hidden) return;
+  const inputs = pop.querySelectorAll('[data-own-rejudge-input]');
+  for (const ta of inputs) {
+    if (document.activeElement === ta || ta.value.trim()) return;
+  }
+  renderOwnJudgeList();
+}
+async function pollOwnJudgments() {
+  if (ownJudgePollInflight) { scheduleOwnJudgePoll(); return; }
+  if (document.visibilityState !== 'visible' || navigator.onLine === false) { scheduleOwnJudgePoll(); return; }
+  const nickname = getNickname();
+  const db = nickname ? initFirebase() : null;
+  if (!nickname || !db) { scheduleOwnJudgePoll(); return; }
+  ownJudgePollInflight = true;
+  try {
+    const snap = await db.ref(`users/${nickname}/ownSentences`).get();
+    const changed = await mergeOwnSentFromCloud(snap.val() || {});
+    if (changed) { refreshOwnSentViews(); refreshOwnJudgeListIfOpen(); }
+  } catch (e) { /* 取得失敗は次の周期で再試行。表示はそのまま */ }
+  ownJudgePollInflight = false;
+  scheduleOwnJudgePoll();
+}
+// 保存・再判定依頼の直後は、待たずに次の確認を早める（判定側は1分間隔で見張っている）
+function kickOwnJudgePoll() {
+  if (ownJudgePollTimer) clearTimeout(ownJudgePollTimer);
+  ownJudgePollTimer = setTimeout(pollOwnJudgments, OWN_JUDGE_POLL_FAST_MS);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') pollOwnJudgments(); // 画面に戻ったら即取得
+});
+window.addEventListener('online', pollOwnJudgments);
+scheduleOwnJudgePoll();
 // 辞書カード内のボタンは、カードの開閉クリックより先に拾う（capture）
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-own-judge-key]');
@@ -973,8 +1025,8 @@ function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
         : (saved.judge && saved.judge.status === 'fix'
           ? '判定で要修正でした。「判定を振り返る」から直した文を確認できます。'
           : (saved.rejudgeTs
-            ? 'コメント付きで再判定中です（1〜2分で結果が届きます。アプリを更新して確認してください）。'
-            : '自動判定中です（1〜2分で結果が届きます。アプリを更新して確認してください）。'));
+            ? 'コメント付きで再判定中です（1〜2分で結果が届き、この画面にそのまま反映されます）。'
+            : '自動判定中です（1〜2分で結果が届き、この画面にそのまま反映されます）。'));
       el.innerHTML = `<div class="own-sent-title">✍️ 自分の例文<span class="${saved.ok ? 'own-sent-ok' : 'own-sent-ng'}">${saved.ok ? '確認済み' : '未確認'}</span>${ownSentJudgeBadgeHtml(key, saved)}</div>
         <div class="own-sent-text">${escHtml(saved.text)}</div>
         <div class="own-sent-btns">
@@ -1013,6 +1065,7 @@ function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
       };
       saveJSON(LS_OWN_SENT, all);
       pushOwnSentToCloud(key);
+      if (!all[key].ok) kickOwnJudgePoll();
       toast(all[key].ok ? '自分の例文を保存しました' : '自分の例文を保存しました。自動判定の結果は1〜2分で届きます');
       draw(false);
     } else if (act === 'edit') { draw(true); }

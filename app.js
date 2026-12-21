@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '283'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '284'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -16,6 +16,14 @@
     }
   } catch (e) { /* 検知処理自体が失敗しても、本体の動作は止めない */ }
 })();
+
+// ===================== ピンチ拡大の無効化（スクロールは維持） =====================
+// iOS Safariはviewportのuser-scalable=noを無視することがあるため、
+// gesturestartと2本指touchmoveも止める。1本指のスクロールには影響しない。
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('touchmove', e => {
+  if (e.touches.length > 1) e.preventDefault();
+}, { passive: false });
 
 // ===================== ストレージキー =====================
 const LS = {

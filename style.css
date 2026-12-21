@@ -787,3 +787,8 @@ select{
 .own-judge-rejudge{margin-top:12px;}
 .own-judge-rejudge-input{width:100%; box-sizing:border-box; padding:8px; font-size:14px; border:1px solid #d9d2c3; border-radius:6px; font-family:inherit;}
 .own-judge-rejudge-btn{margin-top:6px; font-size:12px; padding:6px 12px; border:1px solid #4b3a7a; background:#fff; color:#4b3a7a; border-radius:6px; cursor:pointer;}
+
+/* ピンチ拡大を無効化しつつ、縦横スクロールは許可する */
+html,body{touch-action:pan-x pan-y;}
+/* 入力欄フォーカス時のiOS自動ズーム対策（16px未満だと拡大される） */
+input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px !important;}

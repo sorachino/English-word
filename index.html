@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16233B">
-<meta name="build-version" content="276">
+<meta name="build-version" content="277">
 <title>句動詞ノート — Phrasal Verbs</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="句動詞ノート">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=102">
+<link rel="stylesheet" href="style.css?v=103">
 <style>
   .done-mix-summary { margin: 6px 0 10px; font-size: 13.5px; line-height: 1.7; text-align: center; }
   .nuance-verb-chip .nv-counts { font-size: 10.5px; opacity: .7; }
@@ -54,7 +54,7 @@
 
 <nav class="tabs" id="tabs">
   <button class="tab active" data-tab="quiz"><span class="tab-idx">01</span>クイズ</button>
-  <button class="tab" data-tab="list"><span class="tab-idx">02</span>辞書</button>
+  <button class="tab" data-tab="list"><span class="tab-idx">02</span>辞書<span class="own-judge-tab-badge" id="own-judge-tab-badge" hidden></span></button>
   <button class="tab" data-tab="mydict"><span class="tab-idx">03</span>MY辞書</button>
   <button class="tab" data-tab="nuance"><span class="tab-idx">04</span>使い分け</button>
   <button class="tab" data-tab="stats"><span class="tab-idx">05</span>記録</button>
@@ -714,6 +714,16 @@
 </div>
 
 
+<div class="freq-pop own-judge-pop" id="own-judge-pop" hidden>
+  <div class="freq-pop-backdrop" id="own-judge-backdrop"></div>
+  <div class="freq-pop-card" role="dialog" aria-modal="true" aria-label="自分の例文の判定を振り返る">
+    <div class="freq-pop-title" id="own-judge-title"></div>
+    <div class="own-judge-body" id="own-judge-body"></div>
+    <button class="btn-primary own-judge-adopt" id="own-judge-adopt" type="button" hidden>直した文を採用して確認済みにする</button>
+    <button class="btn-primary freq-pop-close" id="own-judge-close" type="button">閉じる</button>
+  </div>
+</div>
+
 <div class="dd-modal" id="lb-detail-modal" hidden>
   <div class="dd-backdrop" id="lb-detail-backdrop"></div>
   <div class="dd-card">
@@ -791,7 +801,7 @@
 <script src="idiom-chunks.js?v=11"></script>
 <script src="pv-chunks.js?v=17"></script>
 <script src="my-chunks.js?v=5"></script>
-<script src="app.js?v=276"></script>
+<script src="app.js?v=277"></script>
 <div class="freq-pop" id="freq-pop" hidden>
   <div class="freq-pop-backdrop"></div>
   <div class="freq-pop-card" role="dialog" aria-modal="true">

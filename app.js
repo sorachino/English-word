@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '276'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '277'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -576,18 +576,238 @@ function showSrsBar(elId, entry, lost) {
 }
 // ===================== 自分用例文（段階が上がった語に、自分の文を書いて保存） =====================
 // 連続正解が OWN_SENT_MIN_REPS 回以上の語の解答後カードに、自分の文を書く欄を出す。
-// アプリは使い方が合っているかを判定できない（語の形が入っているかだけ確認する）ので、文は初め「未確認」。
-// 「Claudeで確認する（コピー）」で確認用の文面をコピーし、チャットに貼って確認したあと「確認済みにする」で、
-// 句動詞の出題にも使われるようになる（未確認の文は出題に使わない）
-const LS_OWN_SENT = 'pv_own_sentences'; // { [key]: { text, ok: 確認済みか, ts } } keyは wordKey / idiomKey
+// 保存した文は初め「未確認」で、クラウド（users/{nickname}/ownSentences/{key}、status:"pending"）にも置く。
+// Muse側が判定キューを見張って judgment 子ノードに判定を書き戻し、起動時の取り込みで
+// 署名検証（下記）を通った判定だけを反映する。判定OKなら確認済みになり、句動詞の出題にも使われる。
+// 要修正なら「判定を振り返る」ポップアップで直した文を見て、採用するかどうか本人が選ぶ（勝手に差し替えない）。
+// 手動フロー（Claudeで確認するコピー／確認済みにする）も従来どおり残す。オフライン・未ログイン時は
+// 端末内（localStorage）だけで動き、クラウド送信は未送信として残して後で送り直す。
+const LS_OWN_SENT = 'pv_own_sentences'; // { [key]: { text, ok: 確認済みか, ts, phrase, meaning, judge?: {status,fixed,comment,judgedTs}, reviewed? } } keyは wordKey / idiomKey
 const OWN_SENT_MIN_REPS = 4;
+// 判定の署名検証用公開鍵（ECDSA P-256）。秘密鍵は判定する側（Muse）だけが持つ。
+// judgment の書き込み自体は公開ルールになるため、偽の判定を書き込まれても、
+// この鍵で署名検証できない判定は取り込まない。
+const OWN_JUDGE_PUBKEY_JWK = {"kty":"EC","x":"gbG7j5OD_4EH_Ab-54hBTAk5NKClZqNucf7dtAGw3_4","y":"F6Qa6fdILNpcOQnsdv7QjbpWZo2U1ZQ40OPrnd-TTak","crv":"P-256"};
 function loadOwnSent() { return loadJSON(LS_OWN_SENT, {}); }
 function ownSentFor(key) { const o = loadOwnSent()[key]; return o && o.text ? o : null; }
-function ownSentViewHtml(key) {
+// 対象語と意味。保存時に持たせた値を優先し、旧データ（build 276以前）では語データから引く
+function ownSentPhraseMeaning(key, entry) {
+  if (entry && entry.phrase) return { phrase: entry.phrase, meaning: entry.meaning || '' };
+  const w = findWordByKey(key);
+  if (w) return { phrase: baseForm(w.verb), meaning: w.meaning || '' };
+  if (typeof IDIOM_DATA !== 'undefined') {
+    const it = IDIOM_DATA.find(x => idiomKey(x) === key);
+    if (it) return { phrase: it.phrase, meaning: it.meaning || '' };
+  }
+  return { phrase: key, meaning: (entry && entry.meaning) || '' };
+}
+function ownSentUnreviewedCount() {
+  return Object.values(loadOwnSent()).filter(o => o && o.text && o.judge && o.reviewed === false).length;
+}
+// 辞書タブの未振り返り件数バッジ
+function updateOwnJudgeBadge() {
+  const el = document.getElementById('own-judge-tab-badge');
+  if (!el) return;
+  const n = ownSentUnreviewedCount();
+  el.hidden = !n;
+  el.textContent = n ? String(n) : '';
+  el.title = n ? `自分の例文の判定が${n}件、未振り返りです` : '';
+}
+function ownSentJudgeBadgeHtml(key, o) {
+  if (!o.judge) return '';
+  return `<span class="own-sent-judge${o.reviewed === false ? ' unreviewed' : ''}" data-own-judge-badge="${escAttr(key)}">${o.reviewed === false ? '判定あり・未振り返り' : '判定あり'}</span>`;
+}
+function ownSentViewInnerHtml(key) {
   const o = ownSentFor(key);
   if (!o) return '';
-  return `<div class="own-sent-view">✍️ ${escHtml(o.text)}<span class="${o.ok ? 'own-sent-ok' : 'own-sent-ng'}">${o.ok ? '確認済み' : '未確認'}</span></div>`;
+  return `✍️ ${escHtml(o.text)}<span class="${o.ok ? 'own-sent-ok' : 'own-sent-ng'}">${o.ok ? '確認済み' : '未確認'}</span>${ownSentJudgeBadgeHtml(key, o)}${o.judge ? `<button type="button" class="own-judge-open" data-own-judge-key="${escAttr(key)}">判定を振り返る</button>` : ''}`;
 }
+function ownSentViewHtml(key) {
+  if (!ownSentFor(key)) return '';
+  return `<div class="own-sent-view" data-own-sent-view="${escAttr(key)}">${ownSentViewInnerHtml(key)}</div>`;
+}
+// 自分の例文の表示（解答後カード・辞書カード・タブバッジ）を今の内容にそろえる。
+// 辞書一覧は作り直さず、表示中の自分の例文の部分だけ書き換える（開いているカードを閉じないため）
+const ownSentCardArgs = {};
+function refreshOwnSentViews() {
+  updateOwnJudgeBadge();
+  Object.values(ownSentCardArgs).forEach(args => {
+    const el = document.getElementById(args[0]);
+    if (el && !el.hidden && !el.querySelector('.own-sent-input')) renderOwnSentence(...args); // 編集中のカードは触らない
+  });
+  document.querySelectorAll('[data-own-sent-view]').forEach(el => {
+    el.innerHTML = ownSentViewInnerHtml(el.dataset.ownSentView);
+  });
+}
+// 自分の例文をクラウドへ同期する。未確認は status:"pending"（判定待ち）、確認済みは "confirmed"。
+// エントリ全体を set するので、文を変えて保存し直すと古い judgment も一緒に消え、再判定の対象になる。
+// 削除（ローカルに無い）場合はクラウドからも消す。送信できなかった分は未送信として残し、
+// 次の起動・回線復帰・画面に戻った時に flushPendingCloud から送り直す（type 'o'）。
+function pushOwnSentToCloud(key) {
+  const nickname = getNickname();
+  if (!nickname) return; // 名前未設定の間は端末内だけ。名前を設定した時の取り込みで送る
+  if (typeof FIREBASE_CONFIG === 'undefined' || !FIREBASE_CONFIG.databaseURL) return;
+  const entry = loadOwnSent()[key];
+  const db = initFirebase();
+  const path = `users/${nickname}/ownSentences/${sanitizeKey(key)}`;
+  let job;
+  if (!db) job = Promise.reject(new Error('firebase not ready')); // 認証待ち等。未送信として残す
+  else if (!entry || !entry.text) job = db.ref(path).remove();
+  else {
+    const pm = ownSentPhraseMeaning(key, entry);
+    job = db.ref(path).set({
+      key, phrase: pm.phrase, meaning: pm.meaning, text: entry.text,
+      ts: entry.ts || Date.now(), status: entry.ok ? 'confirmed' : 'pending',
+    });
+  }
+  trackCloudWrite('o', key, job);
+}
+// ---------- 判定の署名検証（ECDSA P-256 / SHA-256、署名は raw r||s の base64url） ----------
+let ownJudgeKeyPromise = null;
+function base64UrlToBytes(s) {
+  const b64 = s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4);
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// judgment が「今の文」に対する本物の判定かを確認する。textHash が文のSHA-256(hex)と一致し、
+// かつ署名検証を通った場合だけ true。検証対象文字列の形式は判定側と厳密に同じにすること:
+//   JSON.stringify([key, textHash, status, fixed||'', comment||'', judgedTs]) のUTF-8
+async function verifyOwnJudgment(key, text, j) {
+  try {
+    if (!window.crypto || !crypto.subtle) return false; // 使えない環境では判定取り込みをスキップ（手動フローは維持）
+    if (!j || (j.status !== 'ok' && j.status !== 'fix')) return false;
+    if (typeof j.textHash !== 'string' || !/^[0-9a-f]{64}$/.test(j.textHash)) return false;
+    if (typeof j.sig !== 'string' || !j.sig) return false;
+    if (typeof j.judgedTs !== 'number' || !isFinite(j.judgedTs)) return false;
+    if (j.fixed != null && typeof j.fixed !== 'string') return false;
+    if (j.comment != null && typeof j.comment !== 'string') return false;
+    if (await sha256Hex(text) !== j.textHash) return false; // 文が変わっていたら旧判定は無効
+    if (!ownJudgeKeyPromise) {
+      ownJudgeKeyPromise = crypto.subtle.importKey('jwk', OWN_JUDGE_PUBKEY_JWK, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    }
+    const pub = await ownJudgeKeyPromise;
+    const msg = JSON.stringify([key, j.textHash, j.status, j.fixed || '', j.comment || '', j.judgedTs]);
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, base64UrlToBytes(j.sig), new TextEncoder().encode(msg));
+  } catch (e) { return false; }
+}
+// 起動時のクラウド取り込み（pullAndMergeCloud）から呼ぶ。cloud.ownSentences をローカルへ合体させる。
+// ローカルに無い語は取り込み、両方ある場合は ts が新しい方を採用する。judgment は署名検証を
+// 通ったものだけ反映し、新しい判定を取り込んだら未振り返り（reviewed=false）にする。
+// ローカルにだけある文（build 276以前に書いた分など）とローカルの方が新しい文はクラウドへ送る。
+async function mergeOwnSentFromCloud(cloudOwn) {
+  const cloud = (cloudOwn && typeof cloudOwn === 'object') ? cloudOwn : {};
+  const all = loadOwnSent();
+  let changed = false, newJudgments = 0;
+  const pushBack = [];
+  const cloudKeys = new Set();
+  for (const [rawKey, c] of Object.entries(cloud)) {
+    if (!c || typeof c.text !== 'string' || !c.text) continue;
+    const key = (typeof c.key === 'string' && c.key) ? c.key : rawKey; // sanitize前の元のkeyで復元する
+    cloudKeys.add(key);
+    const local = all[key];
+    const cloudTs = typeof c.ts === 'number' ? c.ts : 0;
+    let entry;
+    if (!local || cloudTs > (local.ts || 0)) {
+      entry = {
+        text: c.text, ok: c.status === 'confirmed', ts: cloudTs || Date.now(),
+        phrase: c.phrase || (local && local.phrase) || '', meaning: c.meaning || (local && local.meaning) || '',
+      };
+      if (local && local.text === c.text && local.judge) { entry.judge = local.judge; entry.reviewed = local.reviewed; }
+      if (!local || local.text !== entry.text || !!local.ok !== entry.ok || (local.ts || 0) !== entry.ts) changed = true;
+    } else {
+      entry = local;
+      if (!entry.phrase && c.phrase) { entry.phrase = c.phrase; changed = true; }
+      if (!entry.meaning && c.meaning) { entry.meaning = c.meaning; changed = true; }
+      if ((local.ts || 0) > cloudTs) pushBack.push(key); // ローカルの方が新しい分をクラウドへ返す
+    }
+    if (c.judgment && await verifyOwnJudgment(key, entry.text, c.judgment)) {
+      const judge = {
+        status: c.judgment.status, fixed: c.judgment.fixed || '',
+        comment: c.judgment.comment || '', judgedTs: c.judgment.judgedTs,
+      };
+      const prev = entry.judge;
+      const sameJudge = prev && prev.judgedTs === judge.judgedTs && prev.status === judge.status
+        && (prev.fixed || '') === judge.fixed && (prev.comment || '') === judge.comment;
+      if (!sameJudge || entry.ok !== (judge.status === 'ok')) changed = true;
+      if (!prev || prev.judgedTs !== judge.judgedTs) { entry.reviewed = false; newJudgments++; }
+      entry.judge = judge;
+      entry.ok = judge.status === 'ok'; // OKなら確認済み、要修正なら未確認のまま（採用するまで文は変えない）
+      if (judge.status === 'ok') pushBack.push(key); // 確認済みとしてクラウドへ返し、判定待ちから外す
+    }
+    // 署名検証・textHash不一致の judgment は無視する（偽判定対策）
+    all[key] = entry;
+  }
+  Object.keys(all).forEach(key => {
+    if (!cloudKeys.has(key) && all[key] && all[key].text) pushBack.push(key);
+  });
+  if (changed) saveJSON(LS_OWN_SENT, all);
+  updateOwnJudgeBadge();
+  [...new Set(pushBack)].forEach(key => pushOwnSentToCloud(key));
+  if (newJudgments) {
+    toast(`自分の例文の判定が届きました（未振り返り${ownSentUnreviewedCount()}件）。辞書カードの「判定を振り返る」から確認できます`, 5000);
+  }
+  return changed;
+}
+// ---------- 判定の振り返りポップアップ ----------
+let ownJudgeCurrentKey = null;
+function openOwnJudgePopup(key) {
+  const o = ownSentFor(key);
+  if (!o || !o.judge) return;
+  if (o.reviewed === false) { // 開いたら振り返り済みにする
+    const all = loadOwnSent();
+    if (all[key]) { all[key].reviewed = true; saveJSON(LS_OWN_SENT, all); }
+  }
+  const pm = ownSentPhraseMeaning(key, o);
+  const j = o.judge;
+  document.getElementById('own-judge-title').innerHTML =
+    `<span class="freq-pop-name">${escHtml(pm.phrase)}</span>${pm.meaning ? `<span class="own-judge-meaning">${escHtml(pm.meaning)}</span>` : ''}`;
+  document.getElementById('own-judge-body').innerHTML = `
+    <div class="own-judge-label">自分の例文</div>
+    <div class="own-judge-text">${escHtml(o.text)}</div>
+    <div class="own-judge-result ${j.status === 'ok' ? 'ok' : 'fix'}">${j.status === 'ok' ? '判定：OK（自然な使い方です）' : '判定：要修正'}</div>
+    ${j.status === 'fix' && j.fixed ? `<div class="own-judge-label">直した文</div><div class="own-judge-text own-judge-fixed">${escHtml(j.fixed)}</div>` : ''}
+    ${j.comment ? `<div class="own-judge-comment">${escHtml(j.comment)}</div>` : ''}
+    ${j.status === 'ok' ? '<div class="own-judge-comment">この文は確認済みとして、この語の出題にも使われます。</div>' : ''}`;
+  document.getElementById('own-judge-adopt').hidden = !(j.status === 'fix' && j.fixed);
+  ownJudgeCurrentKey = key;
+  document.getElementById('own-judge-pop').hidden = false;
+  refreshOwnSentViews();
+}
+function closeOwnJudgePopup() {
+  document.getElementById('own-judge-pop').hidden = true;
+  ownJudgeCurrentKey = null;
+}
+// 辞書カード内のボタンは、カードの開閉クリックより先に拾う（capture）
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-own-judge-key]');
+  if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  openOwnJudgePopup(b.dataset.ownJudgeKey);
+}, true);
+(function initOwnJudgePopup() {
+  if (!document.getElementById('own-judge-pop')) return;
+  document.getElementById('own-judge-close').addEventListener('click', closeOwnJudgePopup);
+  document.getElementById('own-judge-backdrop').addEventListener('click', closeOwnJudgePopup);
+  document.getElementById('own-judge-adopt').addEventListener('click', () => {
+    const key = ownJudgeCurrentKey;
+    const all = loadOwnSent();
+    const o = key && all[key];
+    if (!o || !o.judge || !o.judge.fixed) { closeOwnJudgePopup(); return; }
+    o.text = o.judge.fixed; o.ok = true; o.reviewed = true; o.ts = Date.now();
+    saveJSON(LS_OWN_SENT, all);
+    pushOwnSentToCloud(key); // status:"confirmed" で同期し、判定待ちから外す
+    closeOwnJudgePopup();
+    refreshOwnSentViews();
+    toast('直した文を採用して確認済みにしました');
+  });
+  updateOwnJudgeBadge();
+})();
 function copyText(text) {
   if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, () => false);
   try {
@@ -597,23 +817,30 @@ function copyText(text) {
   } catch (e) { return Promise.resolve(false); }
 }
 // validate: 文を受け取り、問題があればメッセージ（文字列）、なければ '' を返す。null なら検証しない
-function renderOwnSentence(elId, key, phrase, validate, reps) {
+function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
   const el = document.getElementById(elId);
   if (!el) return;
+  ownSentCardArgs[elId] = [elId, key, phrase, validate, reps, meaning];
   const draw = (editing) => {
     const saved = ownSentFor(key);
     if (!saved && reps < OWN_SENT_MIN_REPS) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
     if (saved && !editing) {
-      el.innerHTML = `<div class="own-sent-title">✍️ 自分の例文<span class="${saved.ok ? 'own-sent-ok' : 'own-sent-ng'}">${saved.ok ? '確認済み' : '未確認'}</span></div>
+      const hint = saved.ok
+        ? '確認済みの文は、この語の出題にも使われます。'
+        : (saved.judge && saved.judge.status === 'fix'
+          ? '判定で要修正でした。「判定を振り返る」から直した文を確認できます。'
+          : '自動判定中です（1〜2分で結果が届きます。アプリを更新して確認してください）。手動で確認した場合は「確認済みにする」でも大丈夫です。');
+      el.innerHTML = `<div class="own-sent-title">✍️ 自分の例文<span class="${saved.ok ? 'own-sent-ok' : 'own-sent-ng'}">${saved.ok ? '確認済み' : '未確認'}</span>${ownSentJudgeBadgeHtml(key, saved)}</div>
         <div class="own-sent-text">${escHtml(saved.text)}</div>
         <div class="own-sent-btns">
+          ${saved.judge ? `<button type="button" data-own-judge-key="${escAttr(key)}">判定を振り返る</button>` : ''}
           <button type="button" data-a="copy">Claudeで確認する（コピー）</button>
           <button type="button" data-a="ok">${saved.ok ? '未確認に戻す' : '確認済みにする'}</button>
           <button type="button" data-a="edit">編集</button>
           <button type="button" data-a="del">削除</button>
         </div>
-        <div class="own-sent-hint">${saved.ok ? '確認済みの文は、この語の出題にも使われます。' : '使い方が合っているかはアプリでは判定できません。確認して「確認済みにする」を押すと、出題にも使われます。'}</div>`;
+        <div class="own-sent-hint">${hint}</div>`;
     } else {
       el.innerHTML = `<div class="own-sent-title">✍️ 自分の例文を書いてみよう</div>
         <div class="own-sent-hint">${reps >= OWN_SENT_MIN_REPS ? reps + '回続けて正解しました。' : ''}「${escHtml(phrase)}」を使って、自分の経験や仕事の話を1文で。</div>
@@ -634,17 +861,27 @@ function renderOwnSentence(elId, key, phrase, validate, reps) {
       const err = !text ? '文を入力してください' : (validate ? validate(text) : '');
       if (err) { msg.hidden = false; msg.textContent = err; return; }
       const prev = all[key];
-      all[key] = { text, ok: !!(prev && prev.text === text && prev.ok), ts: Date.now() };
+      const sameText = !!(prev && prev.text === text);
+      all[key] = {
+        text, ok: !!(sameText && prev.ok), ts: Date.now(), phrase, meaning: meaning || '',
+        // 文が変わったら旧判定は無効。同じ文の保存し直しでは判定と振り返り状態を保つ
+        ...(sameText && prev.judge ? { judge: prev.judge, reviewed: prev.reviewed } : {}),
+      };
       saveJSON(LS_OWN_SENT, all);
-      toast('自分の例文を保存しました');
+      pushOwnSentToCloud(key);
+      toast(all[key].ok ? '自分の例文を保存しました' : '自分の例文を保存しました。自動判定の結果は1〜2分で届きます');
       draw(false);
     } else if (act === 'edit') { draw(true); }
     else if (act === 'cancel') { draw(false); }
     else if (act === 'del') {
       if (!confirm('この例文を削除しますか？')) return;
-      delete all[key]; saveJSON(LS_OWN_SENT, all); draw(false);
+      delete all[key]; saveJSON(LS_OWN_SENT, all); pushOwnSentToCloud(key); draw(false); updateOwnJudgeBadge();
     } else if (act === 'ok') {
-      if (all[key]) { all[key].ok = !all[key].ok; saveJSON(LS_OWN_SENT, all); draw(false); }
+      if (all[key]) {
+        all[key].ok = !all[key].ok; all[key].ts = Date.now();
+        if (!all[key].phrase) { all[key].phrase = phrase; all[key].meaning = meaning || ''; }
+        saveJSON(LS_OWN_SENT, all); pushOwnSentToCloud(key); draw(false);
+      }
     } else if (act === 'copy') {
       const s = all[key];
       if (!s) return;
@@ -858,7 +1095,8 @@ function flushPendingCloud() {
   ids.forEach(id => {
     const i = id.indexOf(':');
     const type = id.slice(0, i), key = id.slice(i + 1);
-    if (type === 'w') pushWordStateByKey(key);
+    if (type === 'o') pushOwnSentToCloud(key);
+    else if (type === 'w') pushWordStateByKey(key);
     else if (type === 'i') pushIdiomStateToCloud(key);
     else if (type === 'a') {
       const entries = (loadJSON(LS.ANSWER_LOG, {}))[key];
@@ -1936,7 +2174,7 @@ function finishQuestion(ok, method, delay, userAnswer) {
     stamp.innerHTML = `<div class="stamp ${ok ? 'ok' : 'ng'}">${ok ? '正解' : '不正解'}</div>`;
     reveal.hidden = false;
     showSrsBar('srs-bar', loadSrs()[key], ok ? 0 : prevReps);
-    renderOwnSentence('own-sent', key, q.answer, t => blankSentence(t, q.word.verb) ? '' : '「' + q.answer + '」の形が文の中に入っていません', (loadSrs()[key] || {}).reps || 0);
+    renderOwnSentence('own-sent', key, q.answer, t => blankSentence(t, q.word.verb) ? '' : '「' + q.answer + '」の形が文の中に入っていません', (loadSrs()[key] || {}).reps || 0, q.word.meaning || '');
     document.getElementById('pv-q-hint').textContent = '';
     if (q.chunk) { const sp = document.getElementById('pv-q-speak'); sp.hidden = false; sp.dataset.text = q.chunk.en; }
     if (quizState.mode === 'reverse' && (q.chunk || q.exHl)) document.getElementById('ja-preview').textContent = q.chunk ? q.chunk.ja : q.ja;
@@ -3552,7 +3790,7 @@ function initFirebase() {
             // 起動時に未接続で取りこぼしたクラウド同期を、サインイン完了後にやり直す
             pullGlobalGroupDefs();
             const nick = getNickname();
-            if (nick) pullAndMergeCloud(nick);
+            if (nick) { pullAndMergeCloud(nick); flushPendingCloud(); }
           } else {
             auth.signInAnonymously().catch(() => {});
           }
@@ -3817,6 +4055,11 @@ function pullAndMergeCloud(nickname, verbose) {
     }
 
     if (mergeIdiomFromCloud(cloud, db, nickname)) changed = true;
+
+    // 自分の例文と判定の取り込み。署名検証（WebCrypto）が非同期なので、終わってから表示をそろえる
+    mergeOwnSentFromCloud(cloud.ownSentences).then(ownChanged => {
+      if (ownChanged) refreshOwnSentViews();
+    }).catch(() => {});
 
     // 読み替えて取り込んだ旧形式キーを、クラウドから削除する。
     // 先に、新形式キーの現在の値をクラウドへ書き込んでから削除する（削除でデータが消えないように）。
@@ -5369,7 +5612,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
       if (q.item.etymology) { etymEl.innerHTML = etymHtml(q.item.etymology, ''); etymEl.hidden = false; }
       else { etymEl.innerHTML = ''; etymEl.hidden = true; }
       showSrsBar('idiom-srs-bar', loadJSON(LS_IDIOM_SRS, {})[key], ok ? 0 : prevIdReps);
-      renderOwnSentence('idiom-own-sent', key, q.item.phrase, null, (loadJSON(LS_IDIOM_SRS, {})[key] || {}).reps || 0);
+      renderOwnSentence('idiom-own-sent', key, q.item.phrase, null, (loadJSON(LS_IDIOM_SRS, {})[key] || {}).reps || 0, q.item.meaning || '');
       document.getElementById('idiom-reveal-box').hidden = false;
 
       const markWrongBtn = document.getElementById('idiom-mark-wrong-btn');

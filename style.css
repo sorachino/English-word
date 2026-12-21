@@ -737,3 +737,17 @@ select{
 
 /* 辞書カードの動画タグ（参考にした動画のタイトル） */
 .wi-video{margin-top:4px; font-size:11px; color:var(--ink-soft); line-height:1.4;}
+
+/* 自分用例文（段階が上がった語の解答後カード／辞書カード） */
+.own-sent{margin-top:14px; padding:10px 12px; border:1px dashed #c99a35; border-radius:8px; background:#fbf6e8;}
+.own-sent-title{font-weight:700; font-size:13px; display:flex; align-items:center; gap:8px;}
+.own-sent-text{margin:6px 0; font-size:15px; line-height:1.5;}
+.own-sent-hint{font-size:11px; color:var(--ink-soft); line-height:1.5; margin-top:4px;}
+.own-sent-input{width:100%; box-sizing:border-box; margin-top:6px; padding:8px; font-size:15px; border:1px solid #d9d2c3; border-radius:6px; font-family:inherit;}
+.own-sent-msg{margin-top:4px; font-size:12px; color:#b23a2e;}
+.own-sent-btns{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+.own-sent-btns button{font-size:12px; padding:5px 10px; border:1px solid #c99a35; background:#fff; color:#6b4f12; border-radius:6px; cursor:pointer;}
+.own-sent-ok,.own-sent-ng{font-size:10px; font-weight:700; padding:1px 6px; border-radius:4px; margin-left:6px;}
+.own-sent-ok{background:var(--ok-soft); color:var(--ok);}
+.own-sent-ng{background:#f3e3b8; color:#8a6410;}
+.own-sent-view{margin-top:8px; font-size:13px; line-height:1.5;}

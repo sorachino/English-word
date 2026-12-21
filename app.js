@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '275'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '276'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -298,6 +298,13 @@ function makeQuestions(picks, words) {
     const verb = baseForm(w.verb);
     let blanked = blankSentence(w.ex1, w.verb) ? { html: blankSentence(w.ex1, w.verb), full: w.ex1, ja: w.ja1, usedEx: 1 } : null;
     if (!blanked && blankSentence(w.ex2, w.verb)) blanked = { html: blankSentence(w.ex2, w.verb), full: w.ex2, ja: w.ja2, usedEx: 2 };
+    // 自分の例文（確認済みのもの）を、半分の確率で出題に使う
+    const own = ownSentFor(wordKey(w));
+    let useOwn = false;
+    if (own && own.ok && blankSentence(own.text, w.verb) && Math.random() < 0.5) {
+      blanked = { html: blankSentence(own.text, w.verb), full: own.text, ja: '（あなたの例文）' + (w.meaning || ''), usedEx: 0 };
+      useOwn = true;
+    }
     if (!blanked) continue;
 
     const head = verb.split(' ')[0].toLowerCase();
@@ -328,6 +335,7 @@ function makeQuestions(picks, words) {
       }
     }
 
+    if (useOwn) chunk = null; // 自分の例文で出すときは、チャンクではなくその文を問題にする
     questions.push({
       word: w, answer: verb, questionHtml: blanked.html, full: blanked.full, ja: blanked.ja, usedEx: blanked.usedEx,
       chunk,
@@ -565,6 +573,86 @@ function showSrsBar(elId, entry, lost) {
   el.innerHTML = srsBarHtml(entry, lost);
   el.setAttribute('aria-label', `復習の段階 ${Math.min(SRS_LEVELS, (entry && entry.reps) || 0)}/${SRS_LEVELS}`);
   el.hidden = false;
+}
+// ===================== 自分用例文（段階が上がった語に、自分の文を書いて保存） =====================
+// 連続正解が OWN_SENT_MIN_REPS 回以上の語の解答後カードに、自分の文を書く欄を出す。
+// アプリは使い方が合っているかを判定できない（語の形が入っているかだけ確認する）ので、文は初め「未確認」。
+// 「Claudeで確認する（コピー）」で確認用の文面をコピーし、チャットに貼って確認したあと「確認済みにする」で、
+// 句動詞の出題にも使われるようになる（未確認の文は出題に使わない）
+const LS_OWN_SENT = 'pv_own_sentences'; // { [key]: { text, ok: 確認済みか, ts } } keyは wordKey / idiomKey
+const OWN_SENT_MIN_REPS = 4;
+function loadOwnSent() { return loadJSON(LS_OWN_SENT, {}); }
+function ownSentFor(key) { const o = loadOwnSent()[key]; return o && o.text ? o : null; }
+function ownSentViewHtml(key) {
+  const o = ownSentFor(key);
+  if (!o) return '';
+  return `<div class="own-sent-view">✍️ ${escHtml(o.text)}<span class="${o.ok ? 'own-sent-ok' : 'own-sent-ng'}">${o.ok ? '確認済み' : '未確認'}</span></div>`;
+}
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, () => false);
+  try {
+    const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove();
+    return Promise.resolve(ok);
+  } catch (e) { return Promise.resolve(false); }
+}
+// validate: 文を受け取り、問題があればメッセージ（文字列）、なければ '' を返す。null なら検証しない
+function renderOwnSentence(elId, key, phrase, validate, reps) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const draw = (editing) => {
+    const saved = ownSentFor(key);
+    if (!saved && reps < OWN_SENT_MIN_REPS) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    if (saved && !editing) {
+      el.innerHTML = `<div class="own-sent-title">✍️ 自分の例文<span class="${saved.ok ? 'own-sent-ok' : 'own-sent-ng'}">${saved.ok ? '確認済み' : '未確認'}</span></div>
+        <div class="own-sent-text">${escHtml(saved.text)}</div>
+        <div class="own-sent-btns">
+          <button type="button" data-a="copy">Claudeで確認する（コピー）</button>
+          <button type="button" data-a="ok">${saved.ok ? '未確認に戻す' : '確認済みにする'}</button>
+          <button type="button" data-a="edit">編集</button>
+          <button type="button" data-a="del">削除</button>
+        </div>
+        <div class="own-sent-hint">${saved.ok ? '確認済みの文は、この語の出題にも使われます。' : '使い方が合っているかはアプリでは判定できません。確認して「確認済みにする」を押すと、出題にも使われます。'}</div>`;
+    } else {
+      el.innerHTML = `<div class="own-sent-title">✍️ 自分の例文を書いてみよう</div>
+        <div class="own-sent-hint">${reps >= OWN_SENT_MIN_REPS ? reps + '回続けて正解しました。' : ''}「${escHtml(phrase)}」を使って、自分の経験や仕事の話を1文で。</div>
+        <textarea class="own-sent-input" rows="2" maxlength="300" placeholder="例: ${escAttr(phrase)} を使った自分の文">${saved ? escHtml(saved.text) : ''}</textarea>
+        <div class="own-sent-msg" hidden></div>
+        <div class="own-sent-btns"><button type="button" data-a="save">保存</button>${saved ? '<button type="button" data-a="cancel">やめる</button>' : ''}</div>`;
+    }
+  };
+  el.onclick = (e) => {
+    const b = e.target.closest('button[data-a]');
+    if (!b) return;
+    const act = b.dataset.a;
+    const all = loadOwnSent();
+    if (act === 'save') {
+      const ta = el.querySelector('.own-sent-input');
+      const text = (ta.value || '').replace(/\s+/g, ' ').trim();
+      const msg = el.querySelector('.own-sent-msg');
+      const err = !text ? '文を入力してください' : (validate ? validate(text) : '');
+      if (err) { msg.hidden = false; msg.textContent = err; return; }
+      const prev = all[key];
+      all[key] = { text, ok: !!(prev && prev.text === text && prev.ok), ts: Date.now() };
+      saveJSON(LS_OWN_SENT, all);
+      toast('自分の例文を保存しました');
+      draw(false);
+    } else if (act === 'edit') { draw(true); }
+    else if (act === 'cancel') { draw(false); }
+    else if (act === 'del') {
+      if (!confirm('この例文を削除しますか？')) return;
+      delete all[key]; saveJSON(LS_OWN_SENT, all); draw(false);
+    } else if (act === 'ok') {
+      if (all[key]) { all[key].ok = !all[key].ok; saveJSON(LS_OWN_SENT, all); draw(false); }
+    } else if (act === 'copy') {
+      const s = all[key];
+      if (!s) return;
+      const prompt = `次の英文は、「${phrase}」の使い方として自然で、文法も合っていますか？不自然なら、直した文と理由を教えてください。\n\n${s.text}`;
+      copyText(prompt).then(ok => toast(ok ? 'コピーしました。Claudeのチャットに貼って確認してください' : 'コピーできませんでした'));
+    }
+  };
+  draw(false);
 }
 function srsNewPool(words) {
   return words.filter(w => isNewWord(wordKey(w)));
@@ -1848,6 +1936,7 @@ function finishQuestion(ok, method, delay, userAnswer) {
     stamp.innerHTML = `<div class="stamp ${ok ? 'ok' : 'ng'}">${ok ? '正解' : '不正解'}</div>`;
     reveal.hidden = false;
     showSrsBar('srs-bar', loadSrs()[key], ok ? 0 : prevReps);
+    renderOwnSentence('own-sent', key, q.answer, t => blankSentence(t, q.word.verb) ? '' : '「' + q.answer + '」の形が文の中に入っていません', (loadSrs()[key] || {}).reps || 0);
     document.getElementById('pv-q-hint').textContent = '';
     if (q.chunk) { const sp = document.getElementById('pv-q-speak'); sp.hidden = false; sp.dataset.text = q.chunk.en; }
     if (quizState.mode === 'reverse' && (q.chunk || q.exHl)) document.getElementById('ja-preview').textContent = q.chunk ? q.chunk.ja : q.ja;
@@ -2260,6 +2349,7 @@ function wordItemEl(w) {
     <div class="wi-detail">
       <div class="wi-answer-stats">${answerStatsHtml(trackKey)}</div>
       ${w.nuance ? `<div class="reveal-nuance">💡 ${escHtml(w.nuance)}${altHtml(w)}</div>` : ''}
+      ${ownSentViewHtml(trackKey)}
       ${w.ex1 ? `<div class="ex">${escHtml(w.ex1)} <button class="speak-btn" data-text="${escAttr(w.ex1)}">🔊</button></div><div class="ja">${escHtml(w.ja1 || '')}</div>` : ''}
       ${w.ex2 ? `<div class="ex">${escHtml(w.ex2)} <button class="speak-btn" data-text="${escAttr(w.ex2)}">🔊</button></div><div class="ja">${escHtml(w.ja2 || '')}</div>` : ''}
       ${w.def ? `<div class="def">${escHtml(w.def)}</div>` : ''}
@@ -4786,6 +4876,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
         <div class="wi-detail">
           <div class="wi-answer-stats">${idiomAnswerStatsHtml(key)}</div>
           ${it.nuance ? `<div class="reveal-nuance">💡 ${escHtml(it.nuance)}</div>` : ''}
+          ${ownSentViewHtml(key)}
           <div class="ex">${escHtml(it.ex)} <button class="speak-btn" data-text="${escAttr(it.ex)}">🔊</button></div>
           <div class="ja">${escHtml(it.ja)}</div>
           ${it.etymology ? `<div class="etym-box">${etymHtml(it.etymology, '')}</div>` : ''}
@@ -5278,6 +5369,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
       if (q.item.etymology) { etymEl.innerHTML = etymHtml(q.item.etymology, ''); etymEl.hidden = false; }
       else { etymEl.innerHTML = ''; etymEl.hidden = true; }
       showSrsBar('idiom-srs-bar', loadJSON(LS_IDIOM_SRS, {})[key], ok ? 0 : prevIdReps);
+      renderOwnSentence('idiom-own-sent', key, q.item.phrase, null, (loadJSON(LS_IDIOM_SRS, {})[key] || {}).reps || 0);
       document.getElementById('idiom-reveal-box').hidden = false;
 
       const markWrongBtn = document.getElementById('idiom-mark-wrong-btn');

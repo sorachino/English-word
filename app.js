@@ -580,7 +580,7 @@ function showSrsBar(elId, entry, lost) {
 // Muse側が判定キューを見張って judgment 子ノードに判定を書き戻し、起動時の取り込みで
 // 署名検証（下記）を通った判定だけを反映する。判定OKなら確認済みになり、句動詞の出題にも使われる。
 // 要修正なら「判定を振り返る」ポップアップで直した文を見て、採用するかどうか本人が選ぶ（勝手に差し替えない）。
-// 手動で「確認済みにする」ボタンも残す。オフライン・未ログイン時は
+// 確認済み化は判定OK時と、直した文を採用したときだけ。オフライン・未ログイン時は
 // 端末内（localStorage）だけで動き、クラウド送信は未送信として残して後で送り直す。
 const LS_OWN_SENT = 'pv_own_sentences'; // { [key]: { text, ok: 確認済みか, ts, phrase, meaning, judge?: {status,fixed,comment,judgedTs}, reviewed? } } keyは wordKey / idiomKey
 const OWN_SENT_MIN_REPS = 4;
@@ -822,12 +822,11 @@ function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
         ? '確認済みの文は、この語の出題にも使われます。'
         : (saved.judge && saved.judge.status === 'fix'
           ? '判定で要修正でした。「判定を振り返る」から直した文を確認できます。'
-          : '自動判定中です（1〜2分で結果が届きます。アプリを更新して確認してください）。手動で確認した場合は「確認済みにする」でも大丈夫です。');
+          : '自動判定中です（1〜2分で結果が届きます。アプリを更新して確認してください）。');
       el.innerHTML = `<div class="own-sent-title">✍️ 自分の例文<span class="${saved.ok ? 'own-sent-ok' : 'own-sent-ng'}">${saved.ok ? '確認済み' : '未確認'}</span>${ownSentJudgeBadgeHtml(key, saved)}</div>
         <div class="own-sent-text">${escHtml(saved.text)}</div>
         <div class="own-sent-btns">
           ${saved.judge ? `<button type="button" data-own-judge-key="${escAttr(key)}">判定を振り返る</button>` : ''}
-          <button type="button" data-a="ok">${saved.ok ? '未確認に戻す' : '確認済みにする'}</button>
           <button type="button" data-a="edit">編集</button>
           <button type="button" data-a="del">削除</button>
         </div>
@@ -867,12 +866,6 @@ function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
     else if (act === 'del') {
       if (!confirm('この例文を削除しますか？')) return;
       delete all[key]; saveJSON(LS_OWN_SENT, all); pushOwnSentToCloud(key); draw(false); updateOwnJudgeBadge();
-    } else if (act === 'ok') {
-      if (all[key]) {
-        all[key].ok = !all[key].ok; all[key].ts = Date.now();
-        if (!all[key].phrase) { all[key].phrase = phrase; all[key].meaning = meaning || ''; }
-        saveJSON(LS_OWN_SENT, all); pushOwnSentToCloud(key); draw(false);
-      }
     }
   };
   draw(false);

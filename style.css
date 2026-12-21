@@ -779,3 +779,7 @@ select{
 .own-judge-comment{margin-top:8px; font-size:13px; line-height:1.7; color:var(--ink-soft);}
 .own-judge-adopt{width:100%; margin:0 0 8px;}
 .own-judge-adopt[hidden]{display:none;}
+
+.own-judge-rejudge{margin-top:12px;}
+.own-judge-rejudge-input{width:100%; box-sizing:border-box; padding:8px; font-size:14px; border:1px solid #d9d2c3; border-radius:6px; font-family:inherit;}
+.own-judge-rejudge-btn{margin-top:6px; font-size:12px; padding:6px 12px; border:1px solid #4b3a7a; background:#fff; color:#4b3a7a; border-radius:6px; cursor:pointer;}

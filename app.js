@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '280'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '281'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -582,7 +582,7 @@ function showSrsBar(elId, entry, lost) {
 // 要修正なら「判定を振り返る」ポップアップで直した文を見て、採用するかどうか本人が選ぶ（勝手に差し替えない）。
 // 確認済み化は判定OK時と、直した文を採用したときだけ。オフライン・未ログイン時は
 // 端末内（localStorage）だけで動き、クラウド送信は未送信として残して後で送り直す。
-const LS_OWN_SENT = 'pv_own_sentences'; // { [key]: { text, ok: 確認済みか, ts, phrase, meaning, judge?: {status,fixed,comment,judgedTs}, reviewed? } } keyは wordKey / idiomKey
+const LS_OWN_SENT = 'pv_own_sentences'; // { [key]: { text, ok: 確認済みか, ts, phrase, meaning, judge?: {status,fixed,comment,judgedTs}, reviewed?, userComment?, rejudgeTs? } } keyは wordKey / idiomKey
 const OWN_SENT_MIN_REPS = 4;
 // 判定の署名検証用公開鍵（ECDSA P-256）。秘密鍵は判定する側（Muse）だけが持つ。
 // judgment の書き込み自体は公開ルールになるため、偽の判定を書き込まれても、
@@ -618,7 +618,7 @@ function updateOwnJudgeBadge() {
   }
 }
 function ownSentJudgeBadgeHtml(key, o) {
-  if (!o.judge) return o.ok ? '' : '<span class="own-sent-judge">自動判定中</span>';
+  if (!o.judge) return o.ok ? '' : `<span class="own-sent-judge">${o.rejudgeTs ? '再判定中' : '自動判定中'}</span>`;
   return `<span class="own-sent-judge${o.reviewed === false ? ' unreviewed' : ''}" data-own-judge-badge="${escAttr(key)}">${o.reviewed === false ? '判定あり・未振り返り' : '判定あり'}</span>`;
 }
 function ownSentViewInnerHtml(key) {
@@ -662,6 +662,9 @@ function pushOwnSentToCloud(key) {
     job = db.ref(path).set({
       key, phrase: pm.phrase, meaning: pm.meaning, text: entry.text,
       ts: entry.ts || Date.now(), status: entry.ok ? 'confirmed' : 'pending',
+      // コメント付き再判定: 判定側がコメントを踏まえて再判定する。rejudgeTsより古い判定は無効
+      ...(!entry.ok && entry.userComment ? { userComment: entry.userComment } : {}),
+      ...(!entry.ok && entry.rejudgeTs ? { rejudgeTs: entry.rejudgeTs } : {}),
     });
   }
   trackCloudWrite('o', key, job);
@@ -723,6 +726,10 @@ async function mergeOwnSentFromCloud(cloudOwn) {
         phrase: c.phrase || (local && local.phrase) || '', meaning: c.meaning || (local && local.meaning) || '',
       };
       if (local && local.text === c.text && local.judge) { entry.judge = local.judge; entry.reviewed = local.reviewed; }
+      if (typeof c.userComment === 'string' && c.userComment) entry.userComment = c.userComment;
+      else if (local && local.text === c.text && local.userComment) entry.userComment = local.userComment;
+      if (typeof c.rejudgeTs === 'number' && c.rejudgeTs) entry.rejudgeTs = c.rejudgeTs;
+      else if (local && local.text === c.text && local.rejudgeTs) entry.rejudgeTs = local.rejudgeTs;
       if (!local || local.text !== entry.text || !!local.ok !== entry.ok || (local.ts || 0) !== entry.ts) changed = true;
     } else {
       entry = local;
@@ -730,7 +737,9 @@ async function mergeOwnSentFromCloud(cloudOwn) {
       if (!entry.meaning && c.meaning) { entry.meaning = c.meaning; changed = true; }
       if ((local.ts || 0) > cloudTs) pushBack.push(key); // ローカルの方が新しい分をクラウドへ返す
     }
-    if (c.judgment && await verifyOwnJudgment(key, entry.text, c.judgment)) {
+    // コメント付き再判定より古い判定は無効（文が同じだとtextHashも同じになるため、時刻で区別する）
+    const judgmentStale = !!(entry.rejudgeTs && c.judgment && !(c.judgment.judgedTs > entry.rejudgeTs));
+    if (!judgmentStale && c.judgment && await verifyOwnJudgment(key, entry.text, c.judgment)) {
       const judge = {
         status: c.judgment.status, fixed: c.judgment.fixed || '',
         comment: c.judgment.comment || '', judgedTs: c.judgment.judgedTs,
@@ -741,6 +750,7 @@ async function mergeOwnSentFromCloud(cloudOwn) {
       if (!sameJudge || entry.ok !== (judge.status === 'ok')) changed = true;
       if (!prev || prev.judgedTs !== judge.judgedTs) { entry.reviewed = false; newJudgments++; }
       entry.judge = judge;
+      delete entry.rejudgeTs; // 再判定が届いた
       entry.ok = judge.status === 'ok'; // OKなら確認済み、要修正なら未確認のまま（採用するまで文は変えない）
       if (judge.status === 'ok') pushBack.push(key); // 確認済みとしてクラウドへ返し、判定待ちから外す
     }
@@ -757,6 +767,29 @@ async function mergeOwnSentFromCloud(cloudOwn) {
     toast(`自分の例文の判定が届きました（未振り返り${ownSentUnreviewedCount()}件）。右上の通知ボタン🔔から振り返れます`, 5000);
   }
   return changed;
+}
+// 要修正の判定にコメントを付けて再判定してもらう欄（単体ポップアップ・一覧共通）
+function ownJudgeRejudgeHtml(key, o) {
+  if (!o.judge || o.judge.status !== 'fix') return '';
+  return `<div class="own-judge-rejudge">
+    ${o.userComment ? `<div class="own-judge-label">あなたのコメント</div><div class="own-judge-comment">${escHtml(o.userComment)}</div>` : ''}
+    <textarea class="own-judge-rejudge-input" rows="2" maxlength="500" placeholder="判定への補足・質問・意図の説明（例: この言い方はダメ？）" data-own-rejudge-input="${escAttr(key)}"></textarea>
+    <button type="button" class="own-judge-rejudge-btn" data-own-rejudge-key="${escAttr(key)}">コメント付きで再判定してもらう</button>
+  </div>`;
+}
+// コメント付きで再判定を依頼する。文はそのまま、古い判定を無効化して判定待ちに戻す
+function requestOwnRejudge(key, comment) {
+  const all = loadOwnSent();
+  const o = key && all[key];
+  const text = String(comment || '').replace(/\s+/g, ' ').trim();
+  if (!o || !o.text || !text) return false;
+  o.ok = false; o.reviewed = true; o.ts = Date.now();
+  o.userComment = text; o.rejudgeTs = Date.now();
+  delete o.judge;
+  saveJSON(LS_OWN_SENT, all);
+  pushOwnSentToCloud(key); // status:"pending" + userComment/rejudgeTs で同期（古いjudgmentも消える）
+  refreshOwnSentViews();
+  return true;
 }
 // ---------- 判定の振り返りポップアップ ----------
 let ownJudgeCurrentKey = null;
@@ -777,7 +810,8 @@ function openOwnJudgePopup(key) {
     <div class="own-judge-result ${j.status === 'ok' ? 'ok' : 'fix'}">${j.status === 'ok' ? '判定：OK（自然な使い方です）' : '判定：要修正'}</div>
     ${j.status === 'fix' && j.fixed ? `<div class="own-judge-label">直した文</div><div class="own-judge-text own-judge-fixed">${escHtml(j.fixed)}</div>` : ''}
     ${j.comment ? `<div class="own-judge-comment">${escHtml(j.comment)}</div>` : ''}
-    ${j.status === 'ok' ? '<div class="own-judge-comment">この文は確認済みとして、この語の出題にも使われます。</div>' : ''}`;
+    ${j.status === 'ok' ? '<div class="own-judge-comment">この文は確認済みとして、この語の出題にも使われます。</div>' : ''}
+    ${ownJudgeRejudgeHtml(key, o)}`;
   document.getElementById('own-judge-adopt').hidden = !(j.status === 'fix' && j.fixed);
   ownJudgeCurrentKey = key;
   document.getElementById('own-judge-pop').hidden = false;
@@ -792,7 +826,7 @@ function adoptOwnJudgeFix(key) {
   const all = loadOwnSent();
   const o = key && all[key];
   if (!o || !o.judge || !o.judge.fixed) return false;
-  o.text = o.judge.fixed; o.ok = true; o.reviewed = true; o.ts = Date.now();
+  o.text = o.judge.fixed; o.ok = true; o.reviewed = true; o.ts = Date.now(); delete o.userComment; delete o.rejudgeTs;
   saveJSON(LS_OWN_SENT, all);
   pushOwnSentToCloud(key); // status:"confirmed" で同期し、判定待ちから外す
   refreshOwnSentViews();
@@ -802,6 +836,15 @@ function adoptOwnJudgeFix(key) {
 function ownJudgeListItemHtml(key, o) {
   const pm = ownSentPhraseMeaning(key, o);
   const j = o.judge;
+  if (!j) { // コメント付き再判定の結果待ち
+    return `<div class="own-judge-list-item">
+    <div class="own-judge-list-head"><span class="own-judge-list-phrase">${escHtml(pm.phrase)}</span>${pm.meaning ? `<span class="own-judge-meaning">${escHtml(pm.meaning)}</span>` : ''}<span class="own-judge-list-new">再判定中</span></div>
+    <div class="own-judge-label">自分の例文</div>
+    <div class="own-judge-text">${escHtml(o.text)}</div>
+    ${o.userComment ? `<div class="own-judge-label">あなたのコメント</div><div class="own-judge-comment">${escHtml(o.userComment)}</div>` : ''}
+    <div class="own-judge-comment">コメント付きで再判定中です（1〜2分で結果が届きます。アプリを更新して確認してください）。</div>
+  </div>`;
+  }
   const adopted = j.status === 'fix' && j.fixed && o.text === j.fixed;
   return `<div class="own-judge-list-item">
     <div class="own-judge-list-head"><span class="own-judge-list-phrase">${escHtml(pm.phrase)}</span>${pm.meaning ? `<span class="own-judge-meaning">${escHtml(pm.meaning)}</span>` : ''}${o.reviewed === false ? '<span class="own-judge-list-new">未振り返り</span>' : ''}</div>
@@ -812,18 +855,19 @@ function ownJudgeListItemHtml(key, o) {
     ${j.comment ? `<div class="own-judge-comment">${escHtml(j.comment)}</div>` : ''}
     ${j.status === 'ok' ? '<div class="own-judge-comment">この文は確認済みとして、この語の出題にも使われます。</div>' : ''}
     ${j.status === 'fix' && j.fixed && !adopted ? `<button type="button" class="btn-primary own-judge-list-adopt" data-own-judge-adopt-key="${escAttr(key)}">直した文を採用して確認済みにする</button>` : ''}
+    ${!adopted ? ownJudgeRejudgeHtml(key, o) : ''}
   </div>`;
 }
 function renderOwnJudgeList() {
   const body = document.getElementById('own-judge-list-body');
   if (!body) return;
   const entries = Object.entries(loadOwnSent())
-    .filter(([, o]) => o && o.text && o.judge)
+    .filter(([, o]) => o && o.text && (o.judge || o.rejudgeTs))
     .sort((a, b) => {
       const unA = a[1].reviewed === false ? 0 : 1;
       const unB = b[1].reviewed === false ? 0 : 1;
       if (unA !== unB) return unA - unB; // 未振り返りを先に
-      return (b[1].judge.judgedTs || 0) - (a[1].judge.judgedTs || 0); // 新しい判定順
+      return ((b[1].judge && b[1].judge.judgedTs) || b[1].rejudgeTs || 0) - ((a[1].judge && a[1].judge.judgedTs) || a[1].rejudgeTs || 0); // 新しい判定順
     });
   body.innerHTML = entries.length
     ? entries.map(([key, o]) => ownJudgeListItemHtml(key, o)).join('')
@@ -863,7 +907,27 @@ document.addEventListener('click', e => {
   if (notifyBtn) notifyBtn.addEventListener('click', openOwnJudgeList);
   document.getElementById('own-judge-list-close').addEventListener('click', closeOwnJudgeList);
   document.getElementById('own-judge-list-backdrop').addEventListener('click', closeOwnJudgeList);
+  document.getElementById('own-judge-body').addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-own-rejudge-key]');
+    if (!b) return;
+    const ta = document.querySelector(`[data-own-rejudge-input="${CSS.escape(b.dataset.ownRejudgeKey)}"]`);
+    if (!ta || !ta.value.trim()) { toast('コメントを入力してください'); return; }
+    if (requestOwnRejudge(b.dataset.ownRejudgeKey, ta.value)) {
+      closeOwnJudgePopup();
+      toast('コメント付きで再判定を依頼しました。結果は1〜2分で届きます');
+    }
+  });
   document.getElementById('own-judge-list-body').addEventListener('click', e => {
+    const rb = e.target.closest && e.target.closest('[data-own-rejudge-key]');
+    if (rb) {
+      const ta = document.querySelector(`[data-own-rejudge-input="${CSS.escape(rb.dataset.ownRejudgeKey)}"]`);
+      if (!ta || !ta.value.trim()) { toast('コメントを入力してください'); return; }
+      if (requestOwnRejudge(rb.dataset.ownRejudgeKey, ta.value)) {
+        renderOwnJudgeList();
+        toast('コメント付きで再判定を依頼しました。結果は1〜2分で届きます');
+      }
+      return;
+    }
     const b = e.target.closest && e.target.closest('[data-own-judge-adopt-key]');
     if (!b) return;
     if (adoptOwnJudgeFix(b.dataset.ownJudgeAdoptKey)) {
@@ -887,7 +951,9 @@ function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
         ? '確認済みの文は、この語の出題にも使われます。'
         : (saved.judge && saved.judge.status === 'fix'
           ? '判定で要修正でした。「判定を振り返る」から直した文を確認できます。'
-          : '自動判定中です（1〜2分で結果が届きます。アプリを更新して確認してください）。');
+          : (saved.rejudgeTs
+            ? 'コメント付きで再判定中です（1〜2分で結果が届きます。アプリを更新して確認してください）。'
+            : '自動判定中です（1〜2分で結果が届きます。アプリを更新して確認してください）。'));
       el.innerHTML = `<div class="own-sent-title">✍️ 自分の例文<span class="${saved.ok ? 'own-sent-ok' : 'own-sent-ng'}">${saved.ok ? '確認済み' : '未確認'}</span>${ownSentJudgeBadgeHtml(key, saved)}</div>
         <div class="own-sent-text">${escHtml(saved.text)}</div>
         <div class="own-sent-btns">
@@ -921,6 +987,8 @@ function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
         text, ok: !!(sameText && prev.ok), ts: Date.now(), phrase, meaning: meaning || '',
         // 文が変わったら旧判定は無効。同じ文の保存し直しでは判定と振り返り状態を保つ
         ...(sameText && prev.judge ? { judge: prev.judge, reviewed: prev.reviewed } : {}),
+        ...(sameText && prev.userComment ? { userComment: prev.userComment } : {}),
+        ...(sameText && prev.rejudgeTs && !prev.judge ? { rejudgeTs: prev.rejudgeTs } : {}),
       };
       saveJSON(LS_OWN_SENT, all);
       pushOwnSentToCloud(key);

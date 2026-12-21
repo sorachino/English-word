@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '277'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '278'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -580,7 +580,7 @@ function showSrsBar(elId, entry, lost) {
 // Muse側が判定キューを見張って judgment 子ノードに判定を書き戻し、起動時の取り込みで
 // 署名検証（下記）を通った判定だけを反映する。判定OKなら確認済みになり、句動詞の出題にも使われる。
 // 要修正なら「判定を振り返る」ポップアップで直した文を見て、採用するかどうか本人が選ぶ（勝手に差し替えない）。
-// 手動フロー（Claudeで確認するコピー／確認済みにする）も従来どおり残す。オフライン・未ログイン時は
+// 手動で「確認済みにする」ボタンも残す。オフライン・未ログイン時は
 // 端末内（localStorage）だけで動き、クラウド送信は未送信として残して後で送り直す。
 const LS_OWN_SENT = 'pv_own_sentences'; // { [key]: { text, ok: 確認済みか, ts, phrase, meaning, judge?: {status,fixed,comment,judgedTs}, reviewed? } } keyは wordKey / idiomKey
 const OWN_SENT_MIN_REPS = 4;
@@ -808,14 +808,6 @@ document.addEventListener('click', e => {
   });
   updateOwnJudgeBadge();
 })();
-function copyText(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, () => false);
-  try {
-    const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
-    document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove();
-    return Promise.resolve(ok);
-  } catch (e) { return Promise.resolve(false); }
-}
 // validate: 文を受け取り、問題があればメッセージ（文字列）、なければ '' を返す。null なら検証しない
 function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
   const el = document.getElementById(elId);
@@ -835,7 +827,6 @@ function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
         <div class="own-sent-text">${escHtml(saved.text)}</div>
         <div class="own-sent-btns">
           ${saved.judge ? `<button type="button" data-own-judge-key="${escAttr(key)}">判定を振り返る</button>` : ''}
-          <button type="button" data-a="copy">Claudeで確認する（コピー）</button>
           <button type="button" data-a="ok">${saved.ok ? '未確認に戻す' : '確認済みにする'}</button>
           <button type="button" data-a="edit">編集</button>
           <button type="button" data-a="del">削除</button>
@@ -882,11 +873,6 @@ function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
         if (!all[key].phrase) { all[key].phrase = phrase; all[key].meaning = meaning || ''; }
         saveJSON(LS_OWN_SENT, all); pushOwnSentToCloud(key); draw(false);
       }
-    } else if (act === 'copy') {
-      const s = all[key];
-      if (!s) return;
-      const prompt = `次の英文は、「${phrase}」の使い方として自然で、文法も合っていますか？不自然なら、直した文と理由を教えてください。\n\n${s.text}`;
-      copyText(prompt).then(ok => toast(ok ? 'コピーしました。Claudeのチャットに貼って確認してください' : 'コピーできませんでした'));
     }
   };
   draw(false);

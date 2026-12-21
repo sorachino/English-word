@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '279'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '280'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -618,7 +618,7 @@ function updateOwnJudgeBadge() {
   }
 }
 function ownSentJudgeBadgeHtml(key, o) {
-  if (!o.judge) return '';
+  if (!o.judge) return o.ok ? '' : '<span class="own-sent-judge">自動判定中</span>';
   return `<span class="own-sent-judge${o.reviewed === false ? ' unreviewed' : ''}" data-own-judge-badge="${escAttr(key)}">${o.reviewed === false ? '判定あり・未振り返り' : '判定あり'}</span>`;
 }
 function ownSentViewInnerHtml(key) {
@@ -2324,6 +2324,7 @@ function renderDoneDetail() {
       <div class="reveal-meaning">${escHtml(w.meaning || '')}</div>
       ${w.def ? `<div class="reveal-def">${escHtml(w.def)}</div>` : ''}
       ${w.nuance ? `<div class="reveal-nuance">💡 ${escHtml(w.nuance)}${altHtml(w)}</div>` : ''}
+      ${ownSentViewHtml(key)}
       ${sentRow(w.ex1, w.ja1)}
       ${w.ex2 ? `<div class="reveal-extra-ex-row">${sentRow(w.ex2, w.ja2)}</div>` : ''}
       ${structureHtml(it.verb, w.ex1, w.ex2) ? `<div class="reveal-structure">${structureHtml(it.verb, w.ex1, w.ex2)}</div>` : ''}
@@ -2616,10 +2617,10 @@ function wordItemEl(w) {
     </div>
     <div class="wi-meaning">${escHtml(w.meaning || '')}</div>
     ${w.video ? `<div class="wi-video">🎬 ${escHtml(w.video)}</div>` : ''}
+    ${ownSentViewHtml(trackKey)}
     <div class="wi-detail">
       <div class="wi-answer-stats">${answerStatsHtml(trackKey)}</div>
       ${w.nuance ? `<div class="reveal-nuance">💡 ${escHtml(w.nuance)}${altHtml(w)}</div>` : ''}
-      ${ownSentViewHtml(trackKey)}
       ${w.ex1 ? `<div class="ex">${escHtml(w.ex1)} <button class="speak-btn" data-text="${escAttr(w.ex1)}">🔊</button></div><div class="ja">${escHtml(w.ja1 || '')}</div>` : ''}
       ${w.ex2 ? `<div class="ex">${escHtml(w.ex2)} <button class="speak-btn" data-text="${escAttr(w.ex2)}">🔊</button></div><div class="ja">${escHtml(w.ja2 || '')}</div>` : ''}
       ${w.def ? `<div class="def">${escHtml(w.def)}</div>` : ''}
@@ -2641,7 +2642,7 @@ function wordItemEl(w) {
       startEditWord(idx);
     });
   }
-  div.addEventListener('click', (e) => { if (e.target.closest('.speak-btn, .wi-mark, .wi-edit-btn, .wi-del-btn')) return; div.classList.toggle('open'); });
+  div.addEventListener('click', (e) => { if (e.target.closest('.speak-btn, .wi-mark, .wi-edit-btn, .wi-del-btn, .own-sent-view')) return; div.classList.toggle('open'); });
   return div;
 }
 function escHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
@@ -3412,7 +3413,7 @@ function myDictItemEl(w) {
       <button type="button" class="btn-ghost btn-block mydict-edit-btn">編集する</button>
       <button type="button" class="btn-ghost btn-block mydict-delete-btn">削除</button>
     </div>`;
-  div.addEventListener('click', (e) => { if (e.target.closest('.speak-btn, .wi-mark, .wi-edit-btn, .wi-del-btn')) return; div.classList.toggle('open'); });
+  div.addEventListener('click', (e) => { if (e.target.closest('.speak-btn, .wi-mark, .wi-edit-btn, .wi-del-btn, .own-sent-view')) return; div.classList.toggle('open'); });
   return div;
 }
 
@@ -5148,10 +5149,10 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
         </div>
         <div class="wi-meaning">${escHtml(it.meaning)}</div>
         ${it.video ? `<div class="wi-video">🎬 ${escHtml(it.video)}</div>` : ''}
+        ${ownSentViewHtml(key)}
         <div class="wi-detail">
           <div class="wi-answer-stats">${idiomAnswerStatsHtml(key)}</div>
           ${it.nuance ? `<div class="reveal-nuance">💡 ${escHtml(it.nuance)}</div>` : ''}
-          ${ownSentViewHtml(key)}
           <div class="ex">${escHtml(it.ex)} <button class="speak-btn" data-text="${escAttr(it.ex)}">🔊</button></div>
           <div class="ja">${escHtml(it.ja)}</div>
           ${it.etymology ? `<div class="etym-box">${etymHtml(it.etymology, '')}</div>` : ''}
@@ -5159,7 +5160,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
       </div>`;
     }).join('') || '<div class="empty-note">該当する熟語が見つかりませんでした。</div>';
     wrap.querySelectorAll('.word-item').forEach(div => {
-      div.addEventListener('click', (e) => { if (e.target.closest('.speak-btn, .wi-mark, .wi-edit-btn, .wi-del-btn')) return; div.classList.toggle('open'); });
+      div.addEventListener('click', (e) => { if (e.target.closest('.speak-btn, .wi-mark, .wi-edit-btn, .wi-del-btn, .own-sent-view')) return; div.classList.toggle('open'); });
     });
     wrap.querySelectorAll('.wi-mark').forEach(btn => {
       btn.addEventListener('click', (e) => {

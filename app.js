@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '281'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '282'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -847,7 +847,7 @@ function ownJudgeListItemHtml(key, o) {
   }
   const adopted = j.status === 'fix' && j.fixed && o.text === j.fixed;
   return `<div class="own-judge-list-item">
-    <div class="own-judge-list-head"><span class="own-judge-list-phrase">${escHtml(pm.phrase)}</span>${pm.meaning ? `<span class="own-judge-meaning">${escHtml(pm.meaning)}</span>` : ''}${o.reviewed === false ? '<span class="own-judge-list-new">未振り返り</span>' : ''}</div>
+    <div class="own-judge-list-head"><span class="own-judge-list-phrase">${escHtml(pm.phrase)}</span>${pm.meaning ? `<span class="own-judge-meaning">${escHtml(pm.meaning)}</span>` : ''}${o.reviewed === false ? '<span class="own-judge-list-new">未振り返り</span>' : '<span class="own-judge-list-done">確認済み</span>'}</div>
     <div class="own-judge-label">自分の例文</div>
     <div class="own-judge-text">${escHtml(o.text)}</div>
     <div class="own-judge-result ${j.status === 'ok' ? 'ok' : 'fix'}">${j.status === 'ok' ? '判定：OK（自然な使い方です）' : (adopted ? '判定：要修正（直した文を採用済み）' : '判定：要修正')}</div>
@@ -856,31 +856,38 @@ function ownJudgeListItemHtml(key, o) {
     ${j.status === 'ok' ? '<div class="own-judge-comment">この文は確認済みとして、この語の出題にも使われます。</div>' : ''}
     ${j.status === 'fix' && j.fixed && !adopted ? `<button type="button" class="btn-primary own-judge-list-adopt" data-own-judge-adopt-key="${escAttr(key)}">直した文を採用して確認済みにする</button>` : ''}
     ${!adopted ? ownJudgeRejudgeHtml(key, o) : ''}
+    ${o.reviewed === false ? `<button type="button" class="own-judge-list-confirm" data-own-judge-confirm-key="${escAttr(key)}">確認済みにする</button>` : ''}
   </div>`;
 }
+let ownJudgeListShowAll = false; // false: 未振り返りのみ / true: 確認済みも含め全部表示
+function ownJudgeListIsPending(o) { return !o.judge && !!o.rejudgeTs; } // 再判定中は未確認として常に表示
 function renderOwnJudgeList() {
   const body = document.getElementById('own-judge-list-body');
   if (!body) return;
   const entries = Object.entries(loadOwnSent())
     .filter(([, o]) => o && o.text && (o.judge || o.rejudgeTs))
     .sort((a, b) => {
-      const unA = a[1].reviewed === false ? 0 : 1;
-      const unB = b[1].reviewed === false ? 0 : 1;
+      const unA = (a[1].reviewed === false || ownJudgeListIsPending(a[1])) ? 0 : 1;
+      const unB = (b[1].reviewed === false || ownJudgeListIsPending(b[1])) ? 0 : 1;
       if (unA !== unB) return unA - unB; // 未振り返りを先に
       return ((b[1].judge && b[1].judge.judgedTs) || b[1].rejudgeTs || 0) - ((a[1].judge && a[1].judge.judgedTs) || a[1].rejudgeTs || 0); // 新しい判定順
     });
-  body.innerHTML = entries.length
-    ? entries.map(([key, o]) => ownJudgeListItemHtml(key, o)).join('')
-    : '<div class="own-judge-list-empty">まだ判定結果はありません。<br>自分の例文を保存すると、自動判定の結果がここに届きます。</div>';
+  const reviewedCount = entries.filter(([, o]) => o.judge && o.reviewed !== false).length;
+  const toggle = document.getElementById('own-judge-list-toggle');
+  if (toggle) {
+    toggle.hidden = reviewedCount === 0;
+    toggle.textContent = ownJudgeListShowAll ? '未振り返りのみ表示' : `全部表示（確認済み${reviewedCount}件）`;
+  }
+  const visible = ownJudgeListShowAll ? entries : entries.filter(([, o]) => o.reviewed === false || ownJudgeListIsPending(o));
+  body.innerHTML = visible.length
+    ? visible.map(([key, o]) => ownJudgeListItemHtml(key, o)).join('')
+    : (entries.length
+      ? '<div class="own-judge-list-empty">未振り返りの判定はありません。<br>確認済みの判定は「全部表示」で見れます。</div>'
+      : '<div class="own-judge-list-empty">まだ判定結果はありません。<br>自分の例文を保存すると、自動判定の結果がここに届きます。</div>');
 }
 function openOwnJudgeList() {
-  renderOwnJudgeList(); // 未振り返り表示を出すため、振り返り済み化より先に描画する
-  const all = loadOwnSent();
-  let changed = false;
-  Object.values(all).forEach(o => {
-    if (o && o.text && o.judge && o.reviewed === false) { o.reviewed = true; changed = true; }
-  });
-  if (changed) saveJSON(LS_OWN_SENT, all); // 一覧を開いたら振り返り済み（単体ポップアップと同じ扱い）
+  ownJudgeListShowAll = false; // 開くたび未振り返りのみから（確認済みは非表示）
+  renderOwnJudgeList(); // 一覧を開いただけでは振り返り済みにしない（各項目の「確認済みにする」／採用／単体ポップアップで確認）
   document.getElementById('own-judge-list-pop').hidden = false;
   refreshOwnSentViews();
 }
@@ -917,7 +924,21 @@ document.addEventListener('click', e => {
       toast('コメント付きで再判定を依頼しました。結果は1〜2分で届きます');
     }
   });
+  document.getElementById('own-judge-list-toggle').addEventListener('click', () => {
+    ownJudgeListShowAll = !ownJudgeListShowAll;
+    renderOwnJudgeList();
+  });
   document.getElementById('own-judge-list-body').addEventListener('click', e => {
+    const cb = e.target.closest && e.target.closest('[data-own-judge-confirm-key]');
+    if (cb) {
+      const all = loadOwnSent();
+      const o = all[cb.dataset.ownJudgeConfirmKey];
+      if (o) { o.reviewed = true; saveJSON(LS_OWN_SENT, all); }
+      renderOwnJudgeList(); // 未振り返りのみ表示ではその場で非表示になる
+      refreshOwnSentViews();
+      toast('確認済みにしました');
+      return;
+    }
     const rb = e.target.closest && e.target.closest('[data-own-rejudge-key]');
     if (rb) {
       const ta = document.querySelector(`[data-own-rejudge-input="${CSS.escape(rb.dataset.ownRejudgeKey)}"]`);

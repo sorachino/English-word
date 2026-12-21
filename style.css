@@ -767,6 +767,10 @@ select{
 .own-judge-list-phrase{font-size:16px; font-weight:800; color:var(--ink);}
 .own-judge-list-new{font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; background:var(--hanko, #b23a2e); color:#fff;}
 .own-judge-list-adopt{margin-top:10px; width:100%;}
+.own-judge-list-toggle{align-self:flex-end; margin-bottom:8px; font-size:12px; padding:6px 12px; border:1px solid #4b3a7a; background:#fff; color:#4b3a7a; border-radius:6px; cursor:pointer;}
+.own-judge-list-toggle[hidden]{display:none;}
+.own-judge-list-done{font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; background:#e3ddcf; color:var(--ink-soft);}
+.own-judge-list-confirm{margin-top:10px; width:100%; font-size:13px; padding:8px 12px; border:1px solid #4b3a7a; background:#fff; color:#4b3a7a; border-radius:6px; cursor:pointer;}
 .own-judge-meaning{font-size:13px; color:var(--ink-soft);}
 .own-judge-body{margin-bottom:16px;}
 .own-judge-label{font-size:11px; font-weight:700; color:var(--ink-soft); margin:10px 0 3px;}
@@ -779,3 +783,12 @@ select{
 .own-judge-comment{margin-top:8px; font-size:13px; line-height:1.7; color:var(--ink-soft);}
 .own-judge-adopt{width:100%; margin:0 0 8px;}
 .own-judge-adopt[hidden]{display:none;}
+
+.own-judge-rejudge{margin-top:12px;}
+.own-judge-rejudge-input{width:100%; box-sizing:border-box; padding:8px; font-size:14px; border:1px solid #d9d2c3; border-radius:6px; font-family:inherit;}
+.own-judge-rejudge-btn{margin-top:6px; font-size:12px; padding:6px 12px; border:1px solid #4b3a7a; background:#fff; color:#4b3a7a; border-radius:6px; cursor:pointer;}
+
+/* ピンチ拡大を無効化しつつ、縦横スクロールは許可する */
+html,body{touch-action:pan-x pan-y;}
+/* 入力欄フォーカス時のiOS自動ズーム対策（16px未満だと拡大される） */
+input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px !important;}

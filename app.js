@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '287'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '288'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -590,7 +590,7 @@ function showSrsBar(elId, entry, lost) {
 // 要修正なら「判定を振り返る」ポップアップで直した文を見て、採用するかどうか本人が選ぶ（勝手に差し替えない）。
 // 確認済み化は判定OK時と、直した文を採用したときだけ。オフライン・未ログイン時は
 // 端末内（localStorage）だけで動き、クラウド送信は未送信として残して後で送り直す。
-const LS_OWN_SENT = 'pv_own_sentences'; // { [key]: { text, ok: 確認済みか, ts, phrase, meaning, judge?: {status,fixed,comment,judgedTs}, reviewed?, userComment?, rejudgeTs? } } keyは wordKey / idiomKey
+const LS_OWN_SENT = 'pv_own_sentences'; // { [key]: { text, ok: 確認済みか, ts, phrase, meaning, judge?: {status,fixed,comment,judgedTs}, judgmentHistory?: [{originalText,fixed,comment,judgedTs,adoptedTs?}], reviewed?, userComment?, rejudgeTs? } } keyは wordKey / idiomKey
 const OWN_SENT_MIN_REPS = 4;
 // 判定の署名検証用公開鍵（ECDSA P-256）。秘密鍵は判定する側（Muse）だけが持つ。
 // judgment の書き込み自体は公開ルールになるため、偽の判定を書き込まれても、
@@ -658,6 +658,40 @@ function refreshOwnSentViews() {
     el.innerHTML = ownSentViewInnerHtml(el.dataset.ownSentView);
   });
 }
+// 判定履歴: 修正採用・再判定・文の書き換えで判定が消える前に、元の文と修正案を残す。
+// 句動詞クイズスペースの「間違い語彙」ページが judgmentHistory 配列を読んで過去分を表示する。
+function ownJudgmentHistoryList(entry) {
+  const h = entry && entry.judgmentHistory;
+  const arr = Array.isArray(h) ? h : (h && typeof h === 'object' ? Object.values(h) : []);
+  return arr.filter(x => x && typeof x === 'object');
+}
+function archiveOwnJudgment(entry, extra) {
+  if (!entry || !entry.judge || entry.judge.status !== 'fix' || !entry.judge.fixed) return false;
+  const j = entry.judge;
+  const rec = {
+    status: 'fix',
+    originalText: entry.text, text: entry.text, original: entry.text,
+    fixed: j.fixed, fixedText: j.fixed, corrected: j.fixed,
+    comment: j.comment || '', judgedTs: j.judgedTs || Date.now(), ts: j.judgedTs || Date.now(),
+    ...(extra || {}),
+  };
+  const hist = ownJudgmentHistoryList(entry);
+  const dup = hist.some(x => x.judgedTs === rec.judgedTs
+    && (x.originalText || x.text || x.original) === rec.originalText
+    && (x.fixed || x.fixedText || x.corrected) === rec.fixed);
+  if (dup) { entry.judgmentHistory = hist; return false; }
+  entry.judgmentHistory = [...hist, rec];
+  return true;
+}
+function mergeOwnJudgmentHistory(entry, cloudEntry) {
+  const seen = new Set(); const out = [];
+  [...ownJudgmentHistoryList(entry), ...ownJudgmentHistoryList(cloudEntry)].forEach(x => {
+    const k = [x.judgedTs || x.ts || '', x.originalText || x.text || x.original || '', x.fixed || x.fixedText || x.corrected || ''].join('|');
+    if (!seen.has(k)) { seen.add(k); out.push(x); }
+  });
+  out.sort((a, b) => (a.judgedTs || a.ts || 0) - (b.judgedTs || b.ts || 0));
+  return out;
+}
 // 自分の例文をクラウドへ同期する。未確認は status:"pending"（判定待ち）、確認済みは "confirmed"。
 // エントリ全体を set するので、文を変えて保存し直すと古い judgment も一緒に消え、再判定の対象になる。
 // 削除（ローカルに無い）場合はクラウドからも消す。送信できなかった分は未送信として残し、
@@ -680,6 +714,7 @@ function pushOwnSentToCloud(key) {
       // コメント付き再判定: 判定側がコメントを踏まえて再判定する。rejudgeTsより古い判定は無効
       ...(!entry.ok && entry.userComment ? { userComment: entry.userComment } : {}),
       ...(!entry.ok && entry.rejudgeTs ? { rejudgeTs: entry.rejudgeTs } : {}),
+      ...(ownJudgmentHistoryList(entry).length ? { judgmentHistory: ownJudgmentHistoryList(entry) } : {}),
     });
   }
   trackCloudWrite('o', key, job);
@@ -734,6 +769,7 @@ async function mergeOwnSentFromCloud(cloudOwn) {
     cloudKeys.add(key);
     const local = all[key];
     const cloudTs = typeof c.ts === 'number' ? c.ts : 0;
+    const mergedHistory = mergeOwnJudgmentHistory(local, c);
     let entry;
     if (!local || cloudTs > (local.ts || 0)) {
       entry = {
@@ -752,6 +788,12 @@ async function mergeOwnSentFromCloud(cloudOwn) {
       if (!entry.meaning && c.meaning) { entry.meaning = c.meaning; changed = true; }
       if ((local.ts || 0) > cloudTs) pushBack.push(key); // ローカルの方が新しい分をクラウドへ返す
     }
+    if (mergedHistory.length) {
+      if (JSON.stringify(ownJudgmentHistoryList(entry)) !== JSON.stringify(mergedHistory)) changed = true;
+      entry.judgmentHistory = mergedHistory;
+      // ローカルにだけある履歴はクラウドへ返す
+      if (JSON.stringify(ownJudgmentHistoryList(c)) !== JSON.stringify(mergedHistory)) pushBack.push(key);
+    }
     // コメント付き再判定より古い判定は無効（文が同じだとtextHashも同じになるため、時刻で区別する）
     const judgmentStale = !!(entry.rejudgeTs && c.judgment && !(c.judgment.judgedTs > entry.rejudgeTs));
     if (!judgmentStale && c.judgment && await verifyOwnJudgment(key, entry.text, c.judgment)) {
@@ -763,6 +805,7 @@ async function mergeOwnSentFromCloud(cloudOwn) {
       const sameJudge = prev && prev.judgedTs === judge.judgedTs && prev.status === judge.status
         && (prev.fixed || '') === judge.fixed && (prev.comment || '') === judge.comment;
       if (!sameJudge || entry.ok !== (judge.status === 'ok')) changed = true;
+      if (prev && prev.judgedTs !== judge.judgedTs) archiveOwnJudgment(entry);
       if (!prev || prev.judgedTs !== judge.judgedTs) { entry.reviewed = false; newJudgments++; }
       entry.judge = judge;
       delete entry.rejudgeTs; // 再判定が届いた
@@ -800,6 +843,7 @@ function requestOwnRejudge(key, comment) {
   if (!o || !o.text || !text) return false;
   o.ok = false; o.reviewed = true; o.ts = Date.now();
   o.userComment = text; o.rejudgeTs = Date.now();
+  archiveOwnJudgment(o);
   delete o.judge;
   saveJSON(LS_OWN_SENT, all);
   pushOwnSentToCloud(key); // status:"pending" + userComment/rejudgeTs で同期（古いjudgmentも消える）
@@ -839,6 +883,7 @@ function adoptOwnJudgeFix(key) {
   const all = loadOwnSent();
   const o = key && all[key];
   if (!o || !o.judge || !o.judge.fixed) return false;
+  archiveOwnJudgment(o, { adoptedTs: Date.now() });
   o.text = o.judge.fixed; o.ok = true; o.reviewed = true; o.ts = Date.now(); delete o.userComment; delete o.rejudgeTs;
   saveJSON(LS_OWN_SENT, all);
   pushOwnSentToCloud(key); // status:"confirmed" で同期し、判定待ちから外す
@@ -1107,12 +1152,14 @@ function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
       if (err) { msg.hidden = false; msg.textContent = err; return; }
       const prev = all[key];
       const sameText = !!(prev && prev.text === text);
+      if (prev && !sameText) archiveOwnJudgment(prev);
       all[key] = {
         text, ok: !!(sameText && prev.ok), ts: Date.now(), phrase, meaning: meaning || '',
         // 文が変わったら旧判定は無効。同じ文の保存し直しでは判定と振り返り状態を保つ
         ...(sameText && prev.judge ? { judge: prev.judge, reviewed: prev.reviewed } : {}),
         ...(sameText && prev.userComment ? { userComment: prev.userComment } : {}),
         ...(sameText && prev.rejudgeTs && !prev.judge ? { rejudgeTs: prev.rejudgeTs } : {}),
+        ...(prev && ownJudgmentHistoryList(prev).length ? { judgmentHistory: ownJudgmentHistoryList(prev) } : {}),
       };
       saveJSON(LS_OWN_SENT, all);
       pushOwnSentToCloud(key);

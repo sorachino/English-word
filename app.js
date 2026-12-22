@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '288'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '289'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -692,6 +692,33 @@ function mergeOwnJudgmentHistory(entry, cloudEntry) {
   out.sort((a, b) => (a.judgedTs || a.ts || 0) - (b.judgedTs || b.ts || 0));
   return out;
 }
+// 旧形式（build 287以前）のローカル判定データを judgmentHistory へ移行する。
+// 旧buildで直した文を採用すると、ローカルには text=直した文・ok=true のまま
+// judge {status:'fix', fixed, comment, judgedTs} が残る（judgeは消されなかった）。
+// 元の文は採用時に上書きされてローカルにも残っていないため、originalText は空で記録し、
+// 修正文・判定コメント・判定日時だけを履歴として拾う（スペースの「間違い語彙」ページは
+// 元の文が無くてもコメントと直した文を表示できる。差分の語句抽出だけはできない）。
+// 未承認（採用前）の判定は現在の判定そのものなので移行対象にしない
+// （クラウドへ返すと judgment ノードが消えて再判定になってしまうため）。
+// 戻り値: 履歴を追加したかどうか。追加分は mergeOwnSentFromCloud の合体でクラウドへ返送される。
+function migrateLegacyLocalJudgment(entry) {
+  if (!entry || !entry.ok || !entry.judge || entry.judge.status !== 'fix' || !entry.judge.fixed) return false;
+  if (entry.text !== entry.judge.fixed) return false; // 採用済み（文＝直した文）だけが対象
+  const j = entry.judge;
+  const hist = ownJudgmentHistoryList(entry);
+  const dup = hist.some(x => (x.judgedTs || x.ts) === j.judgedTs
+    && (x.fixed || x.fixedText || x.corrected) === j.fixed);
+  if (dup) return false;
+  entry.judgmentHistory = [...hist, {
+    status: 'fix',
+    originalText: '', text: '', original: '',
+    fixed: j.fixed, fixedText: j.fixed, corrected: j.fixed,
+    comment: j.comment || '', judgedTs: j.judgedTs || entry.ts || Date.now(), ts: j.judgedTs || entry.ts || Date.now(),
+    adoptedTs: entry.ts || j.judgedTs || Date.now(),
+    migratedFromLocalJudge: true,
+  }];
+  return true;
+}
 // 自分の例文をクラウドへ同期する。未確認は status:"pending"（判定待ち）、確認済みは "confirmed"。
 // エントリ全体を set するので、文を変えて保存し直すと古い judgment も一緒に消え、再判定の対象になる。
 // 削除（ローカルに無い）場合はクラウドからも消す。送信できなかった分は未送信として残し、
@@ -761,6 +788,9 @@ async function mergeOwnSentFromCloud(cloudOwn) {
   const cloud = (cloudOwn && typeof cloudOwn === 'object') ? cloudOwn : {};
   const all = loadOwnSent();
   let changed = false, newJudgments = 0;
+  // 旧形式のローカル判定（採用済みだが履歴が無い分）を judgmentHistory へ移行する。
+  // この後の合体で、ローカルにだけある履歴としてクラウドへ返送される。
+  Object.values(all).forEach(entry => { if (migrateLegacyLocalJudgment(entry)) changed = true; });
   const pushBack = [];
   const cloudKeys = new Set();
   for (const [rawKey, c] of Object.entries(cloud)) {

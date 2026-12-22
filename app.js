@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '284'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '285'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -609,10 +609,16 @@ function ownSentPhraseMeaning(key, entry) {
   }
   return { phrase: key, meaning: (entry && entry.meaning) || '' };
 }
-function ownSentUnreviewedCount() {
-  return Object.values(loadOwnSent()).filter(o => o && o.text && o.judge && o.reviewed === false).length;
+// 未確認 = まだ確認していない判定（振り返り前）＋判定待ち／再判定中。
+// 確認済み（振り返り済み・直した文を採用済み・判定OKを確認済み）は数えない。
+// 🔔バッジ・一覧の表示・並び順はすべてこの定義でそろえる。
+function ownSentIsUnconfirmed(o) {
+  return !!(o && o.text && ((o.judge && o.reviewed !== true) || (!o.judge && !o.ok)));
 }
-// ヘッダーの通知ボタンの未振り返り件数バッジ
+function ownSentUnreviewedCount() {
+  return Object.values(loadOwnSent()).filter(ownSentIsUnconfirmed).length;
+}
+// ヘッダーの通知ボタンの未確認件数バッジ
 function updateOwnJudgeBadge() {
   const el = document.getElementById('notify-badge');
   if (!el) return;
@@ -621,13 +627,13 @@ function updateOwnJudgeBadge() {
   el.textContent = n ? String(n) : '';
   const btn = document.getElementById('notify-btn');
   if (btn) {
-    btn.title = n ? `自分の例文の判定が${n}件、未振り返りです` : '判定の振り返り';
-    btn.setAttribute('aria-label', n ? `判定の通知（未振り返り${n}件）` : '判定の通知');
+    btn.title = n ? `自分の例文の未確認が${n}件あります` : '判定の振り返り';
+    btn.setAttribute('aria-label', n ? `判定の通知（未確認${n}件）` : '判定の通知');
   }
 }
 function ownSentJudgeBadgeHtml(key, o) {
   if (!o.judge) return o.ok ? '' : `<span class="own-sent-judge">${o.rejudgeTs ? '再判定中' : '自動判定中'}</span>`;
-  return `<span class="own-sent-judge${o.reviewed === false ? ' unreviewed' : ''}" data-own-judge-badge="${escAttr(key)}">${o.reviewed === false ? '判定あり・未振り返り' : '判定あり'}</span>`;
+  return `<span class="own-sent-judge${o.reviewed !== true ? ' unreviewed' : ''}" data-own-judge-badge="${escAttr(key)}">${o.reviewed !== true ? '判定あり・未振り返り' : '判定あり'}</span>`;
 }
 function ownSentViewInnerHtml(key) {
   const o = ownSentFor(key);
@@ -772,7 +778,7 @@ async function mergeOwnSentFromCloud(cloudOwn) {
   updateOwnJudgeBadge();
   [...new Set(pushBack)].forEach(key => pushOwnSentToCloud(key));
   if (newJudgments) {
-    toast(`自分の例文の判定が届きました（未振り返り${ownSentUnreviewedCount()}件）。右上の通知ボタン🔔から振り返れます`, 5000);
+    toast(`自分の例文の判定が届きました（未確認${ownSentUnreviewedCount()}件）。右上の通知ボタン🔔から振り返れます`, 5000);
   }
   return changed;
 }
@@ -845,18 +851,18 @@ function adoptOwnJudgeFix(key) {
 function ownJudgeListItemHtml(key, o) {
   const pm = ownSentPhraseMeaning(key, o);
   const j = o.judge;
-  if (!j) { // コメント付き再判定の結果待ち
+  if (!j) { // 判定待ち／コメント付き再判定の結果待ち（未確認として表示）
     return `<div class="own-judge-list-item">
-    <div class="own-judge-list-head"><span class="own-judge-list-phrase">${escHtml(pm.phrase)}</span>${pm.meaning ? `<span class="own-judge-meaning">${escHtml(pm.meaning)}</span>` : ''}<span class="own-judge-list-new">再判定中</span></div>
+    <div class="own-judge-list-head"><span class="own-judge-list-phrase">${escHtml(pm.phrase)}</span>${pm.meaning ? `<span class="own-judge-meaning">${escHtml(pm.meaning)}</span>` : ''}<span class="own-judge-list-new">${o.rejudgeTs ? '再判定中' : '自動判定中'}</span></div>
     <div class="own-judge-label">自分の例文</div>
     <div class="own-judge-text">${escHtml(o.text)}</div>
     ${o.userComment ? `<div class="own-judge-label">あなたのコメント</div><div class="own-judge-comment">${escHtml(o.userComment)}</div>` : ''}
-    <div class="own-judge-comment">コメント付きで再判定中です（1〜2分で結果が届き、この画面にそのまま反映されます）。</div>
+    <div class="own-judge-comment">${o.rejudgeTs ? 'コメント付きで再判定中です' : '自動判定中です'}（1〜2分で結果が届き、この画面にそのまま反映されます）。</div>
   </div>`;
   }
   const adopted = j.status === 'fix' && j.fixed && o.text === j.fixed;
   return `<div class="own-judge-list-item">
-    <div class="own-judge-list-head"><span class="own-judge-list-phrase">${escHtml(pm.phrase)}</span>${pm.meaning ? `<span class="own-judge-meaning">${escHtml(pm.meaning)}</span>` : ''}${o.reviewed === false ? '<span class="own-judge-list-new">未振り返り</span>' : '<span class="own-judge-list-done">確認済み</span>'}</div>
+    <div class="own-judge-list-head"><span class="own-judge-list-phrase">${escHtml(pm.phrase)}</span>${pm.meaning ? `<span class="own-judge-meaning">${escHtml(pm.meaning)}</span>` : ''}${o.reviewed !== true ? '<span class="own-judge-list-new">未確認</span>' : '<span class="own-judge-list-done">確認済み</span>'}</div>
     <div class="own-judge-label">自分の例文</div>
     <div class="own-judge-text">${escHtml(o.text)}</div>
     <div class="own-judge-result ${j.status === 'ok' ? 'ok' : 'fix'}">${j.status === 'ok' ? '判定：OK（自然な使い方です）' : (adopted ? '判定：要修正（直した文を採用済み）' : '判定：要修正')}</div>
@@ -865,37 +871,36 @@ function ownJudgeListItemHtml(key, o) {
     ${j.status === 'ok' ? '<div class="own-judge-comment">この文は確認済みとして、この語の出題にも使われます。</div>' : ''}
     ${j.status === 'fix' && j.fixed && !adopted ? `<button type="button" class="btn-primary own-judge-list-adopt" data-own-judge-adopt-key="${escAttr(key)}">直した文を採用して確認済みにする</button>` : ''}
     ${!adopted ? ownJudgeRejudgeHtml(key, o) : ''}
-    ${o.reviewed === false ? `<button type="button" class="own-judge-list-confirm" data-own-judge-confirm-key="${escAttr(key)}">確認済みにする</button>` : ''}
+    ${o.reviewed !== true ? `<button type="button" class="own-judge-list-confirm" data-own-judge-confirm-key="${escAttr(key)}">確認済みにする</button>` : ''}
   </div>`;
 }
-let ownJudgeListShowAll = false; // false: 未振り返りのみ / true: 確認済みも含め全部表示
-function ownJudgeListIsPending(o) { return !o.judge && !!o.rejudgeTs; } // 再判定中は未確認として常に表示
+let ownJudgeListShowAll = false; // false: 未確認のみ / true: 確認済みも含め全部表示
 function renderOwnJudgeList() {
   const body = document.getElementById('own-judge-list-body');
   if (!body) return;
   const entries = Object.entries(loadOwnSent())
-    .filter(([, o]) => o && o.text && (o.judge || o.rejudgeTs))
+    .filter(([, o]) => o && o.text && (o.judge || !o.ok))
     .sort((a, b) => {
-      const unA = (a[1].reviewed === false || ownJudgeListIsPending(a[1])) ? 0 : 1;
-      const unB = (b[1].reviewed === false || ownJudgeListIsPending(b[1])) ? 0 : 1;
-      if (unA !== unB) return unA - unB; // 未振り返りを先に
+      const unA = ownSentIsUnconfirmed(a[1]) ? 0 : 1;
+      const unB = ownSentIsUnconfirmed(b[1]) ? 0 : 1;
+      if (unA !== unB) return unA - unB; // 未確認を先に
       return ((b[1].judge && b[1].judge.judgedTs) || b[1].rejudgeTs || 0) - ((a[1].judge && a[1].judge.judgedTs) || a[1].rejudgeTs || 0); // 新しい判定順
     });
-  const reviewedCount = entries.filter(([, o]) => o.judge && o.reviewed !== false).length;
+  const reviewedCount = entries.filter(([, o]) => o.judge && o.reviewed === true).length;
   const toggle = document.getElementById('own-judge-list-toggle');
   if (toggle) {
     toggle.hidden = reviewedCount === 0;
-    toggle.textContent = ownJudgeListShowAll ? '未振り返りのみ表示' : `全部表示（確認済み${reviewedCount}件）`;
+    toggle.textContent = ownJudgeListShowAll ? '未確認のみ表示' : `全部表示（確認済み${reviewedCount}件）`;
   }
-  const visible = ownJudgeListShowAll ? entries : entries.filter(([, o]) => o.reviewed === false || ownJudgeListIsPending(o));
+  const visible = ownJudgeListShowAll ? entries : entries.filter(([, o]) => ownSentIsUnconfirmed(o));
   body.innerHTML = visible.length
     ? visible.map(([key, o]) => ownJudgeListItemHtml(key, o)).join('')
     : (entries.length
-      ? '<div class="own-judge-list-empty">未振り返りの判定はありません。<br>確認済みの判定は「全部表示」で見れます。</div>'
+      ? '<div class="own-judge-list-empty">未確認の判定はありません。<br>確認済みの判定は「全部表示」で見れます。</div>'
       : '<div class="own-judge-list-empty">まだ判定結果はありません。<br>自分の例文を保存すると、自動判定の結果がここに届きます。</div>');
 }
 function openOwnJudgeList() {
-  ownJudgeListShowAll = false; // 開くたび未振り返りのみから（確認済みは非表示）
+  ownJudgeListShowAll = false; // 開くたび未確認のみから（確認済みは非表示）
   renderOwnJudgeList(); // 一覧を開いただけでは振り返り済みにしない（各項目の「確認済みにする」／採用／単体ポップアップで確認）
   document.getElementById('own-judge-list-pop').hidden = false;
   refreshOwnSentViews();
@@ -994,7 +999,7 @@ document.addEventListener('click', e => {
       const all = loadOwnSent();
       const o = all[cb.dataset.ownJudgeConfirmKey];
       if (o) { o.reviewed = true; saveJSON(LS_OWN_SENT, all); }
-      renderOwnJudgeList(); // 未振り返りのみ表示ではその場で非表示になる
+      renderOwnJudgeList(); // 未確認のみ表示ではその場で非表示になる
       refreshOwnSentViews();
       toast('確認済みにしました');
       return;

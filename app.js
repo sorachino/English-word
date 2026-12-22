@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '289'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '290'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -703,7 +703,8 @@ function mergeOwnJudgmentHistory(entry, cloudEntry) {
 // 戻り値: 履歴を追加したかどうか。追加分は mergeOwnSentFromCloud の合体でクラウドへ返送される。
 function migrateLegacyLocalJudgment(entry) {
   if (!entry || !entry.ok || !entry.judge || entry.judge.status !== 'fix' || !entry.judge.fixed) return false;
-  if (entry.text !== entry.judge.fixed) return false; // 採用済み（文＝直した文）だけが対象
+  // 採用後に文を少し書き換えた場合も対象にする（ok=trueで要修正判定が残っている＝採用済み）。
+  // 元の文は特定できないので originalText は空のまま、修正文・コメント・日時だけ拾う。
   const j = entry.judge;
   const hist = ownJudgmentHistoryList(entry);
   const dup = hist.some(x => (x.judgedTs || x.ts) === j.judgedTs
@@ -718,6 +719,15 @@ function migrateLegacyLocalJudgment(entry) {
     migratedFromLocalJudge: true,
   }];
   return true;
+}
+// 起動時に旧ローカル判定を先に履歴へ移行しておく（クラウド取り込みが遅れても・失敗しても
+// ローカルには残り、次の mergeOwnSentFromCloud でクラウドへ返送される）。
+function migrateAllLegacyLocalJudgments() {
+  const all = loadOwnSent();
+  let changed = false;
+  Object.values(all).forEach(entry => { if (migrateLegacyLocalJudgment(entry)) changed = true; });
+  if (changed) saveJSON(LS_OWN_SENT, all);
+  return changed;
 }
 // 自分の例文をクラウドへ同期する。未確認は status:"pending"（判定待ち）、確認済みは "confirmed"。
 // エントリ全体を set するので、文を変えて保存し直すと古い judgment も一緒に消え、再判定の対象になる。
@@ -1081,6 +1091,7 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('online', pollOwnJudgments);
 window.addEventListener('offline', stopOwnJudgeSubscription);
+migrateAllLegacyLocalJudgments();
 scheduleOwnJudgePoll();
 // 辞書カード内のボタンは、カードの開閉クリックより先に拾う（capture）
 document.addEventListener('click', e => {

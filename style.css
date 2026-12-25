@@ -1075,3 +1075,6 @@ select{border:1px solid #d8d8de; border-radius:10px; color:#1c1c1e; background:#
 .dd-modal,.streak-popup,.freq-pop{z-index:240;}
 #own-judge-list-pop{z-index:220;}
 .toast{z-index:250;}
+.app-settings-btn{width:42px; height:42px; font-size:18px;}
+#st-settings .lb-nickname-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 2px; border-bottom:1px solid #f0f0f3; font-size:16px; color:#1c1c1e;}
+#st-settings .card{border:1px solid #ececf1; border-radius:16px; margin-top:14px;}

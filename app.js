@@ -7631,7 +7631,11 @@ function startWordFocusQuiz(wordText) {
       syncBottomMenuActive();
     }
   });
-  $('st-menu-btn').addEventListener('click', () => { renderSettings(); show('settings'); });
+  function openSettings() { open(); renderSettings(); if (window.updateLbNameDisplay) updateLbNameDisplay(); show('settings'); }
+  window.openStudySettings = openSettings;
+  $('st-menu-btn').addEventListener('click', openSettings);
+  const appSettingsBtn = document.getElementById('app-settings-btn');
+  if (appSettingsBtn) appSettingsBtn.addEventListener('click', openSettings);
   $('st-settings-done-btn').addEventListener('click', () => { renderHome(); show('home'); });
   $('st-reset-btn').addEventListener('click', () => {
     saveSettings(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)));

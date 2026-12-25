@@ -45,6 +45,7 @@
   </div>
   <div class="head-right" id="app-head-right">
     <div class="streak" id="streak-pill">🔥 <span id="streak-num">0</span></div>
+    <button type="button" class="abq-close app-settings-btn" id="app-settings-btn" aria-label="設定">⚙️</button>
   </div>
 </header>
 
@@ -622,14 +623,6 @@
         <button class="chip" data-period="week">今週</button>
         <button class="chip" data-period="month">今月</button>
       </div>
-      <div class="lb-nickname-row">
-        <span>あなたの表示名：<b id="lb-my-name">未設定</b></span>
-        <button class="btn-ghost" id="lb-rename-btn">変更</button>
-      </div>
-      <div class="lb-nickname-row" style="gap:8px;flex-wrap:wrap">
-        <button class="btn-ghost" id="lb-pull-btn">クラウドから取り込む</button>
-        <button class="btn-ghost" id="lb-push-btn">この端末の記録をクラウドへ送る</button>
-      </div>
       <div class="lb-list" id="leaderboard-list"></div>
       <div class="empty-note" id="leaderboard-empty" hidden>まだ記録がありません。</div>
       <div class="empty-note" id="leaderboard-setup-note">ランキング機能は設定が完了すると使えるようになります。</div>
@@ -650,20 +643,6 @@
       <div class="word-list" id="recent-session-list"></div>
     </div>
 
-    <div class="card" id="voice-legacy-card" hidden>
-      <div class="section-label">読み上げ音声</div>
-      <select id="voice-select" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fff; margin-bottom:10px;">
-        <option value="">自動選択（おすすめの声を自動で選ぶ）</option>
-      </select>
-      <button class="btn-ghost btn-block" id="voice-diag-btn">利用できる音声を確認する</button>
-      <div class="empty-note" id="voice-diag-result" style="white-space:pre-line; margin-top:10px;"></div>
-    </div>
-    <div class="card" id="voice-cloud-card" hidden>
-      <div class="section-label">読み上げ音声（Neural2）</div>
-      <select id="cloud-voice-select" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fff; margin-bottom:10px;"></select>
-      <div class="empty-note" id="voice-cloud-note"></div>
-      <div class="empty-note" id="voice-cloud-usage"></div>
-    </div>
   </section>
 
   <!-- ============ 使い分け ============ -->
@@ -956,6 +935,29 @@
         <button type="button" id="st-count-plus" aria-label="増やす">＋</button>
       </span>
     </div>
+    <div class="st-set-title">アカウント・同期</div>
+      <div class="lb-nickname-row">
+        <span>あなたの表示名：<b id="lb-my-name">未設定</b></span>
+        <button class="btn-ghost" id="lb-rename-btn">変更</button>
+      </div>
+      <div class="lb-nickname-row" style="gap:8px;flex-wrap:wrap">
+        <button class="btn-ghost" id="lb-pull-btn">クラウドから取り込む</button>
+        <button class="btn-ghost" id="lb-push-btn">この端末の記録をクラウドへ送る</button>
+      </div>
+    <div class="card" id="voice-legacy-card" hidden>
+      <div class="section-label">読み上げ音声</div>
+      <select id="voice-select" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fff; margin-bottom:10px;">
+        <option value="">自動選択（おすすめの声を自動で選ぶ）</option>
+      </select>
+      <button class="btn-ghost btn-block" id="voice-diag-btn">利用できる音声を確認する</button>
+      <div class="empty-note" id="voice-diag-result" style="white-space:pre-line; margin-top:10px;"></div>
+    </div>
+    <div class="card" id="voice-cloud-card" hidden>
+      <div class="section-label">読み上げ音声（Neural2）</div>
+      <select id="cloud-voice-select" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fff; margin-bottom:10px;"></select>
+      <div class="empty-note" id="voice-cloud-note"></div>
+      <div class="empty-note" id="voice-cloud-usage"></div>
+    </div>
     <button type="button" class="st-start-btn st-set-done" id="st-settings-done-btn">設定完了</button>
   </div>
 
@@ -1013,7 +1015,6 @@
   <button type="button" class="st-bottom-btn" data-menu="review"><span class="st-bottom-icon">↻</span>総復習</button>
   <button type="button" class="st-bottom-btn" data-tab="list"><span class="st-bottom-icon">📖</span>辞書</button>
   <button type="button" class="st-bottom-btn" data-tab="nuance"><span class="st-bottom-icon">⚖️</span>使い分け</button>
-  <button type="button" class="st-bottom-btn" data-tab="stats"><span class="st-bottom-icon">📊</span>記録</button>
   <button type="button" class="st-bottom-btn" data-menu="judge"><span class="st-bottom-icon">🔔</span>判定<span class="notify-badge st-judge-badge" id="notify-badge" hidden></span></button>
 </nav>
 

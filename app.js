@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '319'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '320'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1826,8 +1826,8 @@ document.querySelectorAll('#quiz-count-group .chip').forEach(chip => {
   });
 });
 
-let quizMode = localStorage.getItem('pv_quiz_mode') || 'normal'; // 'normal' | 'listening' | 'reverse'
-if (quizMode === 'matching') { quizMode = 'normal'; localStorage.setItem('pv_quiz_mode', quizMode); } // マッチング形式は廃止
+let quizMode = localStorage.getItem('pv_quiz_mode') || 'normal'; // 'normal' | 'reverse' | 'random' | 'order'
+if (quizMode === 'matching' || quizMode === 'listening') { quizMode = 'normal'; localStorage.setItem('pv_quiz_mode', quizMode); } // マッチング/リスニング形式は廃止
 function saveQuizSettings() {
   localStorage.setItem('pv_quiz_stage', document.getElementById('quiz-stage').value);
   localStorage.setItem('pv_quiz_count', String(quizCount));
@@ -1858,28 +1858,20 @@ function showQuestion() {
   document.getElementById('progress-fill').style.width = (100 * (quizState.idx) / quizState.questions.length) + '%';
   document.getElementById('card-stage').textContent = q.word.mine ? 'マイ単語' : ('Stage ' + q.word.stage + ' · No.' + q.word.no);
   refreshQuizMarkBtn();
-  const replayBtn = document.getElementById('listen-replay-btn');
-  if (quizState.mode === 'listening') {
-    document.getElementById('question-text').innerHTML = '（音声を聞いて、句動詞を答えてください）';
-    replayBtn.hidden = false;
-    replayBtn.onclick = () => speak(q.full);
-    speak(q.full);
-  } else if (quizState.mode === 'reverse') {
+  if (quizState.mode === 'reverse') {
     if (q.chunk) document.getElementById('question-text').innerHTML = '<span class="pv-chunk">' + q.chunk.hlHtml + '</span>';
     else if (q.exHl) document.getElementById('question-text').innerHTML = '<span class="pv-chunk">' + q.exHl + '</span>';
     else document.getElementById('question-text').textContent = q.answer;
-    replayBtn.hidden = true;
     speak(q.chunk ? q.chunk.en : (q.exHl ? q.full : q.answer)); // 英文が問題として見えているときだけ自動で読み上げる
   } else {
     document.getElementById('question-text').innerHTML = q.chunk ? '<span class="pv-chunk">' + q.chunk.blankHtml + '</span>' : q.questionHtml;
-    replayBtn.hidden = true;
   }
   // 英文が問題として見えている（逆方向）ときだけ、英文の再生ボタンを出す。通常方向は解答後に出す
   const pvSpeak = document.getElementById('pv-q-speak');
   pvSpeak.hidden = !((q.chunk || q.exHl) && quizState.mode === 'reverse');
   pvSpeak.dataset.text = q.chunk ? q.chunk.en : (q.exHl ? q.full : '');
   document.getElementById('ja-preview').textContent =
-    (quizState.mode === 'reverse' || quizState.mode === 'listening') ? '' : (q.chunk ? q.chunk.ja : q.ja);
+    quizState.mode === 'reverse' ? '' : (q.chunk ? q.chunk.ja : q.ja);
   document.getElementById('answer-input').placeholder = quizState.mode === 'reverse' ? '意味を日本語で入力' : '句動詞を入力';
   document.getElementById('hint-box').hidden = true;
   document.getElementById('hint-box').textContent = '';
@@ -1906,7 +1898,7 @@ function showQuestion() {
   applyAnswerView(q, pvChoiceViewOn());
 }
 
-// 通常・逆方向は4択を基本の答え方にする（群前置詞のクイズと同じ）。リスニングは従来どおり入力が基本。
+// 通常・逆方向は4択を基本の答え方にする（群前置詞のクイズと同じ）。
 // 「入力で答える」を選んだ場合は、その方式を端末に保存して次の問題以降も使う。
 function pvChoiceViewOn() {
   return (quizState.mode === 'normal' || quizState.mode === 'reverse') && localStorage.getItem('pv_quiz_input_style') !== '1';
@@ -1930,7 +1922,7 @@ function applyAnswerView(q, choiceView) {
     document.getElementById('hint-btn').hidden = false;
     const cb = document.getElementById('choice-btn');
     cb.hidden = false;
-    cb.textContent = quizState.mode === 'listening' ? '4択にする' : '4択で答える';
+    cb.textContent = '4択で答える';
     document.getElementById('input-style-btn').hidden = true;
     document.getElementById('choice-grid').hidden = true;
     document.getElementById('choice-grid').innerHTML = '';
@@ -1942,14 +1934,7 @@ function applyAnswerView(q, choiceView) {
 document.getElementById('hint-btn').addEventListener('click', () => {
   const q = quizState.questions[quizState.idx];
   const box = document.getElementById('hint-box');
-  if (quizState.mode === 'listening') {
-    if (!q.hintShown) {
-      box.textContent = '和訳: ' + q.ja;
-      q.hintShown = 1;
-    } else {
-      box.textContent = '単語数: ' + q.answer.split(' ').length + '語';
-    }
-  } else if (quizState.mode === 'reverse') {
+  if (quizState.mode === 'reverse') {
     if (!q.hintShown) {
       box.textContent = q.def ? '英語定義: ' + q.def : '意味の文字数: ' + q.meaning.length + '文字';
       q.hintShown = 1;
@@ -1968,7 +1953,6 @@ document.getElementById('hint-btn').addEventListener('click', () => {
 
 document.getElementById('choice-btn').addEventListener('click', () => {
   const q = quizState.questions[quizState.idx];
-  if (quizState.mode === 'listening') { switchToChoices(); return; }
   localStorage.removeItem('pv_quiz_input_style'); // 4択を基本の答え方に戻す
   applyAnswerView(q, true);
 });
@@ -2000,16 +1984,6 @@ function renderPvChoices(q) {
   });
   grid.hidden = false;
 }
-// リスニングの「4択にする」（従来どおり、4択を使った扱い＝復習間隔は伸びない）
-function switchToChoices() {
-  const q = quizState.questions[quizState.idx];
-  document.getElementById('answer-form').hidden = true;
-  document.getElementById('submit-btn').hidden = true;
-  renderPvChoices(q);
-  q.usedChoice = true;
-  document.getElementById('choice-btn').disabled = true;
-}
-
 document.getElementById('answer-form').addEventListener('submit', e => {
   e.preventDefault();
   const q = quizState.questions[quizState.idx];
@@ -2055,7 +2029,7 @@ function resolveChoice(chosen, btnEl) {
   if (!ok && quizState.mode === 'reverse' && q.chunk && q.chunk.enOf && q.chunk.enOf[chosen]) {
     q.wrongPicked = { ja: chosen, en: q.chunk.enOf[chosen] };
   }
-  const okMethod = quizState.mode === 'listening' ? 'choice' : (q.usedHint ? 'hint' : 'first');
+  const okMethod = q.usedHint ? 'hint' : 'first';
   finishQuestion(ok, ok ? okMethod : 'wrong', true, chosen);
 }
 
@@ -5678,6 +5652,18 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
   document.getElementById('idiom-dp-start-unlearned').addEventListener('click', () => startIdiomQuiz('unlearned'));
   document.getElementById('idiom-dp-start-kimon').addEventListener('click', () => startIdiomQuiz('kimon'));
   document.getElementById('idiom-dp-start-mix').addEventListener('click', () => startIdiomQuiz('mix'));
+  // 学習トップの出題モード「並び替え」から開始できるよう公開する
+  window.startIdiomOrderQuiz = () => {
+    idiomMode = 'order';
+    // 問題数は学習設定（1回の学習問題数）に合わせる
+    try {
+      const sc = parseInt((JSON.parse(localStorage.getItem('pv_study_settings') || '{}')).count, 10);
+      if (sc >= 1) { idiomCount = Math.min(100, sc); localStorage.setItem('pv_idiom_count', String(idiomCount)); }
+    } catch (e) {}
+    localStorage.setItem('pv_idiom_mode', 'order');
+    document.querySelectorAll('#idiom-mode-group .chip').forEach(c => c.classList.toggle('active', c.dataset.mode === 'order'));
+    startIdiomQuiz('mix');
+  };
 
   function showIdiomQuestion() {
     const q = idiomQuizState.questions[idiomQuizState.idx];
@@ -7189,7 +7175,7 @@ function startWordFocusQuiz(wordText) {
   // 保存先は従来のlocalStorageキーをそのまま使い、隠したクイズタブ側コントロールも合わせて更新する
   const quizFreqVal = () => localStorage.getItem('pv_quiz_freq') || 'all';
   const quizParticleVal = () => localStorage.getItem('pv_quiz_particle') || 'all';
-  const quizModeVal = () => { const v = localStorage.getItem('pv_quiz_mode') || 'normal'; return v === 'matching' ? 'normal' : v; };
+  const quizModeVal = () => { const v = localStorage.getItem('pv_quiz_mode') || 'normal'; return (v === 'matching' || v === 'listening') ? 'normal' : v; };
   function clickChip(sel) { const el = document.querySelector(sel); if (el) el.click(); }
   function setSelect(id, val) {
     const el = document.getElementById(id);
@@ -7208,7 +7194,7 @@ function startWordFocusQuiz(wordText) {
     localStorage.setItem('pv_quiz_particle', v);
   }
   function applyQuizMode(v) {
-    if (['normal', 'listening', 'reverse'].includes(v))
+    if (['normal', 'reverse'].includes(v))
       clickChip(`#quiz-mode-group .chip[data-mode="${v}"]`);
     if (['normal', 'reverse', 'order'].includes(v))
       clickChip(`#idiom-mode-group .chip[data-mode="${v}"]`);
@@ -7558,7 +7544,7 @@ function startWordFocusQuiz(wordText) {
   ];
   const QUIZ_FREQS = [['all', 'すべて'], ['high', 'A1〜A2（高）'], ['mid', 'B1〜B2（中）'], ['low', 'C1〜C2（低）']];
   const QUIZ_MODES = [['normal', '通常'], ['reverse', '逆方向'], ['random', 'ランダム'],
-    ['listening', 'リスニング'], ['order', '並び替え']];
+    ['order', '並び替え']];
   function fillSelect(elId, options, current, onPick) {
     const el = $(elId);
     if (!el) return;
@@ -7604,15 +7590,32 @@ function startWordFocusQuiz(wordText) {
     if (!items.length) { toast('出題できる問題がありません'); return; }
     sessionId = 'study-' + Date.now();
     quiz = { items, idx: 0, score: 0, results: [], kind, method, phase: phase || 'main' };
-    // デフォルトの出題形態は例文。出題モード設定（逆方向/ランダム等）より例文を優先し、
-    // 形態を変えたい時はクイズ中のチップで切り替える。確認クイズ（続き）では今の形態を保つ。
-    if (quiz.phase !== 'check') mode = 'ex';
+    // 出題モード設定を反映する: 通常=例文（デフォルト形態）、逆方向=単語訳から答える、
+    // ランダム=問題ごとに形態をランダムに変える。確認クイズ（続き）では今の形態を保つ。
+    if (quiz.phase !== 'check') {
+      const qm = quizModeVal();
+      mode = qm === 'reverse' ? 'meaning' : 'ex';
+      quiz.randomForm = qm === 'random';
+    }
     $('st-mode-group').querySelectorAll('.abq-mode').forEach(x =>
       x.classList.toggle('active', x.dataset.mode === mode));
     show('quiz');
     renderQuestion();
   }
   function startByKind(kind) {
+    // 出題モード「並び替え」は熟語の並び替えクイズで出題する
+    if (quizModeVal() === 'order' && window.startIdiomOrderQuiz) {
+      close();
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-quiz').classList.add('active');
+      $('app-top-title').textContent = '並び替え';
+      $('app-topbar').hidden = false;
+      $('st-bottom').hidden = false;
+      window.startIdiomOrderQuiz();
+      syncBottomMenuActive();
+      window.scrollTo(0, 0);
+      return;
+    }
     const s = settings(), items = range().items();
     const newPool = items.filter(it => it.status === 'new');
     const revPool = reviewPool(items);
@@ -7633,6 +7636,11 @@ function startWordFocusQuiz(wordText) {
   function renderQuestion() {
     const it = current();
     if (!it) return;
+    if (quiz.randomForm) {
+      mode = ['ex', 'word', 'ja', 'meaning'][Math.floor(Math.random() * 4)];
+      $('st-mode-group').querySelectorAll('.abq-mode').forEach(x =>
+        x.classList.toggle('active', x.dataset.mode === mode));
+    }
     $('st-q-idx').textContent = quiz.idx + 1;
     $('st-q-total').textContent = quiz.items.length;
     const q = $('st-question');

@@ -945,3 +945,10 @@ body.abq-open .app-head, body.abq-open .tabs{display:none;}
 .content-toggle-label{cursor:pointer;}
 /* 辞書は全部まとめ（旧切替・個別一覧は非表示） */
 #view-list > .setup-row, #pv-list-wrap, #idiom-list-wrap, #abceed-dict-wrap{display:none !important;}
+/* 全画面系フォント: Abceedアプリ風クリーンなサンセリフ */
+#study-top,#abceed-quiz,#abceed-done{
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  letter-spacing:0; font-feature-settings:"tnum" 1;}
+#study-top button,#study-top input,#study-top select,
+#abceed-quiz button,#abceed-done button{font-family:inherit;}
+#study-top .st-count-num,#study-top .st-donut-pct,#study-top .st-count-val span{font-weight:700; letter-spacing:-.01em;}

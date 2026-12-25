@@ -965,12 +965,7 @@ body.abq-open .app-head, body.abq-open .tabs{display:none;}
 .st-dots{display:flex; justify-content:center; gap:7px; margin:16px 0 4px;}
 .st-dot-page{width:8px; height:8px; border-radius:50%; background:#d8d8de; transition:background .2s, transform .2s;}
 .st-dot-page.active{background:#1c1c1e; transform:scale(1.25);}
-.st-quick{margin-top:18px;}
-.st-quick-mix{width:100%; flex:none;}
-.st-quick-row{display:flex; gap:10px; margin-top:10px;}
-.st-quick-btn{flex:1; background:#1c1c1e; color:#fff; border:none; border-radius:12px;
   font-size:16px; font-weight:800; padding:14px 0; cursor:pointer;}
-.st-quick-btn:active{transform:scale(.98);}
 /* 下部メニューは全項目を横スクロールなしで表示（辞書をすぐ押せるように） */
 .st-bottom{width:100%; max-width:520px; overflow:visible; justify-content:space-between;}
 .st-bottom-btn{flex:1 1 0; min-width:0; padding:8px 2px 6px; font-size:12px;}

@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '297'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '298'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7064,22 +7064,18 @@ function startWordFocusQuiz(wordText) {
   const DEFAULT_SETTINGS = {
     review: { learned: false, review: true, question: false, wrong: false },
     count: 10,
-    methodNew: 'sort-quiz', methodReview: 'sort-quiz', methodList: 'sort-quiz',
   };
   function settings() {
     const s = loadJSON(LS_SETTINGS, {});
     return {
       review: Object.assign({}, DEFAULT_SETTINGS.review, s.review || {}),
       count: Math.min(100, Math.max(1, parseInt(s.count, 10) || DEFAULT_SETTINGS.count)),
-      methodNew: s.methodNew || DEFAULT_SETTINGS.methodNew,
-      methodReview: s.methodReview || DEFAULT_SETTINGS.methodReview,
-      methodList: s.methodList || DEFAULT_SETTINGS.methodList,
     };
   }
   function saveSettings(s) { saveJSON(LS_SETTINGS, s); }
-  // ---- 従来クイズの詳細設定（出題内容/使用頻度/パーティクル/出題モード/問題数）との同期 ----
+  // ---- 従来クイズの詳細設定（使用頻度/パーティクル/出題モード/問題数）との同期 ----
+  // 出題内容は学習トップのスワイプ（出題範囲）で決めるので、設定項目には置かない
   // 保存先は従来のlocalStorageキーをそのまま使い、隠したクイズタブ側コントロールも合わせて更新する
-  const quizContentVal = () => localStorage.getItem('pv_quiz_content') || 'pv';
   const quizFreqVal = () => localStorage.getItem('pv_quiz_freq') || 'all';
   const quizParticleVal = () => localStorage.getItem('pv_quiz_particle') || 'all';
   const quizModeVal = () => localStorage.getItem('pv_quiz_mode') || 'normal';
@@ -7089,12 +7085,6 @@ function startWordFocusQuiz(wordText) {
     if (el && [...el.options].some(o => o.value === val)) {
       el.value = val; el.dispatchEvent(new Event('change', { bubbles: true }));
     }
-  }
-  function applyQuizContent(v) {
-    clickChip(`#quiz-content-group .chip[data-content="${v}"]`);
-    localStorage.setItem('pv_quiz_content', v);
-    const idx = { pv: 0, prep: 0, other: 0, mix: 0 }[v];
-    if (idx !== undefined) rangeIdx = idx;
   }
   function applyQuizFreq(v) {
     ['quiz-freq', 'idiom-quiz-freq', 'mix-quiz-freq'].forEach(id => setSelect(id, v));
@@ -7158,10 +7148,8 @@ function startWordFocusQuiz(wordText) {
   function idiomItems() {
     const data = (typeof IDIOM_DATA !== 'undefined' && Array.isArray(IDIOM_DATA)) ? IDIOM_DATA : [];
     const answered = loadJSON(LS_IDIOM_ANSWERED, {}), srs = loadJSON(LS_IDIOM_SRS, {});
-    const fq = quizFreqVal(), content = quizContentVal();
-    return data.filter(it => (fq === 'all' || it.freq === fq) &&
-      (content !== 'prep' || ['prep-2word', 'prep-3word'].includes(it.category)) &&
-      (content !== 'other' || !['prep-2word', 'prep-3word'].includes(it.category))).map(it => {
+    const fq = quizFreqVal();
+    return data.filter(it => fq === 'all' || it.freq === fq).map(it => {
       const key = idiomKey(it), rec = answered[key];
       return {
         id: key, word: it.phrase, meaning: it.meaning || '', ex: it.ex || '', ja: it.ja || '',
@@ -7352,16 +7340,6 @@ function startWordFocusQuiz(wordText) {
     carouselPos = rangeIdx + 1;
     setTrack(0, false);
     renderDots();
-    updateQuickCounts();
-  }
-  function updateQuickCounts() {
-    const content = quizContentVal();
-    const prefix = content === 'mix' ? 'mix' : (content === 'prep' || content === 'other') ? 'idiom-dp' : 'dp';
-    [['kimon', 'kimon-num'], ['weak', 'weak-num'], ['review', 'review-num']].forEach(([kind, suffix]) => {
-      const src = document.getElementById(`${prefix}-${suffix}`);
-      const dst = $(`st-quick-${kind}-num`);
-      if (src && dst) dst.textContent = src.textContent;
-    });
   }
   function snapCarousel() {
     // クローン位置に着いたら、見た目を変えずに本物位置へ戻す
@@ -7436,25 +7414,21 @@ function startWordFocusQuiz(wordText) {
     ['question', '? をつけた問題', '?付きの問題を抽出します。', '#c86dd7'],
     ['wrong', '間違えた問題', '過去に間違えたことのある問題を抽出します。', '#e53935'],
   ];
-  const METHODS = [['sort-quiz', '仕分け + クイズ'], ['quiz', 'クイズのみ']];
-  const QUIZ_CONTENTS = [['pv', '句動詞'], ['prep', '群前置詞'], ['other', 'それ以外'], ['mix', 'ミックス']];
   const QUIZ_FREQS = [['all', 'すべて'], ['high', 'A1〜A2（高）'], ['mid', 'B1〜B2（中）'], ['low', 'C1〜C2（低）']];
   const QUIZ_MODES = [['normal', '通常'], ['reverse', '逆方向'], ['random', 'ランダム'],
     ['listening', 'リスニング'], ['matching', 'マッチング'], ['order', '並び替え']];
-  function radioList(elId, options, current, onPick) {
-    $(elId).innerHTML = options.map(([v, name]) => `
-      <div class="st-cond-row" data-val="${v}">
-        <div class="st-cond-main"><div class="st-cond-name">${name}</div></div>
-        <span class="st-radio${current === v ? ' on' : ''}">${current === v ? '✓' : ''}</span>
-      </div>`).join('');
-    $(elId).querySelectorAll('[data-val]').forEach(el =>
-      el.addEventListener('click', () => { onPick(el.dataset.val); renderSettings(); }));
+  function fillSelect(elId, options, current, onPick) {
+    const el = $(elId);
+    if (!el) return;
+    el.innerHTML = options.map(([v, name]) =>
+      `<option value="${v}">${name}</option>`).join('');
+    el.value = current;
+    el.onchange = () => onPick(el.value);
   }
   function renderSettings() {
     const s = settings();
-    radioList('st-quiz-content', QUIZ_CONTENTS, quizContentVal(), applyQuizContent);
-    radioList('st-quiz-freq', QUIZ_FREQS, quizFreqVal(), applyQuizFreq);
-    radioList('st-quiz-mode', QUIZ_MODES, quizModeVal(), applyQuizMode);
+    fillSelect('st-quiz-freq', QUIZ_FREQS, quizFreqVal(), applyQuizFreq);
+    fillSelect('st-quiz-mode', QUIZ_MODES, quizModeVal(), applyQuizMode);
     const psel = $('st-quiz-particle'), src = document.getElementById('quiz-particle');
     if (psel && src) {
       if (psel.options.length !== src.options.length)
@@ -7478,19 +7452,6 @@ function startWordFocusQuiz(wordText) {
         saveSettings(cur); renderSettings();
       }));
     $('st-count-val').textContent = s.count;
-    [['st-method-new', 'methodNew'], ['st-method-review', 'methodReview'], ['st-method-list', 'methodList']]
-      .forEach(([elId, key]) => {
-        $(elId).innerHTML = METHODS.map(([v, name]) => `
-          <div class="st-cond-row" data-method="${v}">
-            <div class="st-cond-main"><div class="st-cond-name">${name}</div></div>
-            <span class="st-radio${s[key] === v ? ' on' : ''}">${s[key] === v ? '✓' : ''}</span>
-          </div>`).join('');
-        $(elId).querySelectorAll('[data-method]').forEach(el =>
-          el.addEventListener('click', () => {
-            const cur = settings(); cur[key] = el.dataset.method;
-            saveSettings(cur); renderSettings();
-          }));
-      });
   }
 
   // ---- 2択クイズ ----
@@ -7525,11 +7486,11 @@ function startWordFocusQuiz(wordText) {
   }
   function startByKind(kind) {
     const s = settings(), items = range().items();
-    if (kind === 'new') startQuiz(pick(items.filter(it => it.status === 'new'), s.count), kind, s.methodNew);
+    if (kind === 'new') startQuiz(pick(items.filter(it => it.status === 'new'), s.count), kind, 'sort-quiz');
     else if (kind === 'list') {
       const pool = reviewPool(items);
-      startQuiz(pick(pool.length ? pool : items, s.count), kind, s.methodList);
-    } else startQuiz(pick(reviewPool(items), s.count), kind, s.methodReview);
+      startQuiz(pick(pool.length ? pool : items, s.count), kind, 'sort-quiz');
+    } else startQuiz(pick(reviewPool(items), s.count), kind, 'sort-quiz');
   }
   const current = () => quiz && quiz.items[quiz.idx];
   function renderQuestion() {
@@ -7640,7 +7601,7 @@ function startWordFocusQuiz(wordText) {
   $('st-settings-done-btn').addEventListener('click', () => { renderHome(); show('home'); });
   $('st-reset-btn').addEventListener('click', () => {
     saveSettings(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)));
-    applyQuizContent('pv'); applyQuizFreq('all'); applyQuizParticle('all');
+    applyQuizFreq('all'); applyQuizParticle('all');
     applyQuizMode('normal'); applyQuizCount(DEFAULT_SETTINGS.count);
     renderSettings();
   });
@@ -7699,17 +7660,6 @@ function startWordFocusQuiz(wordText) {
     if (e.propertyName === 'transform' && carouselAnim) { carouselAnim = false; snapCarousel(); }
   });
   window.addEventListener('resize', () => { if (screen === 'home') setTrack(0, false); });
-  // おまかせミックス/鬼門/苦手/復習/回数順（旧クイズタブから移設。出題内容設定に応じて既存開始処理へ）
-  function quickStart(kind) {
-    const content = quizContentVal();
-    const prefix = content === 'mix' ? 'mix' : (content === 'prep' || content === 'other') ? 'idiom-dp' : 'dp';
-    const btn = document.getElementById(`${prefix}-start-${kind}`);
-    close();
-    if (btn) btn.click();
-  }
-  $('st-quick-mix').addEventListener('click', () => quickStart('mix'));
-  root.querySelectorAll('[data-quick]').forEach(b =>
-    b.addEventListener('click', () => quickStart(b.dataset.quick)));
   root.querySelectorAll('.st-bottom-btn').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.tab) {
       close();

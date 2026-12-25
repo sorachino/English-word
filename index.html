@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="build-version" content="303">
+<meta name="build-version" content="304">
 <title>句動詞ノート — Phrasal Verbs</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="句動詞ノート">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=110">
+<link rel="stylesheet" href="style.css?v=111">
 <style>
   .done-mix-summary { margin: 6px 0 10px; font-size: 13.5px; line-height: 1.7; text-align: center; }
   .nuance-verb-chip .nv-counts { font-size: 10.5px; opacity: .7; }
@@ -37,15 +37,16 @@
 </style>
 </head>
 <body>
+<svg class="ic-sprite" aria-hidden="true" focusable="false"><defs><symbol id="ic-bell" viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.5 3h15L18 16Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="ic-flame" viewBox="0 0 24 24"><path d="M12 3c.6 3.2-1.2 4.6-2.6 6.1C8.1 10.5 7 11.9 7 14a5 5 0 0 0 10 0c0-1.6-.7-2.8-1.5-4-.4 1-1 1.7-1.9 2.2.3-3-.8-6.4-1.6-9.2Z"/></symbol><symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol><symbol id="ic-speaker" viewBox="0 0 24 24"><path d="M4 10v4h3.5L12 18V6L7.5 10H4Z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></symbol><symbol id="ic-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></symbol><symbol id="ic-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="ic-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol><symbol id="ic-chev-l" viewBox="0 0 24 24"><path d="M14.5 5L8 12l6.5 7"/></symbol><symbol id="ic-chev-r" viewBox="0 0 24 24"><path d="M9.5 5L16 12l-6.5 7"/></symbol><symbol id="ic-help" viewBox="0 0 24 24"><path d="M9.2 9.2A2.9 2.9 0 1 1 12 12.4V14"/><circle cx="12" cy="17.4" r="1.15" fill="currentColor" stroke="none"/></symbol><symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8L12 3.6Z"/></symbol><symbol id="ic-check2" viewBox="0 0 24 24"><path d="M2.5 13.5l4 4L15 9"/><path d="M11 17.5l1.5 1.5L21 10.5" transform="translate(-1.5 0)"/></symbol><symbol id="ic-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.1" fill="currentColor" stroke="none"/></symbol><symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.5 3.5v4h-4"/></symbol><symbol id="ic-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7V4.5Z"/><path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H19v4H6.5A1.5 1.5 0 0 1 5 19.5v-1Z"/></symbol><symbol id="ic-scale" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M12 6H5m7 0h7"/><path d="M5 6L2.8 12a3.4 3.4 0 0 0 4.4 0L5 6ZM19 6l-2.2 6a3.4 3.4 0 0 0 4.4 0L19 6Z"/></symbol><symbol id="ic-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></symbol><symbol id="ic-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></symbol><symbol id="ic-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol><symbol id="ic-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="ic-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol><symbol id="ic-bulb" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1-1 2.1h-5c0-1.1-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/></symbol><symbol id="ic-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z"/><path d="M14.5 6.5l3 3"/></symbol><symbol id="ic-swap" viewBox="0 0 24 24"><path d="M7 4L3.5 7.5 7 11M3.5 7.5H17M17 13l3.5 3.5L17 20M20.5 16.5H7"/></symbol><symbol id="ic-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 5.7 5.7l1.5-1.5"/></symbol><symbol id="ic-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol><symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z"/></symbol><symbol id="ic-cap" viewBox="0 0 24 24"><path d="M2.5 9.5L12 5l9.5 4.5L12 14 2.5 9.5Z"/><path d="M6.5 11.5V16c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.5M21.5 9.5V15"/></symbol></defs></svg>
 
 <header class="app-topbar" id="app-topbar" hidden>
   <div class="app-top-left">
-    <div class="app-top-title" id="app-top-title">辞書</div>
+    <div class="app-top-title" id="app-top-title">一覧</div>
     <div class="brand-sub" id="brand-sub" role="button" tabindex="0" aria-label="バージョン情報"><span id="app-build">build …</span></div>
   </div>
   <div class="head-right" id="app-head-right">
-    <div class="streak" id="streak-pill">🔥 <span id="streak-num">0</span></div>
-    <button type="button" class="abq-close app-settings-btn" id="app-settings-btn" aria-label="設定">⚙️</button>
+    <div class="streak" id="streak-pill"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-flame"></use></svg><span id="streak-num">0</span></div>
+    <button type="button" class="abq-close app-settings-btn" id="app-settings-btn" aria-label="設定"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-gear"></use></svg></button>
   </div>
 </header>
 
@@ -61,7 +62,7 @@
   <!-- ============ クイズ ============ -->
   <section class="view" id="view-quiz">
     <div class="quiz-setup card" id="quiz-setup">
-      <button type="button" class="btn-primary btn-block study-top-open">📊 学習トップ（範囲を選んで学習）</button>
+      <button type="button" class="btn-primary btn-block study-top-open"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-chart"></use></svg>学習トップ（範囲を選んで学習）</button>
       <div class="setup-row">
         <label>出題内容</label>
         <div class="chip-group" id="quiz-content-group">
@@ -202,11 +203,11 @@
         <div class="card-tape"></div>
         <div class="card-stage-row">
           <div class="card-stage" id="card-stage">Stage —</div>
-          <button class="wi-mark" id="quiz-mark-btn" type="button" aria-label="マーク">☆</button>
+          <button class="wi-mark" id="quiz-mark-btn" type="button" aria-label="マーク"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-star"></use></svg></button>
         </div>
         <div class="question-text" id="question-text">Loading…</div>
-        <button class="speak-btn pv-q-speak" id="pv-q-speak" type="button" hidden>🔊</button>
-        <button class="btn-ghost" id="listen-replay-btn" type="button" hidden>🔊 もう一度再生する</button>
+        <button class="speak-btn pv-q-speak" id="pv-q-speak" type="button" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-speaker"></use></svg></button>
+        <button class="btn-ghost" id="listen-replay-btn" type="button" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-speaker"></use></svg>もう一度再生する</button>
         <div class="ja-preview" id="ja-preview"></div>
         <div class="srs-bar" id="srs-bar" hidden></div>
         <div class="idiom-chunk-hint" id="pv-q-hint"></div>
@@ -223,7 +224,7 @@
         <div class="self-grade-row"><span class="self-grade-label">あなたの回答</span><span id="self-grade-user-answer"></span></div>
         <div class="self-grade-row"><span class="self-grade-label">正解</span><b id="self-grade-correct-answer"></b></div>
         <div class="self-grade-buttons">
-          <button class="btn-ghost" id="self-grade-wrong-btn" type="button">× 間違えていた</button>
+          <button class="btn-ghost" id="self-grade-wrong-btn" type="button"><svg class="ic ic-sm" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg>間違えていた</button>
           <button class="btn-primary" id="self-grade-ok-btn" type="button">○ 合っていた</button>
         </div>
       </div>
@@ -248,13 +249,13 @@
         <div class="reveal-nuance" id="reveal-nuance" hidden></div>
         <div class="reveal-sentence-row">
           <div class="reveal-sentence" id="reveal-sentence"></div>
-          <button class="speak-btn" id="reveal-speak-btn" type="button" aria-label="読み上げ">🔊</button>
+          <button class="speak-btn" id="reveal-speak-btn" type="button" aria-label="読み上げ"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-speaker"></use></svg></button>
         </div>
         <div class="reveal-ja" id="reveal-ja"></div>
         <div class="reveal-extra-ex-row" id="reveal-extra-ex-row" hidden>
           <div class="reveal-sentence-row">
             <div class="reveal-sentence" id="reveal-extra-ex"></div>
-            <button class="speak-btn" id="reveal-extra-speak-btn" type="button" aria-label="読み上げ">🔊</button>
+            <button class="speak-btn" id="reveal-extra-speak-btn" type="button" aria-label="読み上げ"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-speaker"></use></svg></button>
           </div>
           <div class="reveal-ja" id="reveal-extra-ja"></div>
         </div>
@@ -323,7 +324,7 @@
         <div class="reveal-nuance" id="idiom-reveal-nuance" hidden></div>
         <div class="reveal-sentence-row">
           <div class="reveal-sentence" id="idiom-reveal-ex"></div>
-          <button class="speak-btn" id="idiom-reveal-speak-btn" type="button" aria-label="読み上げ">🔊</button>
+          <button class="speak-btn" id="idiom-reveal-speak-btn" type="button" aria-label="読み上げ"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-speaker"></use></svg></button>
         </div>
         <div class="reveal-ja" id="idiom-reveal-ja"></div>
         <div class="etym-box" id="idiom-reveal-etym" hidden></div>
@@ -373,12 +374,13 @@
           <button type="button" class="dict-progress-btn" id="dict-new-btn">未学習 0問</button>
           <button type="button" class="dict-progress-btn" id="dict-review-btn">復習 0問</button>
         </div>
+        <button type="button" class="st-start-btn dict-start-btn" id="dict-start-btn">この範囲で学習を始める</button>
       </div>
       <div class="list-controls">
         <input type="search" id="dict-all-search" placeholder="単語・意味・例文で検索（全部まとめ）">
       </div>
       <div class="abceed-list-count" id="dict-all-count"></div>
-      <div class="word-list" id="dict-all-list"></div>
+      <div class="word-list abr-list dict-list-box" id="dict-all-list"></div>
       <button type="button" class="btn-ghost btn-block" id="dict-all-more-btn" hidden>もっと表示</button>
     </div>
     <div class="mydict-in-dict" id="mydict-in-dict">
@@ -387,7 +389,7 @@
         <input type="search" id="mydict-search" placeholder="自分の登録語を日本語・英語で検索">
       </div>
       <button type="button" class="btn-primary btn-block" id="open-mydict-form-btn">＋ 自分の単語を新規登録</button>
-      <div class="word-list" id="mydict-word-list"></div>
+      <div class="word-list abr-list dict-list-box" id="mydict-word-list"></div>
     </div>
     <div class="setup-row">
       <label>表示内容</label>
@@ -517,13 +519,13 @@
     <div class="dd-card">
     <div class="dd-head">
       <div class="dd-pos">句動詞を登録</div>
-      <button class="dd-close" id="dict-form-close" aria-label="閉じる">×</button>
+      <button class="dd-close" id="dict-form-close" aria-label="閉じる"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
     </div>
     <form class="card dict-form" id="dict-form">
       <div class="form-title">マイ単語を追加</div>
       <label>句動詞 <span class="req">必須</span></label>
       <input type="text" id="d-verb" required placeholder="例: iron out">
-      <button type="button" class="btn-ghost btn-block" id="ai-fill-btn" hidden>✨ Claudeで自動入力</button>
+      <button type="button" class="btn-ghost btn-block" id="ai-fill-btn" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-sparkle"></use></svg>Claudeで自動入力</button>
       <div class="empty-note" id="ai-fill-status" hidden></div>
       <label>意味（日本語） <span class="req">必須</span></label>
       <input type="text" id="d-meaning" required placeholder="例: （問題を）解決する、詰める">
@@ -566,7 +568,7 @@
       <div class="dd-card">
         <div class="dd-head">
           <div class="dd-pos">この新しいグループに合いそうな既存の語</div>
-          <button class="dd-close" id="group-match-close" aria-label="閉じる">×</button>
+          <button class="dd-close" id="group-match-close" aria-label="閉じる"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
         </div>
         <div class="dd-body" id="group-match-body">検索中…</div>
         <div class="group-match-note-section" id="group-match-note-section" hidden>
@@ -586,13 +588,13 @@
     <div class="dd-card">
     <div class="dd-head">
       <div class="dd-pos">辞書に登録（自分の単語）</div>
-      <button class="dd-close" id="mydict-form-close" aria-label="閉じる">×</button>
+      <button class="dd-close" id="mydict-form-close" aria-label="閉じる"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
     </div>
     <form class="card dict-form" id="mydict-form">
       <div class="form-title">日本語→英語 単語を追加</div>
       <label>日本語 <span class="req">必須</span></label>
       <input type="text" id="md-japanese" required placeholder="例: 妥協する">
-      <button type="button" class="btn-ghost btn-block" id="mydict-ai-fill-btn" hidden>✨ Claudeで自動入力</button>
+      <button type="button" class="btn-ghost btn-block" id="mydict-ai-fill-btn" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-sparkle"></use></svg>Claudeで自動入力</button>
       <div class="empty-note" id="mydict-ai-fill-status" hidden></div>
       <label>英語訳 <span class="req">必須</span></label>
       <input type="text" id="md-english" required placeholder="例: compromise">
@@ -658,9 +660,9 @@
 
     <div class="card" id="champion-cal-card" hidden>
       <div class="cc-head-row">
-        <button class="cc-nav" id="cc-prev" aria-label="前の月">‹</button>
+        <button class="cc-nav" id="cc-prev" aria-label="前の月"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-chev-l"></use></svg></button>
         <div class="section-label" style="margin-bottom:0;">デイリーチャンピオン<span id="champion-cal-month"></span></div>
-        <button class="cc-nav" id="cc-next" aria-label="次の月">›</button>
+        <button class="cc-nav" id="cc-next" aria-label="次の月"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-chev-r"></use></svg></button>
       </div>
       <div class="champion-cal-grid" id="champion-cal-grid"></div>
       <div class="empty-note">その日、最も多く問題を解いた人にスタンプが押されます。</div>
@@ -709,12 +711,12 @@
       <button type="button" class="btn-ghost" id="shadow-back-btn">← 一覧に戻る</button>
       <div class="reveal-title-row" style="margin-top:10px;">
         <div class="reveal-verb" id="shadow-detail-title"></div>
-        <button type="button" class="wi-mark" id="shadow-detail-mark-btn" aria-label="マーク">☆</button>
+        <button type="button" class="wi-mark" id="shadow-detail-mark-btn" aria-label="マーク"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-star"></use></svg></button>
       </div>
       <div class="reveal-meaning" id="shadow-detail-meaning"></div>
       <div class="shadow-top-actions">
-        <button type="button" class="btn-ghost" id="shadow-play-all-btn">▶ 通して再生</button>
-        <button type="button" class="btn-ghost" id="shadow-practice-btn">🎤 発音練習</button>
+        <button type="button" class="btn-ghost" id="shadow-play-all-btn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-play"></use></svg>通して再生</button>
+        <button type="button" class="btn-ghost" id="shadow-practice-btn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-mic"></use></svg>発音練習</button>
       </div>
       <label class="shadow-hide-toggle">
         <input type="checkbox" id="shadow-hide-en-toggle"> 英文を隠す（自分で考えてみる）
@@ -731,7 +733,7 @@
   <!-- ============ Abceed MY単語 ============ -->
   <section class="view" id="view-abceed">
     <div class="card quiz-setup">
-      <button type="button" class="btn-primary btn-block study-top-open">📊 学習トップ（範囲を選んで学習）</button>
+      <button type="button" class="btn-primary btn-block study-top-open"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-chart"></use></svg>学習トップ（範囲を選んで学習）</button>
       <div class="setup-row">
         <label>ラベル</label>
         <div class="chip-group abceed-chip-wrap" id="abceed-label-group">
@@ -756,7 +758,7 @@
 
     <div id="abceed-quiz" hidden>
       <div class="abq-top">
-        <button type="button" class="abq-close" id="abceed-quit-btn" aria-label="やめる">✕</button>
+        <span class="abq-top-spacer" aria-hidden="true"></span>
         <div class="abq-title">単語</div>
         <div class="abq-progress"><span id="abceed-q-idx">1</span> / <span id="abceed-q-total">20</span></div>
       </div>
@@ -772,12 +774,12 @@
       <div class="abq-explain" id="abceed-explain" hidden>
         <div class="abq-explain-head">
           <span class="abq-explain-word" id="abceed-reveal-word"></span>
-          <button class="speak-btn" id="abceed-reveal-speak" type="button" aria-label="読み上げ">🔊</button>
+          <button class="speak-btn" id="abceed-reveal-speak" type="button" aria-label="読み上げ"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-speaker"></use></svg></button>
         </div>
         <div class="abq-explain-meaning" id="abceed-reveal-meaning"></div>
         <div class="reveal-sentence-row">
           <div class="abq-explain-ex" id="abceed-reveal-ex"></div>
-          <button class="speak-btn" id="abceed-reveal-ex-speak" type="button" aria-label="読み上げ">🔊</button>
+          <button class="speak-btn" id="abceed-reveal-ex-speak" type="button" aria-label="読み上げ"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-speaker"></use></svg></button>
         </div>
         <div class="abq-explain-ja" id="abceed-reveal-ja"></div>
         <div id="abceed-own-view"></div>
@@ -786,7 +788,7 @@
       <div class="abq-rounds">
         <button type="button" class="abq-round" id="abceed-own-btn" hidden>作文</button>
         <button type="button" class="abq-round" id="abceed-explain-btn">解説</button>
-        <button type="button" class="abq-round abq-play speak-btn" id="abceed-play-btn" aria-label="読み上げ">▶</button>
+        <button type="button" class="abq-round abq-play speak-btn" id="abceed-play-btn" aria-label="読み上げ"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-play"></use></svg></button>
       </div>
       <div class="abq-answers">
         <button type="button" class="abq-ng" id="abceed-ng-btn">わからない</button>
@@ -796,7 +798,7 @@
 
     <div id="abceed-done" hidden>
       <div class="abq-top">
-        <button type="button" class="abq-close" id="abceed-done-close-btn" aria-label="閉じる">✕</button>
+        <button type="button" class="abq-close" id="abceed-done-close-btn" aria-label="閉じる"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
         <div class="abq-title">学習結果</div>
         <div class="abq-progress"><span id="abceed-done-score">0</span> / <span id="abceed-done-total">20</span></div>
       </div>
@@ -821,7 +823,7 @@
 <div class="streak-popup" id="streak-popup" hidden>
   <div class="streak-popup-backdrop" id="streak-popup-backdrop"></div>
   <div class="streak-popup-card">
-    <div class="streak-popup-flame">🔥</div>
+    <div class="streak-popup-flame"><svg class="ic ic-xl" aria-hidden="true" focusable="false"><use href="#ic-flame"></use></svg></div>
     <div class="streak-popup-title" id="streak-popup-title">2日連続！</div>
     <div class="streak-popup-msg" id="streak-popup-msg">その調子です</div>
     <button class="btn-primary" id="streak-popup-close">続ける</button>
@@ -854,7 +856,7 @@
   <div class="dd-card">
     <div class="dd-head">
       <div class="dd-pos" id="lb-detail-name">名前</div>
-      <button class="dd-close" id="lb-detail-close" aria-label="閉じる">×</button>
+      <button class="dd-close" id="lb-detail-close" aria-label="閉じる"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
     </div>
     <div class="dd-body" id="lb-detail-body">読み込み中…</div>
   </div>
@@ -865,7 +867,7 @@
   <div class="dd-card">
     <div class="dd-head">
       <div class="dd-pos" id="day-detail-title">日付</div>
-      <button class="dd-close" id="day-detail-close" aria-label="閉じる">×</button>
+      <button class="dd-close" id="day-detail-close" aria-label="閉じる"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
     </div>
     <div class="dd-body" id="day-detail-body">読み込み中…</div>
   </div>
@@ -876,7 +878,7 @@
   <div class="dd-card">
     <div class="dd-head">
       <div class="dd-pos" id="person-day-title">問題履歴</div>
-      <button class="dd-close" id="person-day-close" aria-label="閉じる">×</button>
+      <button class="dd-close" id="person-day-close" aria-label="閉じる"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
     </div>
     <div class="dd-body" id="person-day-body">読み込み中…</div>
   </div>
@@ -887,7 +889,7 @@
   <div class="dd-card">
     <div class="dd-head">
       <div class="dd-pos">最近解いた問題</div>
-      <button class="dd-close" id="recent-session-close" aria-label="閉じる">×</button>
+      <button class="dd-close" id="recent-session-close" aria-label="閉じる"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
     </div>
     <div class="dd-body" id="recent-session-detail-body"></div>
   </div>
@@ -899,10 +901,10 @@
   <div class="dd-backdrop" id="dd-backdrop"></div>
   <div class="dd-card" id="dd-card">
     <div class="dd-head">
-      <button class="dd-nav" id="dd-prev" aria-label="前の問題">‹</button>
+      <button class="dd-nav" id="dd-prev" aria-label="前の問題"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-chev-l"></use></svg></button>
       <div class="dd-pos"><span id="dd-idx">1</span> / <span id="dd-total">10</span></div>
-      <button class="dd-nav" id="dd-next" aria-label="次の問題">›</button>
-      <button class="dd-close" id="dd-close" aria-label="閉じる">×</button>
+      <button class="dd-nav" id="dd-next" aria-label="次の問題"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-chev-r"></use></svg></button>
+      <button class="dd-close" id="dd-close" aria-label="閉じる"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
     </div>
     <div class="dd-body" id="dd-body"></div>
     <div class="dd-swipe-hint">← スワイプで前後の問題へ →</div>
@@ -914,15 +916,15 @@
 <!-- ============ 学習トップ（全画面） ============ -->
 <div id="study-top" hidden>
   <div class="st-top">
-    <button type="button" class="abq-close" id="st-close-btn" aria-label="閉じる">✕</button>
+    <button type="button" class="abq-close" id="st-close-btn" aria-label="閉じる"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
     <div class="abq-title" id="st-title">学習トップ</div>
     <div class="head-right" id="st-head-right"></div>
-    <button type="button" class="abq-close st-menu-btn" id="st-menu-btn" aria-label="学習設定">…</button>
+    <button type="button" class="abq-close st-menu-btn" id="st-menu-btn" aria-label="学習設定"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-dots"></use></svg></button>
   </div>
 
   <div id="st-home">
-    <button type="button" class="st-arrow st-arrow-prev" id="st-prev-btn" aria-label="前の範囲">‹</button>
-    <button type="button" class="st-arrow st-arrow-next" id="st-next-btn" aria-label="次の範囲">›</button>
+    <button type="button" class="st-arrow st-arrow-prev" id="st-prev-btn" aria-label="前の範囲"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-chev-l"></use></svg></button>
+    <button type="button" class="st-arrow st-arrow-next" id="st-next-btn" aria-label="次の範囲"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-chev-r"></use></svg></button>
     <div class="st-carousel" id="st-carousel">
       <div class="st-track" id="st-track"></div>
     </div>
@@ -959,9 +961,9 @@
     <div class="st-set-row">
       <span class="st-set-label">1回の学習問題数</span>
       <span class="st-stepper">
-        <button type="button" id="st-count-minus" aria-label="減らす">−</button>
+        <button type="button" id="st-count-minus" aria-label="減らす"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-minus"></use></svg></button>
         <span class="st-count-val"><span id="st-count-val">10</span>問</span>
-        <button type="button" id="st-count-plus" aria-label="増やす">＋</button>
+        <button type="button" id="st-count-plus" aria-label="増やす"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-plus"></use></svg></button>
       </span>
     </div>
     <div class="st-set-title">アカウント・同期</div>
@@ -1004,12 +1006,12 @@
     <div class="abq-explain" id="st-explain" hidden>
       <div class="abq-explain-head">
         <span class="abq-explain-word" id="st-reveal-word"></span>
-        <button class="speak-btn" id="st-reveal-speak" type="button" aria-label="読み上げ">🔊</button>
+        <button class="speak-btn" id="st-reveal-speak" type="button" aria-label="読み上げ"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-speaker"></use></svg></button>
       </div>
       <div class="abq-explain-meaning" id="st-reveal-meaning"></div>
       <div class="reveal-sentence-row">
         <div class="abq-explain-ex" id="st-reveal-ex"></div>
-        <button class="speak-btn" id="st-reveal-ex-speak" type="button" aria-label="読み上げ">🔊</button>
+        <button class="speak-btn" id="st-reveal-ex-speak" type="button" aria-label="読み上げ"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-speaker"></use></svg></button>
       </div>
       <div class="abq-explain-ja" id="st-reveal-ja"></div>
       <div id="st-own-view"></div>
@@ -1017,9 +1019,9 @@
     <div class="abq-own" id="st-own" hidden></div>
     <div class="abq-rounds">
       <button type="button" class="abq-round" id="st-own-btn" hidden>作文</button>
-      <button type="button" class="abq-round" id="st-question-mark-btn" aria-label="?をつける">?</button>
+      <button type="button" class="abq-round" id="st-question-mark-btn" aria-label="?をつける"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-help"></use></svg></button>
       <button type="button" class="abq-round" id="st-explain-btn">解説</button>
-      <button type="button" class="abq-round abq-play speak-btn" id="st-play-btn" aria-label="読み上げ">▶</button>
+      <button type="button" class="abq-round abq-play speak-btn" id="st-play-btn" aria-label="読み上げ"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-play"></use></svg></button>
     </div>
     <div class="abq-answers">
       <button type="button" class="abq-ng" id="st-ng-btn">わからない</button>
@@ -1040,12 +1042,11 @@
 </div>
 
 <nav class="st-bottom" id="st-bottom">
-  <button type="button" class="st-bottom-btn active" data-menu="home"><span class="st-bottom-icon">✓✓</span>クイズ</button>
-  <button type="button" class="st-bottom-btn" data-menu="list"><span class="st-bottom-icon">☰</span>一覧</button>
-  <button type="button" class="st-bottom-btn" data-menu="review"><span class="st-bottom-icon">↻</span>総復習</button>
-  <button type="button" class="st-bottom-btn" data-tab="list"><span class="st-bottom-icon">📖</span>辞書</button>
-  <button type="button" class="st-bottom-btn" data-tab="nuance"><span class="st-bottom-icon">⚖️</span>使い分け</button>
-  <button type="button" class="st-bottom-btn" data-menu="judge"><span class="st-bottom-icon">🔔</span>判定<span class="notify-badge st-judge-badge" id="notify-badge" hidden></span></button>
+  <button type="button" class="st-bottom-btn active" data-menu="home"><span class="st-bottom-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-check2"></use></svg></span>クイズ</button>
+  <button type="button" class="st-bottom-btn" data-tab="list"><span class="st-bottom-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-list"></use></svg></span>一覧</button>
+  <button type="button" class="st-bottom-btn" data-menu="review"><span class="st-bottom-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-refresh"></use></svg></span>総復習</button>
+  <button type="button" class="st-bottom-btn" data-tab="nuance"><span class="st-bottom-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-scale"></use></svg></span>使い分け</button>
+  <button type="button" class="st-bottom-btn" data-menu="judge"><span class="st-bottom-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-bell"></use></svg></span>判定<span class="notify-badge st-judge-badge" id="notify-badge" hidden></span></button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -1065,7 +1066,7 @@
 <script src="pv-chunks.js?v=17"></script>
 <script src="my-chunks.js?v=5"></script>
 <script src="abceed-words.js?v=1"></script>
-<script src="app.js?v=303"></script>
+<script src="app.js?v=304"></script>
 <div class="freq-pop" id="freq-pop" hidden>
   <div class="freq-pop-backdrop"></div>
   <div class="freq-pop-card" role="dialog" aria-modal="true">

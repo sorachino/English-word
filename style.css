@@ -1233,3 +1233,47 @@ main{font-size:17px;}
 .wd-ex-box .wd-ja{margin:5px 0 0;}
 .wd .own-sent-view{margin-top:0; font-size:15px;}
 .wd .abr-own{margin-top:8px;}
+
+/* ===== SVGアイコンボタン（build 304）: 絵文字→線画アイコン、配色は従来どおり ===== */
+.ic-sprite{position:absolute; width:0; height:0; overflow:hidden;}
+.ic{width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; vertical-align:-5px; pointer-events:none;}
+.ic-sm{width:16px; height:16px; vertical-align:-3px;}
+.ic-xl{width:52px; height:52px;}
+button .ic{display:block; margin:0 auto;}
+.btn-primary .ic,.btn-ghost .ic{display:inline-block; margin:0 6px 0 0;}
+.speak-btn{display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border-radius:8px; color:#1c1c1e;}
+.speak-btn .ic{width:20px; height:20px;}
+.speak-btn:active{background:#f0f0f3;}
+.abq-close{display:inline-flex; align-items:center; justify-content:center; color:#1c1c1e;}
+.abq-close .ic{width:20px; height:20px;}
+.abq-top-spacer{width:46px; height:46px; flex:none;}
+.abq-round{display:inline-flex; align-items:center; justify-content:center;}
+.abq-round .ic{width:26px; height:26px;}
+.st-arrow{display:inline-flex; align-items:center; justify-content:center; width:40px; height:48px;}
+.st-arrow .ic{width:30px; height:30px;}
+.dd-nav,.dd-close,.cc-nav{display:inline-flex; align-items:center; justify-content:center;}
+.dd-nav .ic,.cc-nav .ic{width:22px; height:22px;}
+.dd-close .ic{width:18px; height:18px;}
+.wi-mark{display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; color:#b9b9c2;}
+.wi-mark .ic{width:22px; height:22px;}
+.wi-mark.on{color:var(--gold);}
+.wi-mark.on .ic{fill:currentColor;}
+.st-bottom-icon{display:flex; align-items:center; justify-content:center; height:28px;}
+.st-bottom-icon .ic{width:26px; height:26px;}
+.streak{display:inline-flex; align-items:center; gap:4px;}
+.streak .ic{width:18px; height:18px; color:#f28c00; fill:currentColor; stroke:none;}
+.streak-popup-flame{color:#f28c00;}
+.streak-popup-flame .ic{fill:currentColor; stroke:none;}
+.abr-help,.st-mark-btn{display:inline-flex; align-items:center; justify-content:center;}
+.abr-help .ic,.st-mark-btn .ic{width:22px; height:22px;}
+.wd-mark-btn{display:inline-flex; align-items:center; gap:4px;}
+.wd-mark-btn .ic{margin:0;}
+.st-stepper button{display:inline-flex; align-items:center; justify-content:center;}
+.st-stepper button .ic{width:18px; height:18px;}
+.own-sent-title .ic,.etym-title .ic,.wd-nuance .ic,.nuance-alt .ic,.wi-video .ic,.wi-stage .ic,.nv-colloc-list .ic,.nv-cnote .ic{display:inline-block; margin:0 2px 0 0;}
+
+/* 辞書は一覧と同じ行表記（build 304） */
+.dict-list-box{flex:none; overflow:visible;}
+.dict-list-box .abr-row{min-height:70px;}
+.dict-list-box .wi-detail[hidden]{display:none;}
+.dict-start-btn{width:100%; margin-top:10px;}

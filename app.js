@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '320'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '321'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -795,6 +795,56 @@ function wordStatsOf(ownKey) {
   }
   return { ok, ng, streak, status, lastAt: rec && rec.lastAt, dueDate: srs && srs.dueDate, interval: srs && srs.interval };
 }
+
+// 品詞バッジ: 意味の左に四角枠で1文字（名・代・動・形・副・前・接・間・助）。
+// 品詞データが無いので、単語の形と意味の語尾から推定する。複数あれば複数出す。
+function posBadgesHtml(word, meaning, hint) {
+  const w = String(word || '').trim().toLowerCase().replace(/[〜~()（）]/g, ' ').replace(/\s+/g, ' ').trim();
+  const first = w.split(' ')[0];
+  const PREP = ['about','above','across','after','against','along','among','around','at','before','behind','below','beneath','beside','between','beyond','by','despite','down','during','except','for','from','in','inside','into','like','near','of','off','on','onto','out','outside','over','past','per','plus','regarding','round','since','through','throughout','to','toward','towards','under','until','upon','via','within','without'];
+  const CONJ = ['and','but','or','nor','so','yet','although','because','if','unless','whereas','while','whether','both','either','neither','not only'];
+  const PRON = ['i','you','he','she','it','we','they','me','him','her','us','them','my','your','his','its','our','their','mine','yours','hers','ours','theirs','myself','yourself','himself','herself','itself','ourselves','themselves','this','that','these','those','who','whom','whose','which','what','someone','something','anyone','anything','everyone','everything','nobody','nothing','somebody','anybody','everybody','one','ones','another','other','others','each','every','all','any','some','none','both','few','many','much','several'];
+  const AUX = ['can','could','may','might','must','shall','should','will','would','ought','need','dare','used to','have to','be able to'];
+  const INTERJ = ['oh','wow','hello','hi','hey','thanks','please','yes','no','well','indeed','actually'];
+  const ADV_WORDS = ['very','quite','rather','too','also','just','even','still','already','yet','always','often','sometimes','usually','never','ever','now','then','here','there','today','yesterday','tomorrow','soon','recently','finally','especially','probably','perhaps','maybe','almost','nearly','exactly','really','truly','actually','basically','generally','particularly','especially','however','therefore','moreover','furthermore','nevertheless','otherwise','instead','meanwhile','besides','anyway','almost'];
+  const LY_NOUN = ['family','assembly','reply','supply','apply','imply','multiply','butterfly','july','italy','ally','belly','jelly','rally','folly','holly','silly','ugly','likely','lonely','lively','lovely','friendly','daily','weekly','monthly','yearly','early','only','really'];
+  const LY_ADJ = ['likely','lonely','lively','lovely','friendly','daily','weekly','monthly','yearly','early','silly','ugly','costly','deadly','elderly','orderly'];
+  const out = [];
+  const add = p => { if (p && !out.includes(p) && out.length < 3) out.push(p); };
+  const segPos = seg => {
+    const s = seg.replace(/[（(].*?[）)]/g, '').trim();
+    if (!s) return null;
+    if (/(する|される|させる|できる|になる|にする|である|てある|ている|ていく|てくる)$/.test(s)) return '動';
+    if (/[うくぐすつぬぶむる]$/.test(s) && !/(こと|もの|ところ|ため|はず|わけ|つもり)$/.test(s)) return '動';
+    if (/(的な|な)$/.test(s)) return '形';
+    if (/い$/.test(s) && !/(ない|たい|らしい|みたい|くらい|ぐらい)$/.test(s)) return '形';
+    if (/(に|く|と|て|で)$/.test(s)) return '副';
+    return '名';
+  };
+  if (hint === 'pv' || hint === '句動詞') add('動');
+  else if (PREP.includes(w)) add('前');
+  else if (CONJ.includes(w)) add('接');
+  else if (PRON.includes(w)) add('代');
+  else if (AUX.includes(w)) add('助');
+  else if (INTERJ.includes(w)) add('間');
+  else if (ADV_WORDS.includes(w)) add('副');
+  else if (/ly$/.test(first) && !LY_NOUN.includes(first)) add('副');
+  else if (LY_ADJ.includes(first)) add('形');
+  // 意味の各語義からも判定して足す（例: notice「気づく、通知」→ 動・名）。
+  // 前置詞・接続詞など閉じた品詞は意味の語尾で増やさない
+  if (!out.some(p => '前接代助間'.includes(p)))
+    String(meaning || '').split(/[、・/／]/).forEach(seg => add(segPos(seg)));
+  if (!out.length) {
+    if (/(tion|sion|ness|ment|ity|ance|ence|ship|dom|hood|ism|ist|er|or|age|ure|th)$/.test(first)) add('名');
+    else if (/(ous|ive|ful|less|able|ible|al|ic|ical|ary|ory|ent|ant)$/.test(first)) add('形');
+    else if (/(ize|ise|ify|en|ate)$/.test(first)) add('動');
+  }
+  return out.map(p => `<span class="pos-badge" title="品詞">${p}</span>`).join('');
+}
+function meaningWithPosHtml(word, meaning, hint) {
+  return posBadgesHtml(word, meaning, hint) + escHtml(meaning || '');
+}
+
 // d: {word, meaning, ex, ja, ex2, ja2, def, nuance, alt, noteRaw, etymology, illustration,
 //     freq, freqKind, freqNo, cefr, src, count, ownKey, ownId(作文欄のid、解放時のみ)}
 function wordDetailHtml(d) {
@@ -838,7 +888,7 @@ function wordDetailHtml(d) {
   return `<div class="wd">
     ${badges ? `<div class="wd-badges">${badges}</div>` : ''}
     ${statsBody}
-    ${d.def ? sec('意味', `<div class="wd-def">${escHtml(d.def)}</div>`) : ''}
+    ${d.def ? sec('意味', `<div class="wd-def">${meaningWithPosHtml(d.word, d.def, '')}</div>`) : ''}
     ${d.nuance ? sec('ニュアンス', `<div class="wd-text wd-nuance">${icon('bulb','ic-sm')} ${escHtml(d.nuance)}${d.alt ? `<div class="nuance-alt">${icon('swap','ic-sm')} ${escHtml(d.alt)}</div>` : ''}</div>`) : ''}
     ${sec('例文', exHtml(d.ex, d.ja) + exHtml(d.ex2, d.ja2))}
     ${(typeof structureHtml === 'function' && structureHtml(d.word, d.ex, d.ex2)) ? sec('構文', `<div class="wd-text">${structureHtml(d.word, d.ex, d.ex2)}</div>`) : ''}
@@ -2394,7 +2444,7 @@ function finishQuestion(ok, method, delay, userAnswer) {
 
   const reveal = document.getElementById('reveal-box');
   document.getElementById('reveal-verb').textContent = q.answer;
-  document.getElementById('reveal-meaning').textContent = q.meaning || '';
+  document.getElementById('reveal-meaning').innerHTML = meaningWithPosHtml(q.verb || q.word || '', q.meaning || '', 'pv');
   const rf = document.getElementById('reveal-freq');
   rf.innerHTML = freqBadgeHtml(q.word.freq, 'pv', q.word.no, q.word.cefr); rf.hidden = !rf.innerHTML;
   document.getElementById('reveal-answer-stats').innerHTML = answerStatsHtml(key);
@@ -4084,6 +4134,12 @@ function maybeShowStreakCelebration() {
   document.getElementById('streak-popup-msg').textContent = streakMessage(streak);
   document.getElementById('streak-popup').hidden = false;
 }
+document.getElementById('streak-pill').addEventListener('click', () => {
+  const streak = calcStreak(loadJSON(LS.LOG, {}));
+  document.getElementById('streak-popup-title').textContent = streak > 0 ? `${streak}日連続！` : '連続学習';
+  document.getElementById('streak-popup-msg').textContent = streak > 0 ? streakMessage(streak) : '今日解くと連続日数が始まります。この調子で続けましょう！';
+  document.getElementById('streak-popup').hidden = false;
+});
 document.getElementById('streak-popup-close').addEventListener('click', () => {
   document.getElementById('streak-popup').hidden = true;
 });
@@ -5941,7 +5997,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
       document.getElementById('idiom-reveal-answer-stats').innerHTML = idiomAnswerStatsHtml(key);
       document.getElementById('idiom-reveal-category').textContent = q.item.categoryLabel;
       document.getElementById('idiom-reveal-freq').innerHTML = freqBadgeHtml(q.item.freq, 'id', q.item.no);
-      document.getElementById('idiom-reveal-meaning').textContent = q.item.meaning;
+      document.getElementById('idiom-reveal-meaning').innerHTML = meaningWithPosHtml(q.item.phrase || '', q.item.meaning, '');
       const nuanceEl = document.getElementById('idiom-reveal-nuance');
       if (q.item.nuance) { nuanceEl.innerHTML = icon('bulb','ic-sm') + ' ' + escHtml(q.item.nuance) + altHtml(q.item); nuanceEl.hidden = false; }
       else { nuanceEl.textContent = ''; nuanceEl.hidden = true; }
@@ -6769,7 +6825,7 @@ function startWordFocusQuiz(wordText) {
     // 解説の中身（開くまでは隠す）
     $('abceed-reveal-word').textContent = w.word;
     $('abceed-reveal-speak').dataset.text = w.word;
-    $('abceed-reveal-meaning').textContent = w.meaning;
+    $('abceed-reveal-meaning').innerHTML = meaningWithPosHtml(w.word, w.meaning, '');
     $('abceed-reveal-ex').innerHTML = highlightEx(w);
     $('abceed-reveal-ex-speak').dataset.text = w.ex;
     $('abceed-reveal-ja').textContent = w.ja;
@@ -7656,7 +7712,7 @@ function startWordFocusQuiz(wordText) {
     $('st-play-btn').dataset.text = (mode === 'ex' && it.ex) ? it.ex : it.word;
     $('st-reveal-word').textContent = it.word;
     $('st-reveal-speak').dataset.text = it.word;
-    $('st-reveal-meaning').textContent = it.meaning;
+    $('st-reveal-meaning').innerHTML = meaningWithPosHtml(it.word, it.meaning, it.sub === '句動詞' ? 'pv' : '');
     $('st-reveal-ex').innerHTML = highlightEx(it);
     $('st-reveal-ex-speak').dataset.text = it.ex || it.word;
     $('st-reveal-ja').textContent = it.ja;

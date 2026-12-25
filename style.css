@@ -1329,3 +1329,18 @@ button .ic{display:block; margin:0 auto;}
 .abr-list .abr-row.open:not(.word-item){margin:0 0 20px;}
 
 .wd-score-cell{display:block;}
+
+/* 品詞バッジ（意味の左、四角枠に1文字） */
+.pos-badge{display:inline-flex;align-items:center;justify-content:center;width:1.35em;height:1.35em;margin-right:.35em;border:1.5px solid currentColor;border-radius:3px;font-size:.72em;font-weight:700;line-height:1;vertical-align:.08em;opacity:.75}
+.pos-badge + .pos-badge{margin-left:-.15em}
+#streak-pill{cursor:pointer}
+
+/* クイズ: 連続正解ピルは中身の幅だけ、?/解説は小さめの丸、再生は黒塗り潰しの丸 */
+.abq-streak{align-self:flex-start; width:fit-content; max-width:100%;}
+.abq-round{width:48px; height:48px; font-size:14px;}
+.abq-round .ic{width:20px; height:20px;}
+.abq-round.abq-play.speak-btn{width:48px; height:48px; border-radius:50%; background:#1c1c1e; border:1.5px solid #1c1c1e; color:#fff;}
+.abq-round.abq-play.speak-btn .ic{width:20px; height:20px; fill:#fff;}
+.abq-round.abq-play.speak-btn:active{background:#333;}
+/* クイズ上部チップは楕円（ピル型） */
+.abq-mode{border-radius:999px;}

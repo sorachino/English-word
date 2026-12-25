@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '323'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '324'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1375,7 +1375,6 @@ document.addEventListener('click', e => {
     closeOwnJudgePopup();
     toast('直した文を採用して承認済みにしました');
   });
-  document.getElementById('own-judge-list-close').addEventListener('click', closeOwnJudgeList);
   document.getElementById('own-judge-list-backdrop').addEventListener('click', closeOwnJudgeList);
   document.getElementById('own-judge-body').addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-own-rejudge-key]');
@@ -5127,9 +5126,17 @@ function appVersionDetail() {
   // 学習設定「アカウント・同期」のバージョン表示もbuild番号に連動させる
   const setLabel = document.getElementById('st-app-build');
   if (setLabel) setLabel.textContent = label.textContent;
+  // 学習トップのヘッダー（一覧等と揃えた左寄せタイトル＋build表示）にも同じ表示を出す
+  const topLabel = document.getElementById('st-top-build');
+  if (topLabel) topLabel.textContent = label.textContent;
   const show = () => toast(appVersionDetail(), 5000);
   box.addEventListener('click', show);
   box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
+  const topBox = document.getElementById('st-brand-sub');
+  if (topBox) {
+    topBox.addEventListener('click', show);
+    topBox.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
+  }
 })();
 
 // ===================== Service Worker（一時停止） =====================
@@ -7410,9 +7417,13 @@ function startWordFocusQuiz(wordText) {
     $('st-done').hidden = name !== 'done';
     $('st-bottom').hidden = name === 'quiz' || name === 'done' || name === 'settings';
     // 左上の×ボタンは学習結果から学習トップへ戻る時だけ出す（ホーム・クイズ中・設定・一覧では出さない）
-    $('st-close-btn').style.visibility = name === 'done' ? '' : 'hidden';
-    // 右上の3点メニュー（学習設定）はクイズ出題中は消す（学習トップでは今までどおり表示）
+    $('st-close-btn').style.display = name === 'done' ? '' : 'none';
+    // 右上の3点メニュー（学習設定）はクイズ出題中は消す（炎ピルの位置がずれないよう場所は残す）。
+    // 学習設定画面では同じ位置を×にして、押すと戻れるようにする
     $('st-menu-btn').style.visibility = name === 'quiz' ? 'hidden' : '';
+    const menuIcon = document.getElementById('st-menu-icon');
+    if (menuIcon) menuIcon.setAttribute('href', name === 'settings' ? '#ic-close' : '#ic-dots');
+    $('st-menu-btn').setAttribute('aria-label', name === 'settings' ? '戻る' : '学習設定');
     $('app-topbar').hidden = true;
     $('st-title').textContent =
       name === 'settings' ? '学習設定' : name === 'done' ? '学習結果' :
@@ -7805,9 +7816,24 @@ function startWordFocusQuiz(wordText) {
       syncBottomMenuActive();
     }
   });
-  function openSettings() { open(); renderSettings(); if (window.updateLbNameDisplay) updateLbNameDisplay(); show('settings'); }
+  let settingsFrom = 'home'; // 学習設定を開く前の画面（×で戻る先）
+  function openSettings() {
+    settingsFrom = root.hidden ? 'app' : screen;
+    open(); renderSettings(); if (window.updateLbNameDisplay) updateLbNameDisplay(); show('settings');
+  }
+  function closeSettings() {
+    if (settingsFrom === 'app') {
+      close();
+      $('app-topbar').hidden = false;
+      $('st-bottom').hidden = false;
+      syncBottomMenuActive();
+    } else if (settingsFrom === 'list') { renderList(); show('list'); }
+    else { renderHome(); show('home'); }
+  }
   window.openStudySettings = openSettings;
-  $('st-menu-btn').addEventListener('click', openSettings);
+  $('st-menu-btn').addEventListener('click', () => {
+    if (screen === 'settings') closeSettings(); else openSettings();
+  });
   const appSettingsBtn = document.getElementById('app-settings-btn');
   if (appSettingsBtn) appSettingsBtn.addEventListener('click', openSettings);
   $('st-settings-done-btn').addEventListener('click', () => { renderHome(); show('home'); });

@@ -1347,3 +1347,80 @@ button .ic{display:block; margin:0 auto;}
 /* クイズの例文は少し小さくして改行を少なく */
 .abq-main{font-size:clamp(22px,6.2vw,24px); line-height:1.45;}
 .abq-main-word{font-size:clamp(26px,7.4vw,28px);}
+
+/* build 324: 学習トップのヘッダーを一覧等（左寄せタイトル＋build表示・右側ボタン・区切り線）に揃える */
+.st-top{margin:0 -16px 14px; padding:2px 16px 12px; border-bottom:1px solid #f0f0f3;
+  min-height:56px; box-sizing:border-box;}
+.st-top .app-top-left{min-width:0;}
+.st-top .app-top-title{white-space:nowrap;}
+.st-top .brand-sub{font-size:11px; color:#8a8a93; letter-spacing:0; white-space:nowrap;}
+.st-top #st-top-build{color:#8a8a93; font-weight:700;}
+.st-top .head-right{gap:8px;}
+.st-top .abq-close{width:46px; height:46px; border:1px solid #e3e3e8; background:#fff;}
+
+/* build 324: 使い分けページを白基調・Abceed風の他画面とトーンを揃えて見やすく */
+#view-nuance .nuance-mode-row{margin:2px 0 12px;}
+#view-nuance #nuance-mode-toggle-wrap{display:flex; gap:4px; width:100%; box-sizing:border-box;
+  background:#f2f2f5; border-radius:999px; padding:4px;}
+#view-nuance .content-toggle-label{flex:1 1 0; min-width:0; text-align:center; white-space:nowrap;
+  font-size:16px; font-weight:700; color:#55555e; padding:9px 4px; border-radius:999px;
+  line-height:1.3; transition:background .15s,color .15s;}
+#view-nuance .content-toggle-label.active{background:#1c1c1e; color:#fff;}
+#view-nuance .content-toggle-switch{display:none;}
+#view-nuance .list-controls{margin:0;}
+#view-nuance #nuance-search{height:52px; border-radius:14px; background:#f7f7f9;}
+#view-nuance .nuance-list{gap:12px; margin-top:14px;}
+#view-nuance .nuance-card{padding:16px; border:1px solid #ececf1; border-radius:16px; background:#fff;}
+#view-nuance .nuance-label{font-size:20px; font-weight:700; color:#1c1c1e; margin:0;}
+#view-nuance .nuance-head{display:flex; align-items:center; justify-content:space-between; gap:10px;
+  cursor:pointer; min-height:44px; margin:-6px 0 2px;}
+#view-nuance .nuance-toggle{flex:none; width:32px; height:32px; border-radius:50%;
+  background:#f2f2f5; color:#8a8a93; font-size:14px; display:flex; align-items:center; justify-content:center;}
+#view-nuance .nuance-verbs{gap:7px; margin:8px 0 2px;}
+#view-nuance .nuance-verb-chip{font-family:inherit; font-size:15px; font-weight:600; color:#1c1c1e;
+  background:#f2f2f5; border:none; border-radius:999px; padding:7px 13px; line-height:1.35;
+  overflow-wrap:anywhere;}
+#view-nuance .nuance-verb-chip .nv-counts{color:#8a8a93; font-size:13px; font-weight:600;}
+#view-nuance .nuance-body{margin-top:8px;}
+#view-nuance .nuance-note-part{font-size:16px; line-height:1.65; color:#33333a; padding:10px 2px 2px;}
+#view-nuance .nuance-row{border-top:1px solid #f0f0f3; padding:14px 2px;}
+#view-nuance .nuance-row-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 10px;}
+#view-nuance .nuance-row-verb{font-size:18px; font-weight:700; color:#1c1c1e; overflow-wrap:anywhere;}
+#view-nuance .nuance-row-meaning{font-size:15px; color:#8a8a93; line-height:1.45;}
+#view-nuance .nuance-row-note{font-size:16px; line-height:1.65; color:#33333a; margin-top:6px;}
+#view-nuance .nuance-row-ex{background:#f7f7f9; border-radius:12px; padding:10px 12px;
+  font-size:16px; line-height:1.5; color:#1c1c1e; margin-top:8px; overflow-wrap:anywhere;}
+#view-nuance .nuance-row-ex-ja{display:block; font-size:14px; color:#8a8a93; margin-top:3px;}
+#view-nuance .nuance-quiz-btn{margin-top:12px;}
+#view-nuance .nuance-edit-btn{margin-top:8px; min-height:45px; border-radius:8px; font-size:16px;}
+#view-nuance .nuance-edit-label{font-size:14px; color:#8a8a93; margin:12px 0 6px;}
+#view-nuance .nuance-edit-area .nuance-edit-base,
+#view-nuance .nuance-edit-area .nuance-edit-extra{border:1px solid #e3e3e8; border-radius:12px;
+  font-size:16px; line-height:1.6; padding:12px; background:#fff; color:#1c1c1e;}
+#view-nuance .empty-note{text-align:center; font-size:15px; color:#8a8a93; padding:36px 16px;}
+/* 使い分け：動詞別ビューも同じトーンに */
+#view-nuance .nuance-verbcard .nv-head{display:flex; align-items:center; justify-content:space-between;
+  gap:10px; cursor:pointer; min-height:44px; margin:-6px 0 2px; font-family:inherit;}
+#view-nuance .nuance-verbcard .nv-count{flex:none; font-size:13px; font-weight:700; color:#8a8a93;
+  background:#f2f2f5; border-radius:999px; padding:5px 11px; display:inline-flex; align-items:center; gap:5px;}
+#view-nuance .nuance-verbcard .nv-caret{font-size:12px;}
+#view-nuance .nuance-verbcard .nv-body{margin-top:8px;}
+#view-nuance .nv-row{border-top:1px solid #f0f0f3; padding:14px 2px; cursor:pointer;}
+#view-nuance .nv-row-main{display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 10px;}
+#view-nuance .nv-verb{flex:none; min-width:0; font-size:17px; font-weight:700; color:#1c1c1e; overflow-wrap:anywhere;}
+#view-nuance .nv-meaning{font-size:15px; color:#8a8a93; line-height:1.45;}
+#view-nuance .nv-detail{margin-top:8px; background:#f7f7f9; border-radius:12px; padding:12px;
+  font-size:15px; line-height:1.65; color:#33333a;}
+#view-nuance .nv-nuance{margin-bottom:6px;}
+#view-nuance .nv-ex{font-size:16px; color:#1c1c1e; line-height:1.5; overflow-wrap:anywhere;}
+#view-nuance .nv-ja{font-size:14px; color:#8a8a93; margin-top:3px;}
+#view-nuance .nv-colloc{margin-top:8px; padding:10px 12px; border-left:3px solid #f28c00;
+  background:#fdf3e0; border-radius:0 12px 12px 0;}
+#view-nuance .nv-colloc-list{font-family:inherit; font-size:14px; font-weight:600; color:#1c1c1e; line-height:1.9;}
+#view-nuance .nv-co{display:inline-block; padding:2px 10px; margin:1px 3px 1px 0; background:#fff;
+  border:1px solid #ececf1; border-radius:999px; white-space:nowrap;}
+#view-nuance .nv-cex{font-size:16px; color:#1c1c1e; line-height:1.5; overflow-wrap:anywhere;}
+#view-nuance .nv-cja{font-size:14px; color:#8a8a93; margin-top:3px;}
+/* build 324追加: 全画面ヘッダー統一（右側は…ボタンの左・炎ピルが右端で位置固定） */
+.app-topbar .head-right,.st-top .head-right{gap:8px;}
+.app-settings-btn{width:46px; height:46px; border:1px solid #e3e3e8; background:#fff;}

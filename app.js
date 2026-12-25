@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '318'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '319'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -84,7 +84,6 @@ const LS = {
   WEAK: 'pv_weak',          // { "verb": {level:'hint'|'choice'|'wrong', streak:0} }
   LOG: 'pv_daily_log',      // { "2026-08-15": {solved:10, correct:8} }
   SRS: 'pv_srs',            // { "verb": {interval:N, dueDate:'YYYY-MM-DD', reps:N} }
-  MATCH_RECENT_GROUPS: 'pv_match_recent_groups', // マッチングゲームで直近使った意味グループの履歴（同じグループの連発を防ぐ）
   CUSTOM_GROUPS: 'pv_custom_groups',       // { [customGroupId]: {label, note} } ユーザーが自分で作った使い分けグループ
   GROUP_NOTE_EXTRA: 'pv_group_note_extra', // { [groupId]: "追記文" } 既存グループの解説文への手動追記
   EXTRA_WORD_GROUPS: 'pv_extra_word_groups', // { [no]: [groupId, ...] } 402語の組み込みデータに後から追加されたグループ所属
@@ -1828,16 +1827,15 @@ document.querySelectorAll('#quiz-count-group .chip').forEach(chip => {
 });
 
 let quizMode = localStorage.getItem('pv_quiz_mode') || 'normal'; // 'normal' | 'listening' | 'reverse'
+if (quizMode === 'matching') { quizMode = 'normal'; localStorage.setItem('pv_quiz_mode', quizMode); } // マッチング形式は廃止
 function saveQuizSettings() {
   localStorage.setItem('pv_quiz_stage', document.getElementById('quiz-stage').value);
   localStorage.setItem('pv_quiz_count', String(quizCount));
   localStorage.setItem('pv_quiz_mode', quizMode);
 }
 function refreshQuizActionVisibility() {
-  const isMatching = quizMode === 'matching';
-  document.getElementById('dp-quick-actions').hidden = isMatching;
-  document.getElementById('dp-start-mix').hidden = isMatching;
-  document.getElementById('start-matching-btn').hidden = !isMatching;
+  document.getElementById('dp-quick-actions').hidden = false;
+  document.getElementById('dp-start-mix').hidden = false;
 }
 document.querySelectorAll('#quiz-mode-group .chip').forEach(chip => {
   chip.classList.toggle('active', chip.dataset.mode === quizMode);
@@ -1849,223 +1847,8 @@ document.querySelectorAll('#quiz-mode-group .chip').forEach(chip => {
   });
 });
 refreshQuizActionVisibility();
-document.getElementById('start-matching-btn').addEventListener('click', startMatchingGame);
 
 renderDictProgress();
-
-// ===================== マッチングゲーム =====================
-let matchState = null;
-function startMatchingGame() {
-  const raw = document.getElementById('quiz-stage').value;
-  const stage = parseInt(raw, 10) || 0;
-  const freqSel = document.getElementById('quiz-freq').value;
-  const words = allWords().filter(w => (!stage || w.stage === stage) && (freqSel === 'all' || w.freq === freqSel));
-  if (words.length < 2) { toast('この範囲では作れませんでした'); return; }
-  const roundSize = Math.min(6, words.length);
-
-  // 手動で作成した「意味グループ」から、このプール内で2語以上そろっているものを集める
-  // 1語が複数グループに属する場合は、そのすべてのグループのバケツに入る
-  const byGroup = {};
-  words.forEach(w => {
-    wordGroups(w).forEach(gid => {
-      if (!byGroup[gid]) byGroup[gid] = [];
-      byGroup[gid].push(w);
-    });
-  });
-  const usableGroups = Object.values(byGroup).filter(arr => arr.length >= 2);
-  // グループの大小で優先度をつけると毎回同じ大きいグループ（例：backの「return」）ばかりになるので、
-  // サイズでは並べ替えない。代わりに、直近使ったグループを後回しにして連続を防ぐ。
-  const recentGroupIds = loadJSON(LS.MATCH_RECENT_GROUPS, []);
-  const groupIdOf = arr => wordGroups(arr[0]).find(g => byGroup[g] === arr) || wordGroups(arr[0])[0];
-  const freshGroups = usableGroups.filter(arr => !recentGroupIds.includes(groupIdOf(arr)));
-  const recentGroups = usableGroups.filter(arr => recentGroupIds.includes(groupIdOf(arr)));
-  shuffle(freshGroups);
-  shuffle(recentGroups);
-  const orderedGroups = freshGroups.concat(recentGroups); // 直近使ったグループは選択肢が尽きた場合のみ使う
-
-  let chosen = [];
-  const usedVerbKeys = new Set();
-  const usedMeanings = new Set();
-  function tryAdd(w) {
-    if (chosen.length >= roundSize) return;
-    if (chosen.includes(w)) return;
-    const vKey = baseForm(w.verb);
-    const mKey = w.meaning;
-    if (usedVerbKeys.has(vKey) || usedMeanings.has(mKey)) return; // 見た目が同じ札になるものは弾く
-    chosen.push(w);
-    usedVerbKeys.add(vKey);
-    usedMeanings.add(mKey);
-  }
-  for (const grp of orderedGroups) {
-    const shuffledGrp = shuffle(grp.slice());
-    for (const w of shuffledGrp) {
-      if (chosen.length >= roundSize) break;
-      tryAdd(w);
-    }
-    if (chosen.length >= roundSize) break;
-  }
-  if (chosen.length < roundSize) {
-    const rest = words.filter(w => !chosen.includes(w));
-    shuffle(rest);
-    for (const w of rest) {
-      if (chosen.length >= roundSize) break;
-      tryAdd(w);
-    }
-  }
-  shuffle(chosen);
-
-  // このラウンドで実際に使ったグループを履歴に記録し、次回以降は選ばれにくくする
-  const usedGroupIds = [...new Set(chosen.flatMap(w => wordGroups(w)))];
-  if (usedGroupIds.length) {
-    let recent = recentGroupIds.filter(g => !usedGroupIds.includes(g));
-    recent = recent.concat(usedGroupIds);
-    const MAX_RECENT = 3; // 直近3グループ分は次回以降で優先度を下げる
-    if (recent.length > MAX_RECENT) recent = recent.slice(recent.length - MAX_RECENT);
-    saveJSON(LS.MATCH_RECENT_GROUPS, recent);
-  }
-
-  matchState = {
-    pairs: chosen.map(w => ({ verb: baseForm(w.verb), key: wordKey(w), word: w, meaning: w.meaning, groups: wordGroups(w), nuance: w.nuance || '', hadMistake: false })),
-    verbOrder: shuffle(chosen.map(w => baseForm(w.verb))),
-    meaningOrder: shuffle(chosen.map(w => w.meaning)),
-    matched: new Set(),
-    selectedVerb: null,
-    selectedMeaning: null,
-    lastMatchedPair: null,
-    sessionId: Date.now(),
-  };
-  document.getElementById('quiz-setup').hidden = true;
-  document.getElementById('quiz-play').hidden = true;
-  document.getElementById('quiz-done').hidden = true;
-  const idiomPlay2 = document.getElementById('idiom-quiz-play'); if (idiomPlay2) idiomPlay2.hidden = true;
-  const idiomDone2 = document.getElementById('idiom-quiz-done'); if (idiomDone2) idiomDone2.hidden = true;
-  document.getElementById('quiz-match').hidden = false;
-  renderMatchBoard();
-}
-
-// 正解したその語1件分のニュアンス解説カードのHTML（データ内の各語が個別に持つ nuance フィールドを使う）
-function wordNuanceCardHtml(pair) {
-  if (!pair || !pair.nuance) return '';
-  return `<div class="nuance-card">
-      <div class="nuance-label">${escHtml(pair.verb)}</div>
-      <div class="nuance-note">${noteBreakHtml(pair.nuance)}</div>
-    </div>`;
-}
-
-// group1件分の「使い分け」カードのHTMLを組み立てる（マッチングゲーム完了時と使い分けタブで共通利用）
-function nuanceCardHtml(group) {
-  if (!group) return '';
-  const customGroups = loadJSON(LS.CUSTOM_GROUPS, {});
-  const extraNotes = loadJSON(LS.GROUP_NOTE_EXTRA, {});
-  const label = (GROUP_INFO[group] && GROUP_INFO[group].label) || (customGroups[group] && customGroups[group].label);
-  if (!label) return '';
-  let note = (GROUP_INFO[group] && GROUP_INFO[group].note) || (customGroups[group] && customGroups[group].note) || '';
-  if (extraNotes[group]) note = note ? note + '\n（追記）' + extraNotes[group] : extraNotes[group];
-  const memberOrder = (typeof GROUP_INFO !== 'undefined' && typeof wordGroups === 'function')
-    ? [...new Set(allWords().filter(w => wordGroups(w).includes(group)).map(w => baseForm(w.verb).toLowerCase()))] : [];
-  return `<div class="nuance-card">
-      <div class="nuance-label">${escHtml(label)}</div>
-      <div class="nuance-note">${noteBreakHtml(note, memberOrder)}</div>
-    </div>`;
-}
-
-function renderMatchBoard() {
-  const verbsEl = document.getElementById('match-verbs');
-  const meaningsEl = document.getElementById('match-meanings');
-  verbsEl.innerHTML = '';
-  meaningsEl.innerHTML = '';
-  document.getElementById('match-progress').textContent = `${matchState.matched.size} / ${matchState.pairs.length} 完了`;
-
-  matchState.verbOrder.forEach(v => {
-    const isMatched = matchState.matched.has(v);
-    const el = document.createElement('div');
-    el.className = 'match-card' + (isMatched ? ' matched' : '') + (matchState.selectedVerb === v ? ' selected' : '');
-    el.textContent = v;
-    if (!isMatched) el.addEventListener('click', () => onTapMatchVerb(v));
-    verbsEl.appendChild(el);
-  });
-  matchState.meaningOrder.forEach(m => {
-    const isMatched = [...matchState.matched].some(v => matchState.pairs.find(p => p.verb === v).meaning === m);
-    const el = document.createElement('div');
-    el.className = 'match-card' + (isMatched ? ' matched' : '') + (matchState.selectedMeaning === m ? ' selected' : '');
-    el.textContent = m;
-    if (!isMatched) el.addEventListener('click', () => onTapMatchMeaning(m));
-    meaningsEl.appendChild(el);
-  });
-
-  const done = matchState.matched.size === matchState.pairs.length;
-  document.getElementById('match-again-btn').hidden = !done;
-  document.getElementById('match-back-btn').hidden = !done;
-
-  const nuanceEl = document.getElementById('match-nuance');
-  if (nuanceEl) {
-    if (done) {
-      // 完了時：このラウンドに登場した意味グループをすべてまとめて表示（1語が複数グループのこともある）
-      const groups = [...new Set(matchState.pairs.flatMap(p => p.groups || []))];
-      if (groups.length) {
-        nuanceEl.innerHTML = '<div class="nuance-summary-title">今回の使い分けまとめ</div>' + groups.map(nuanceCardHtml).join('');
-        nuanceEl.hidden = false;
-      } else {
-        nuanceEl.hidden = true;
-      }
-    } else if (matchState.lastMatchedPair) {
-      // 途中：直近に正解したペア自体の語のニュアンス解説を簡易表示
-      const html = wordNuanceCardHtml(matchState.lastMatchedPair);
-      if (html) { nuanceEl.innerHTML = html; nuanceEl.hidden = false; }
-      else nuanceEl.hidden = true;
-    } else {
-      nuanceEl.hidden = true;
-    }
-  }
-
-  if (done && !matchState.counted) {
-    matchState.counted = true;
-    matchState.pairs.forEach(p => {
-      const ok = !p.hadMistake;
-      if (ok) recordResult(p.key, 'first'); // 間違いなく正解＝苦手リストから外す（間違えた分は既に'wrong'で登録済みなので二重処理しない）
-      updateSrs(p.key, ok, false);
-      recordAnswered(p.key, ok);
-      logToday(ok);
-      recordAnswerLog('match', p.word, ok, matchState.sessionId);
-      syncLeaderboard(p.word, ok);
-    });
-    updateStreakPill();
-    toast('全部そろいました！');
-  }
-}
-
-function onTapMatchVerb(v) {
-  matchState.selectedVerb = matchState.selectedVerb === v ? null : v;
-  tryResolveMatch();
-  renderMatchBoard();
-}
-function onTapMatchMeaning(m) {
-  if (!matchState.selectedVerb) { toast('先に句動詞を選んでください'); return; }
-  matchState.selectedMeaning = matchState.selectedMeaning === m ? null : m;
-  tryResolveMatch();
-  renderMatchBoard();
-}
-function tryResolveMatch() {
-  if (!matchState.selectedVerb || !matchState.selectedMeaning) return;
-  const pair = matchState.pairs.find(p => p.verb === matchState.selectedVerb);
-  if (pair && pair.meaning === matchState.selectedMeaning) {
-    matchState.matched.add(matchState.selectedVerb);
-    matchState.lastMatchedPair = pair;
-  } else {
-    toast('不一致です、もう一度');
-    if (pair) {
-      pair.hadMistake = true;
-      recordResult(pair.key, 'wrong'); // 日本語訳を間違えたので、この句動詞を苦手単語に登録する
-    }
-  }
-  matchState.selectedVerb = null;
-  matchState.selectedMeaning = null;
-}
-document.getElementById('match-again-btn').addEventListener('click', startMatchingGame);
-document.getElementById('match-back-btn').addEventListener('click', () => {
-  document.getElementById('quiz-match').hidden = true;
-  if (window.openStudyTop) window.openStudyTop();
-});
 
 // ===================== UI: クイズ本体 =====================
 function showQuestion() {
@@ -2941,7 +2724,6 @@ function renderDictProgress() {
 
 // 辞書タブの苦手語／復習／未学習ボタンから、設定画面を経由せず即座にクイズを開始する
 function quickStartQuiz(kind) {
-  if (quizMode === 'matching') { toast('マッチングモードでは絞り込み出題は使えません。別のモードを選んでください'); return; }
   const weakOn = kind === 'weak';
   const srsOn = kind === 'review';
   const newOn = kind === 'unlearned';
@@ -2962,7 +2744,6 @@ function launchPvQuiz(qs) {
   quizState = { questions: qs, idx: 0, correctCount: 0, results: [], mode: quizMode, sessionId: Date.now() };
   document.getElementById('quiz-setup').hidden = true;
   document.getElementById('quiz-done').hidden = true;
-  document.getElementById('quiz-match').hidden = true;
   const idiomPlay = document.getElementById('idiom-quiz-play'); if (idiomPlay) idiomPlay.hidden = true;
   const idiomDone = document.getElementById('idiom-quiz-done'); if (idiomDone) idiomDone.hidden = true;
   document.getElementById('quiz-play').hidden = false;
@@ -2970,7 +2751,6 @@ function launchPvQuiz(qs) {
 }
 // 使い分けグループの語だけでクイズを始める
 function startGroupQuiz(members) {
-  if (quizMode === 'matching') { toast('マッチングモードでは使えません'); return; }
   const qs = makeQuestions(shuffle(members.slice()), allWords());
   if (!qs.length) { toast('出題できる語がありませんでした'); return; }
   launchPvQuiz(qs);
@@ -5889,8 +5669,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
     document.getElementById('quiz-setup').hidden = true;
     document.getElementById('quiz-play').hidden = true;
     document.getElementById('quiz-done').hidden = true;
-    document.getElementById('quiz-match').hidden = true;
-    document.getElementById('idiom-quiz-done').hidden = true;
+      document.getElementById('idiom-quiz-done').hidden = true;
     document.getElementById('idiom-quiz-play').hidden = false;
     showIdiomQuestion();
   }
@@ -6441,8 +6220,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
     const step = mixState.plan[mixState.idx];
     const total = mixState.plan.length;
     document.getElementById('quiz-done').hidden = true;
-    document.getElementById('quiz-match').hidden = true;
-    document.getElementById('idiom-quiz-done').hidden = true;
+      document.getElementById('idiom-quiz-done').hidden = true;
     const pct = (100 * mixState.idx / total) + '%';
     if (step.type === 'pv') {
       const pvMode = mixDir === 'random' ? (Math.random() < 0.5 ? 'reverse' : 'normal') : mixDir;
@@ -6877,7 +6655,6 @@ function startWordFocusQuiz(wordText) {
   if (!start && !wordParam) return;
   // リロードで再発火しないよう、URLからパラメータを取り除く
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
-  if (quizMode === 'matching') { toast('マッチングモードでは絞り込み出題は使えません。別のモードを選んでください'); return; }
   if (wordParam) { startWordFocusQuiz(wordParam); return; }
   if (start === 'weak' || start === 'kimon' || start === 'mix') { quickStartQuiz(start); return; }
   if (start === 'drill') {
@@ -7412,7 +7189,7 @@ function startWordFocusQuiz(wordText) {
   // 保存先は従来のlocalStorageキーをそのまま使い、隠したクイズタブ側コントロールも合わせて更新する
   const quizFreqVal = () => localStorage.getItem('pv_quiz_freq') || 'all';
   const quizParticleVal = () => localStorage.getItem('pv_quiz_particle') || 'all';
-  const quizModeVal = () => localStorage.getItem('pv_quiz_mode') || 'normal';
+  const quizModeVal = () => { const v = localStorage.getItem('pv_quiz_mode') || 'normal'; return v === 'matching' ? 'normal' : v; };
   function clickChip(sel) { const el = document.querySelector(sel); if (el) el.click(); }
   function setSelect(id, val) {
     const el = document.getElementById(id);
@@ -7431,7 +7208,7 @@ function startWordFocusQuiz(wordText) {
     localStorage.setItem('pv_quiz_particle', v);
   }
   function applyQuizMode(v) {
-    if (['normal', 'listening', 'reverse', 'matching'].includes(v))
+    if (['normal', 'listening', 'reverse'].includes(v))
       clickChip(`#quiz-mode-group .chip[data-mode="${v}"]`);
     if (['normal', 'reverse', 'order'].includes(v))
       clickChip(`#idiom-mode-group .chip[data-mode="${v}"]`);
@@ -7781,7 +7558,7 @@ function startWordFocusQuiz(wordText) {
   ];
   const QUIZ_FREQS = [['all', 'すべて'], ['high', 'A1〜A2（高）'], ['mid', 'B1〜B2（中）'], ['low', 'C1〜C2（低）']];
   const QUIZ_MODES = [['normal', '通常'], ['reverse', '逆方向'], ['random', 'ランダム'],
-    ['listening', 'リスニング'], ['matching', 'マッチング'], ['order', '並び替え']];
+    ['listening', 'リスニング'], ['order', '並び替え']];
   function fillSelect(elId, options, current, onPick) {
     const el = $(elId);
     if (!el) return;

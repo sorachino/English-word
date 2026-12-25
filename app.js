@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '303'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '304'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -16,6 +16,11 @@
     }
   } catch (e) { /* 検知処理自体が失敗しても、本体の動作は止めない */ }
 })();
+
+// ===================== SVGアイコン（絵文字ボタンの置き換え） =====================
+// index.html冒頭のスプライト（#ic-*）を参照する。色はcurrentColorで配色は従来どおり。
+const icon = (name, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#ic-${name}"></use></svg>`;
+const speakBtnHtml = (text, cls) => `<button class="speak-btn${cls ? ' ' + cls : ''}" type="button" data-text="${escAttr(text)}" aria-label="読み上げ">${icon('speaker')}</button>`;
 
 // ===================== ピンチ拡大の無効化（スクロールは維持） =====================
 // iOS Safariはviewportのuser-scalable=noを無視することがあるため、
@@ -639,7 +644,7 @@ function ownSentJudgeBadgeHtml(key, o) {
 function ownSentViewInnerHtml(key) {
   const o = ownSentFor(key);
   if (!o) return '';
-  return `✍️ ${escHtml(o.text)}<span class="${o.ok ? 'own-sent-ok' : 'own-sent-ng'}">${o.ok ? '承認済み' : '未承認'}</span>${ownSentJudgeBadgeHtml(key, o)}${o.judge ? `<button type="button" class="own-judge-open" data-own-judge-key="${escAttr(key)}">判定を振り返る</button>` : ''}`;
+  return `${icon('pen','ic-sm')} ${escHtml(o.text)}<span class="${o.ok ? 'own-sent-ok' : 'own-sent-ng'}">${o.ok ? '承認済み' : '未承認'}</span>${ownSentJudgeBadgeHtml(key, o)}${o.judge ? `<button type="button" class="own-judge-open" data-own-judge-key="${escAttr(key)}">判定を振り返る</button>` : ''}`;
 }
 function ownSentViewHtml(key) {
   if (!ownSentFor(key)) return '';
@@ -675,7 +680,7 @@ function wordDetailHtml(d) {
   const rate = total ? Math.round(st.ok / total * 100) : null;
   const last = st.lastAt ? new Date(st.lastAt) : null;
   const lastStr = last ? `${last.getFullYear()}/${last.getMonth() + 1}/${last.getDate()}` : '';
-  const speak = t => t ? ` <button class="speak-btn" type="button" data-text="${escAttr(t)}" aria-label="読み上げ">🔊</button>` : '';
+  const speak = t => t ? ` <button class="speak-btn" type="button" data-text="${escAttr(t)}" aria-label="読み上げ">${icon('speaker')}</button>` : '';
   const sec = (title, body) => body ? `<div class="wd-sec"><div class="wd-title">${title}</div>${body}</div>` : '';
   const badges = [
     (typeof freqBadgeHtml === 'function' && d.freq) ? freqBadgeHtml(d.freq, d.freqKind, d.freqNo, d.cefr) : '',
@@ -710,7 +715,7 @@ function wordDetailHtml(d) {
     ${badges ? `<div class="wd-badges">${badges}</div>` : ''}
     ${statsBody}
     ${sec('意味', `<div class="wd-meaning">${escHtml(d.meaning || '')}</div>` + (d.def ? `<div class="wd-def">${escHtml(d.def)}</div>` : ''))}
-    ${d.nuance ? sec('ニュアンス', `<div class="wd-text wd-nuance">💡 ${escHtml(d.nuance)}${d.alt ? `<div class="nuance-alt">🔁 ${escHtml(d.alt)}</div>` : ''}</div>`) : ''}
+    ${d.nuance ? sec('ニュアンス', `<div class="wd-text wd-nuance">${icon('bulb','ic-sm')} ${escHtml(d.nuance)}${d.alt ? `<div class="nuance-alt">${icon('swap','ic-sm')} ${escHtml(d.alt)}</div>` : ''}</div>`) : ''}
     ${sec('例文', exHtml(d.ex, d.ja) + exHtml(d.ex2, d.ja2))}
     ${(typeof structureHtml === 'function' && structureHtml(d.word, d.ex, d.ex2)) ? sec('構文', `<div class="wd-text">${structureHtml(d.word, d.ex, d.ex2)}</div>`) : ''}
     ${(typeof noteHtml === 'function' && d.noteRaw) ? noteHtml(d.noteRaw, 'wd-note') : ''}
@@ -946,7 +951,7 @@ async function mergeOwnSentFromCloud(cloudOwn) {
   updateOwnJudgeBadge();
   [...new Set(pushBack)].forEach(key => pushOwnSentToCloud(key));
   if (newJudgments) {
-    toast(`自分の例文の判定が届きました（未承認${ownSentUnapprovedCount()}件）。右上の通知ボタン🔔から振り返れます`, 5000);
+    toast(`自分の例文の判定が届きました（未承認${ownSentUnapprovedCount()}件）。下のメニューの「判定」から振り返れます`, 5000);
   }
   return changed;
 }
@@ -1249,7 +1254,7 @@ function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
           : (saved.rejudgeTs
             ? 'コメント付きで再判定中です（判定が終わり次第、この画面にすぐ反映されます）。'
             : '自動判定中です（判定が終わり次第、この画面にすぐ反映されます）。'));
-      el.innerHTML = `<div class="own-sent-title">✍️ 自分の例文<span class="${saved.ok ? 'own-sent-ok' : 'own-sent-ng'}">${saved.ok ? '承認済み' : '未承認'}</span>${ownSentJudgeBadgeHtml(key, saved)}</div>
+      el.innerHTML = `<div class="own-sent-title">${icon('pen','ic-sm')} 自分の例文<span class="${saved.ok ? 'own-sent-ok' : 'own-sent-ng'}">${saved.ok ? '承認済み' : '未承認'}</span>${ownSentJudgeBadgeHtml(key, saved)}</div>
         <div class="own-sent-text">${escHtml(saved.text)}</div>
         <div class="own-sent-btns">
           ${saved.judge ? `<button type="button" data-own-judge-key="${escAttr(key)}">判定を振り返る</button>` : ''}
@@ -1258,7 +1263,7 @@ function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
         </div>
         <div class="own-sent-hint">${hint}</div>`;
     } else {
-      el.innerHTML = `<div class="own-sent-title">✍️ 自分の例文を書いてみよう</div>
+      el.innerHTML = `<div class="own-sent-title">${icon('pen','ic-sm')} 自分の例文を書いてみよう</div>
         <div class="own-sent-hint">${reps >= OWN_SENT_MIN_REPS ? reps + '回続けて正解しました。' : ''}「${escHtml(phrase)}」を使って、自分の経験や仕事の話を1文で。</div>
         <textarea class="own-sent-input" rows="2" maxlength="300" placeholder="例: ${escAttr(phrase)} を使った自分の文">${saved ? escHtml(saved.text) : ''}</textarea>
         <div class="own-sent-msg" hidden></div>
@@ -1442,7 +1447,7 @@ function answerStatsHtml(verb) {
 }
 function etymHtml(etymology) {
   const lines = String(etymology).split('\n').map(l => escHtml(l)).join('<br>');
-  return `<div class="etym-title"><i>💡</i>語源でおぼえる</div><div class="etym-row"><div class="etym-body">${lines}</div></div>`;
+  return `<div class="etym-title">${icon('bulb','ic-sm')}語源でおぼえる</div><div class="etym-row"><div class="etym-body">${lines}</div></div>`;
 }
 function wordStatusClass(key) {
   const answered = loadJSON(LS_ANSWERED, {});
@@ -2524,7 +2529,7 @@ function finishQuestion(ok, method, delay, userAnswer) {
     extraRow.hidden = true;
   }
   const nuanceEl = document.getElementById('reveal-nuance');
-  if (q.word.nuance) { nuanceEl.hidden = false; nuanceEl.innerHTML = '💡 ' + escHtml(q.word.nuance) + altHtml(q.word); } else { nuanceEl.hidden = true; }
+  if (q.word.nuance) { nuanceEl.hidden = false; nuanceEl.innerHTML = icon('bulb','ic-sm') + ' ' + escHtml(q.word.nuance) + altHtml(q.word); } else { nuanceEl.hidden = true; }
   document.getElementById('reveal-structure').innerHTML = structureHtml(q.answer, q.word.ex1, q.word.ex2);
   const noteEl = document.getElementById('reveal-note');
   if (hasNote(q.word)) { noteEl.hidden = false; noteEl.innerHTML = noteInner(q.word); } else { noteEl.hidden = true; }
@@ -2542,8 +2547,8 @@ function finishQuestion(ok, method, delay, userAnswer) {
         <div class="wrong-info-title">あなたの回答「${escHtml(cleanedInput)}」の意味</div>
         <div class="wrong-info-meaning">${escHtml(hit.meaning || '')}</div>
         ${hit.def ? `<div class="wrong-info-def">${escHtml(hit.def)}</div>` : ''}
-        ${hit.ex1 ? `<div class="ex">${escHtml(hit.ex1)} <button class="speak-btn" data-text="${escAttr(hit.ex1)}">🔊</button></div><div class="ja">${escHtml(hit.ja1 || '')}</div>` : ''}
-        ${hit.ex2 ? `<div class="ex">${escHtml(hit.ex2)} <button class="speak-btn" data-text="${escAttr(hit.ex2)}">🔊</button></div><div class="ja">${escHtml(hit.ja2 || '')}</div>` : ''}
+        ${hit.ex1 ? `<div class="ex">${escHtml(hit.ex1)} <button class="speak-btn" data-text="${escAttr(hit.ex1)}">${icon('speaker')}</button></div><div class="ja">${escHtml(hit.ja1 || '')}</div>` : ''}
+        ${hit.ex2 ? `<div class="ex">${escHtml(hit.ex2)} <button class="speak-btn" data-text="${escAttr(hit.ex2)}">${icon('speaker')}</button></div><div class="ja">${escHtml(hit.ja2 || '')}</div>` : ''}
         ${hit.etymology ? `<div class="etym-box">${etymHtml(hit.etymology, hit.illustration)}</div>` : ''}
       `;
     } else {
@@ -2623,7 +2628,7 @@ function finishQuiz() {
       parts.push('内訳（正解/出題）: ' + line);
     }
     if (quizState.graduated && quizState.graduated.length) {
-      parts.push('🎓 鬼門卒業: ' + quizState.graduated.join('、'));
+      parts.push(icon('cap','ic-sm') + ' 鬼門卒業: ' + quizState.graduated.join('、'));
     }
     sumEl.innerHTML = parts.map(p => escHtml(p)).join('<br>');
     sumEl.hidden = !parts.length;
@@ -2679,7 +2684,7 @@ function renderDoneDetail() {
   else if (it.ok === false) markHtml = '<div class="dd-mark ng">× 不正解</div>';
   else markHtml = `<div class="dd-mark ng">★ 苦手な語${it.sub ? '（' + escHtml(it.sub) + '）' : ''}</div>`;
   if (it.html) { document.getElementById('dd-body').innerHTML = markHtml + it.html; return; }
-  const sentRow = (en, ja) => en ? `<div class="reveal-sentence-row"><div class="reveal-sentence">${escHtml(en)}</div><button class="speak-btn" type="button" data-text="${escAttr(en)}" aria-label="読み上げ">🔊</button></div><div class="reveal-ja">${escHtml(ja || '')}</div>` : '';
+  const sentRow = (en, ja) => en ? `<div class="reveal-sentence-row"><div class="reveal-sentence">${escHtml(en)}</div><button class="speak-btn" type="button" data-text="${escAttr(en)}" aria-label="読み上げ">${icon('speaker')}</button></div><div class="reveal-ja">${escHtml(ja || '')}</div>` : '';
   const key = it.key || wordKey(w);
   // 解答後の解説と同じ並び・同じ見た目：見出し(＋これまでの回数) → 意味 → 定義 → ニュアンス → 例文 → 構文 → 注 → 語源
   document.getElementById('dd-body').innerHTML = `
@@ -2689,7 +2694,7 @@ function renderDoneDetail() {
       ${freqBadgeHtml(w.freq, 'pv', w.no, w.cefr) ? `<div class="reveal-freq">${freqBadgeHtml(w.freq, 'pv', w.no, w.cefr)}</div>` : ''}
       <div class="reveal-meaning">${escHtml(w.meaning || '')}</div>
       ${w.def ? `<div class="reveal-def">${escHtml(w.def)}</div>` : ''}
-      ${w.nuance ? `<div class="reveal-nuance">💡 ${escHtml(w.nuance)}${altHtml(w)}</div>` : ''}
+      ${w.nuance ? `<div class="reveal-nuance">${icon('bulb','ic-sm')} ${escHtml(w.nuance)}${altHtml(w)}</div>` : ''}
       ${ownSentViewHtml(key)}
       ${sentRow(w.ex1, w.ja1)}
       ${w.ex2 ? `<div class="reveal-extra-ex-row">${sentRow(w.ex2, w.ja2)}</div>` : ''}
@@ -2750,7 +2755,7 @@ function refreshQuizMarkBtn() {
   const q = quizState.questions[quizState.idx];
   const on = loadMarked().has(q.answer);
   const btn = document.getElementById('quiz-mark-btn');
-  btn.textContent = on ? '★' : '☆';
+  btn.innerHTML = icon('star');
   btn.classList.toggle('on', on);
 }
 document.getElementById('quiz-mark-btn').addEventListener('click', () => {
@@ -2917,7 +2922,7 @@ document.addEventListener('click', e => {
   const n = e.target.closest && e.target.closest('.note-sense');
   if (n) { e.stopPropagation(); openSenseDetail(n.dataset.senseNo); }
 }, true);
-const altHtml = w => (w.alt ? `<div class="nuance-alt">🔁 ${altLabel(w)}：${escHtml(w.alt)}</div>` : '');
+const altHtml = w => (w.alt ? `<div class="nuance-alt">${icon('swap','ic-sm')} ${altLabel(w)}：${escHtml(w.alt)}</div>` : '');
 const altLabel = w => (w.freq === 'low' ? 'もっとよく使う言い方' : 'ほかによく使う言い方');
 const FREQ_LABEL = { high: 'A1〜A2', mid: 'B1〜B2', low: 'C1〜C2' };
 // kind: 'pv' | 'id'、no: データの番号。押すと、その語の根拠（freqWhy）を出す
@@ -2976,18 +2981,18 @@ function wordItemEl(w) {
     <div class="wi-head">
       <div><span class="wi-verb">${escHtml(baseForm(w.verb))}</span>${w.mine ? '<span class="wi-badge-mine">マイ単語</span>' : ''}${freqBadgeHtml(w.freq, 'pv', w.no, w.cefr)}</div>
       <div class="wi-right">
-        <button class="wi-mark${marked ? ' on' : ''}" type="button" aria-label="マーク">${marked ? '★' : '☆'}</button>
+        <button class="wi-mark${marked ? ' on' : ''}" type="button" aria-label="マーク">${icon('star')}</button>
         <span class="wi-stage">${w.mine ? 'MY' : 'ST.' + w.stage}</span>
       </div>
     </div>
     <div class="wi-meaning">${escHtml(w.meaning || '')}</div>
-    ${w.video ? `<div class="wi-video">🎬 ${escHtml(w.video)}</div>` : ''}
+    ${w.video ? `<div class="wi-video">${icon('film','ic-sm')} ${escHtml(w.video)}</div>` : ''}
     ${ownSentViewHtml(trackKey)}
     <div class="wi-detail">
       <div class="wi-answer-stats">${answerStatsHtml(trackKey)}</div>
-      ${w.nuance ? `<div class="reveal-nuance">💡 ${escHtml(w.nuance)}${altHtml(w)}</div>` : ''}
-      ${w.ex1 ? `<div class="ex">${escHtml(w.ex1)} <button class="speak-btn" data-text="${escAttr(w.ex1)}">🔊</button></div><div class="ja">${escHtml(w.ja1 || '')}</div>` : ''}
-      ${w.ex2 ? `<div class="ex">${escHtml(w.ex2)} <button class="speak-btn" data-text="${escAttr(w.ex2)}">🔊</button></div><div class="ja">${escHtml(w.ja2 || '')}</div>` : ''}
+      ${w.nuance ? `<div class="reveal-nuance">${icon('bulb','ic-sm')} ${escHtml(w.nuance)}${altHtml(w)}</div>` : ''}
+      ${w.ex1 ? `<div class="ex">${escHtml(w.ex1)} <button class="speak-btn" data-text="${escAttr(w.ex1)}">${icon('speaker')}</button></div><div class="ja">${escHtml(w.ja1 || '')}</div>` : ''}
+      ${w.ex2 ? `<div class="ex">${escHtml(w.ex2)} <button class="speak-btn" data-text="${escAttr(w.ex2)}">${icon('speaker')}</button></div><div class="ja">${escHtml(w.ja2 || '')}</div>` : ''}
       ${w.def ? `<div class="def">${escHtml(w.def)}</div>` : ''}
       ${noteHtml(w, 'def')}
       ${w.etymology ? `<div class="etym-box">${etymHtml(w.etymology, w.illustration)}</div>` : ''}
@@ -2996,7 +3001,7 @@ function wordItemEl(w) {
   div.querySelector('.wi-mark').addEventListener('click', (e) => {
     e.stopPropagation();
     const nowOn = toggleMarked(verbKey);
-    e.currentTarget.textContent = nowOn ? '★' : '☆';
+    e.currentTarget.innerHTML = icon('star');
     e.currentTarget.classList.toggle('on', nowOn);
   });
   const editBtn = div.querySelector('.wi-edit-btn');
@@ -3007,7 +3012,7 @@ function wordItemEl(w) {
       startEditWord(idx);
     });
   }
-  div.addEventListener('click', (e) => { if (e.target.closest('.speak-btn, .wi-mark, .wi-edit-btn, .wi-del-btn, .own-sent-view')) return; div.classList.toggle('open'); });
+  div.addEventListener('click', (e) => { if (e.target.closest('.speak-btn, .wi-mark, .wi-edit-btn, .wi-del-btn, .own-sent-view, .mydict-edit-btn, .mydict-delete-btn')) return; div.classList.toggle('open'); const det = div.querySelector('.wi-detail'); if (det) det.hidden = !div.classList.contains('open'); });
   return div;
 }
 function escHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
@@ -3571,15 +3576,15 @@ function renderNuanceByVerb(listEl, q) {
     const rows = members.map(w => {
       const c = collocOf(w);
       const collocBlock = c ? `<div class="nv-colloc">
-          <div class="nv-colloc-list">🔗 ${c.colloc.map(x => `<span class="nv-co">${escHtml(x)}</span>`).join(' ')}</div>
-          <div class="nv-cex">${escHtml(c.ex)} <button type="button" class="speak-btn" data-text="${escAttr(c.ex)}">🔊</button></div>
+          <div class="nv-colloc-list">${icon('link','ic-sm')} ${c.colloc.map(x => `<span class="nv-co">${escHtml(x)}</span>`).join(' ')}</div>
+          <div class="nv-cex">${escHtml(c.ex)} <button type="button" class="speak-btn" data-text="${escAttr(c.ex)}">${icon('speaker')}</button></div>
           <div class="nv-cja">${escHtml(c.ja)}</div>
         </div>` : '';
       const hasDetail = !!(c || w.nuance || w.ex1);
       const detail = hasDetail ? `<div class="nv-detail">
-          ${c && c.note ? `<div class="nv-nuance nv-cnote">🔗 ${escHtml(c.note)}</div>` : ''}
-          ${w.nuance ? `<div class="nv-nuance">💡 ${escHtml(w.nuance)}</div>` : ''}
-          ${w.ex1 ? `<div class="nv-ex">${escHtml(w.ex1)} <button type="button" class="speak-btn" data-text="${escAttr(w.ex1)}">🔊</button></div><div class="nv-ja">${escHtml(w.ja1 || '')}</div>` : ''}
+          ${c && c.note ? `<div class="nv-nuance nv-cnote">${icon('link','ic-sm')} ${escHtml(c.note)}</div>` : ''}
+          ${w.nuance ? `<div class="nv-nuance">${icon('bulb','ic-sm')} ${escHtml(w.nuance)}</div>` : ''}
+          ${w.ex1 ? `<div class="nv-ex">${escHtml(w.ex1)} <button type="button" class="speak-btn" data-text="${escAttr(w.ex1)}">${icon('speaker')}</button></div><div class="nv-ja">${escHtml(w.ja1 || '')}</div>` : ''}
         </div>` : '';
       return `<div class="nv-row">
         <div class="nv-row-main"><span class="nv-verb">${escHtml(baseForm(w.verb))}</span><span class="nv-meaning">${escHtml(w.meaning || '')}</span></div>
@@ -3763,17 +3768,18 @@ refreshNuanceModeUI();
 // ===================== MY辞書（日本語→英語、句動詞とは別データ） =====================
 function myDictWords() { return loadJSON(LS.MY_DICT, []); }
 
-function myDictItemEl(w) {
+function myDictItemEl(w, no) {
   const div = document.createElement('div');
-  div.className = 'word-item';
+  div.className = 'word-item abr-row dict-row';
   div.innerHTML = `
-    <div class="wi-head">
-      <div><span class="wi-verb">${escHtml(w.japanese)}</span></div>
-      <div class="wi-right"><span class="wi-stage">MY</span></div>
+    <div class="abr-row-main">
+      <div class="abr-word"><span class="dict-no">${no ? no + '.' : ''}</span> ${escHtml(w.japanese)}</div>
+      <div class="abr-meaning">${escHtml(w.english || '')}</div>
+      <div class="dict-src">MY辞書</div>
     </div>
-    <div class="wi-meaning">${escHtml(w.english || '')} <button class="speak-btn" data-text="${escAttr(w.english || '')}">🔊</button></div>
-    <div class="wi-detail">
-      ${w.example ? `<div class="ex">${escHtml(w.example)} <button class="speak-btn" data-text="${escAttr(w.example)}">🔊</button></div><div class="ja">${escHtml(w.exampleJa || '')}</div>` : ''}
+    <button class="speak-btn" type="button" data-text="${escAttr(w.english || '')}" aria-label="読み上げ">${icon('speaker')}</button>
+    <div class="wi-detail abr-detail" hidden>
+      ${w.example ? `<div class="ex">${escHtml(w.example)} <button class="speak-btn" data-text="${escAttr(w.example)}">${icon('speaker')}</button></div><div class="ja">${escHtml(w.exampleJa || '')}</div>` : ''}
       ${noteHtml(w, 'def')}
       <button type="button" class="btn-ghost btn-block mydict-edit-btn">編集する</button>
       <button type="button" class="btn-ghost btn-block mydict-delete-btn">削除</button>
@@ -3794,8 +3800,8 @@ function renderMyDictList() {
     .filter(({ w }) => !q || (w.japanese || '').toLowerCase().includes(q) || (w.english || '').toLowerCase().includes(q))
     .reverse();
   if (!filtered.length) { el.innerHTML = '<div class="empty-note">まだ追加した単語はありません</div>'; return; }
-  filtered.forEach(({ w, i }) => {
-    const item = myDictItemEl(w);
+  filtered.forEach(({ w, i }, n) => {
+    const item = myDictItemEl(w, n + 1);
     item.querySelector('.mydict-edit-btn').addEventListener('click', ev => {
       ev.stopPropagation();
       startEditMyDictWord(i);
@@ -4922,7 +4928,7 @@ function openRoundResultDetail(round) {
         </div>
         <div class="wi-meaning">${escHtml(modeLabelOf(e.m))}</div>
         <div class="wi-detail" style="display:block; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line);">
-          <div class="ex">${escHtml(it.ex)} <button class="speak-btn" data-text="${escAttr(it.ex)}">🔊</button></div><div class="ja">${escHtml(it.ja || '')}</div>
+          <div class="ex">${escHtml(it.ex)} <button class="speak-btn" data-text="${escAttr(it.ex)}">${icon('speaker')}</button></div><div class="ja">${escHtml(it.ja || '')}</div>
           <div class="def">${escHtml(it.meaning || '')}</div>
         </div>
       </div>`;
@@ -4942,8 +4948,8 @@ function openRoundResultDetail(round) {
       </div>
       <div class="wi-meaning">${escHtml(modeLabelOf(e.m))}</div>
       <div class="wi-detail" style="display:block; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line);">
-        ${w.ex1 ? `<div class="ex">${escHtml(w.ex1)} <button class="speak-btn" data-text="${escAttr(w.ex1)}">🔊</button></div><div class="ja">${escHtml(w.ja1 || '')}</div>` : ''}
-        ${w.ex2 ? `<div class="ex">${escHtml(w.ex2)} <button class="speak-btn" data-text="${escAttr(w.ex2)}">🔊</button></div><div class="ja">${escHtml(w.ja2 || '')}</div>` : ''}
+        ${w.ex1 ? `<div class="ex">${escHtml(w.ex1)} <button class="speak-btn" data-text="${escAttr(w.ex1)}">${icon('speaker')}</button></div><div class="ja">${escHtml(w.ja1 || '')}</div>` : ''}
+        ${w.ex2 ? `<div class="ex">${escHtml(w.ex2)} <button class="speak-btn" data-text="${escAttr(w.ex2)}">${icon('speaker')}</button></div><div class="ja">${escHtml(w.ja2 || '')}</div>` : ''}
         <div class="def">${escHtml(w.meaning || '')}${w.def ? '／' + escHtml(w.def) : ''}</div>
         ${noteHtml(w, 'def')}
         ${w.etymology ? `<div class="etym-box">${etymHtml(w.etymology, w.illustration)}</div>` : ''}
@@ -5510,17 +5516,17 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
         <div class="wi-head">
           <span class="wi-verb">${escHtml(it.phrase)}</span>${freqBadgeHtml(it.freq, 'id', it.no)}
           <div class="wi-right">
-            <button class="wi-mark${isMarked ? ' on' : ''}" type="button" aria-label="マーク">${isMarked ? '★' : '☆'}</button>
+            <button class="wi-mark${isMarked ? ' on' : ''}" type="button" aria-label="マーク">${icon('star')}</button>
             <span class="wi-stage">${escHtml(it.categoryLabel)}</span>
           </div>
         </div>
         <div class="wi-meaning">${escHtml(it.meaning)}</div>
-        ${it.video ? `<div class="wi-video">🎬 ${escHtml(it.video)}</div>` : ''}
+        ${it.video ? `<div class="wi-video">${icon('film','ic-sm')} ${escHtml(it.video)}</div>` : ''}
         ${ownSentViewHtml(key)}
         <div class="wi-detail">
           <div class="wi-answer-stats">${idiomAnswerStatsHtml(key)}</div>
-          ${it.nuance ? `<div class="reveal-nuance">💡 ${escHtml(it.nuance)}</div>` : ''}
-          <div class="ex">${escHtml(it.ex)} <button class="speak-btn" data-text="${escAttr(it.ex)}">🔊</button></div>
+          ${it.nuance ? `<div class="reveal-nuance">${icon('bulb','ic-sm')} ${escHtml(it.nuance)}</div>` : ''}
+          <div class="ex">${escHtml(it.ex)} <button class="speak-btn" data-text="${escAttr(it.ex)}">${icon('speaker')}</button></div>
           <div class="ja">${escHtml(it.ja)}</div>
           ${it.etymology ? `<div class="etym-box">${etymHtml(it.etymology, '')}</div>` : ''}
         </div>
@@ -5534,7 +5540,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
         e.stopPropagation();
         const key = btn.closest('.word-item').dataset.idiomKey;
         const nowOn = toggleIdiomMarked(key);
-        btn.textContent = nowOn ? '★' : '☆';
+        btn.innerHTML = icon('star');
         btn.classList.toggle('on', nowOn);
         if (markedOnly && !nowOn) renderIdiomList();
       });
@@ -5752,8 +5758,8 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
       document.getElementById('idiom-q-example').innerHTML = (q.dir === 'ja2en' && pc)
         ? `<span class="idiom-chunk">${escHtml(pc.ja)}</span><div class="idiom-chunk-hint">英語にすると？</div>`
         : pc
-        ? `<span class="idiom-chunk">${chunkHtml(pc)}</span> <button class="speak-btn" data-text="${escAttr(pc.chunk)}">🔊</button><div class="idiom-chunk-hint">日本語にすると？（太字の${q.item.category.startsWith('prep') ? '前置詞' : '表現'}に注目）</div>`
-        : `${escHtml(q.item.ex)} <button class="speak-btn" data-text="${escAttr(q.item.ex)}">🔊</button>`;
+        ? `<span class="idiom-chunk">${chunkHtml(pc)}</span> <button class="speak-btn" data-text="${escAttr(pc.chunk)}">${icon('speaker')}</button><div class="idiom-chunk-hint">日本語にすると？（太字の${q.item.category.startsWith('prep') ? '前置詞' : '表現'}に注目）</div>`
+        : `${escHtml(q.item.ex)} <button class="speak-btn" data-text="${escAttr(q.item.ex)}">${icon('speaker')}</button>`;
       if (q.dir !== 'ja2en') speak(pc ? pc.chunk : q.item.ex); // 英文が見えている出題だけ自動で読み上げる
       const group = document.getElementById('idiom-choice-group');
       group.hidden = false;
@@ -6008,7 +6014,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
       document.getElementById('idiom-reveal-freq').innerHTML = freqBadgeHtml(q.item.freq, 'id', q.item.no);
       document.getElementById('idiom-reveal-meaning').textContent = q.item.meaning;
       const nuanceEl = document.getElementById('idiom-reveal-nuance');
-      if (q.item.nuance) { nuanceEl.innerHTML = '💡 ' + escHtml(q.item.nuance) + altHtml(q.item); nuanceEl.hidden = false; }
+      if (q.item.nuance) { nuanceEl.innerHTML = icon('bulb','ic-sm') + ' ' + escHtml(q.item.nuance) + altHtml(q.item); nuanceEl.hidden = false; }
       else { nuanceEl.textContent = ''; nuanceEl.hidden = true; }
       document.getElementById('idiom-reveal-ex').textContent = q.item.ex;
       document.getElementById('idiom-reveal-speak-btn').dataset.text = q.item.ex || '';
@@ -6096,13 +6102,13 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
   // 結果一覧から開く詳細（句動詞と同じモーダル）に入れる熟語の中身
   function idiomDetailItem(item, ok) {
     const pc = prepChunkOf(item);
-    const sentRow = (en, ja) => `<div class="reveal-sentence-row"><div class="reveal-sentence">${escHtml(en)}</div><button class="speak-btn" type="button" data-text="${escAttr(en)}" aria-label="読み上げ">🔊</button></div><div class="reveal-ja">${escHtml(ja || '')}</div>`;
+    const sentRow = (en, ja) => `<div class="reveal-sentence-row"><div class="reveal-sentence">${escHtml(en)}</div><button class="speak-btn" type="button" data-text="${escAttr(en)}" aria-label="読み上げ">${icon('speaker')}</button></div><div class="reveal-ja">${escHtml(ja || '')}</div>`;
     // 熟語の解答後の解説と同じ並び：見出し(＋これまでの回数) → 分類 → 意味 → ニュアンス → 例文 → 語源
     let html = `<div class="reveal-box dd-reveal">`;
     html += `<div class="reveal-title-row"><div class="reveal-verb">${escHtml(item.phrase)}</div>　　<div class="reveal-answer-stats">${idiomAnswerStatsHtml(idiomKey(item))}</div></div>`;
     if (item.categoryLabel || freqBadgeHtml(item.freq, 'id', item.no)) html += `<div class="idiom-tag-row">${item.categoryLabel ? `<div class="idiom-category-tag">${escHtml(item.categoryLabel)}</div>` : ''}${freqBadgeHtml(item.freq, 'id', item.no)}</div>`;
     html += `<div class="reveal-meaning">${escHtml(item.meaning || '')}</div>`;
-    if (item.nuance) html += `<div class="reveal-nuance">💡 ${escHtml(item.nuance)}${altHtml(item)}</div>`;
+    if (item.nuance) html += `<div class="reveal-nuance">${icon('bulb','ic-sm')} ${escHtml(item.nuance)}${altHtml(item)}</div>`;
     if (pc) html += sentRow(pc.chunk, pc.ja);
     if (item.ex) html += (pc ? '<div class="reveal-extra-ex-row">' : '') + sentRow(item.ex, item.ja) + (pc ? '</div>' : '');
     if (item.etymology) html += `<div class="etym-box">${etymHtml(item.etymology, '')}</div>`;
@@ -6144,7 +6150,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
         parts.push('内訳（正解/出題）: ' + Object.keys(byTier).sort().map(t => `${MIX_TIER_NAMES[t]} ${byTier[t].ok}/${byTier[t].total}`).join(' ・ '));
       }
       if (idiomQuizState.graduated && idiomQuizState.graduated.length) {
-        parts.push('🎓 鬼門卒業: ' + idiomQuizState.graduated.join('、'));
+        parts.push(icon('cap','ic-sm') + ' 鬼門卒業: ' + idiomQuizState.graduated.join('、'));
       }
       sumEl.innerHTML = parts.map(p => escHtml(p)).join('<br>');
       sumEl.hidden = !parts.length;
@@ -6386,7 +6392,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
     rec.maxAlternatives = 1;
     resultEl.hidden = false;
     resultEl.className = 'shadow-mic-result listening';
-    resultEl.textContent = '🎤 聞き取り中…話してください';
+    resultEl.innerHTML = icon('mic', 'ic-sm') + ' 聞き取り中…話してください';
     let done = false;
     let ended = false;
     let pendingStatus = null;
@@ -6513,8 +6519,8 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
         <div class="wi-head">
           <span class="wi-verb">${escHtml(e.title)}</span>
           <div class="wi-right">
-            <button class="wi-mark${marked ? ' on' : ''}" type="button" aria-label="マーク">${marked ? '★' : '☆'}</button>
-            <span class="wi-stage">${has ? '🗣️ 会話あり' : '準備中'}</span>
+            <button class="wi-mark${marked ? ' on' : ''}" type="button" aria-label="マーク">${icon('star')}</button>
+            <span class="wi-stage">${has ? icon('chat','ic-sm') + ' 会話あり' : '準備中'}</span>
           </div>
         </div>
         <div class="wi-meaning">${escHtml(e.meaning)}</div>
@@ -6524,7 +6530,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const nowOn = toggleShadowMarked(entries[i]);
-        btn.textContent = nowOn ? '★' : '☆';
+        btn.innerHTML = icon('star');
         btn.classList.toggle('on', nowOn);
       });
     });
@@ -6548,7 +6554,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
     document.getElementById('shadow-detail-meaning').textContent = e.meaning;
     const markBtn = document.getElementById('shadow-detail-mark-btn');
     const marked = isShadowMarked(e);
-    markBtn.textContent = marked ? '★' : '☆';
+    markBtn.innerHTML = icon('star');
     markBtn.classList.toggle('on', marked);
     const dlg = DIALOGUES[e.key];
     const linesEl = document.getElementById('shadow-dialogue-lines');
@@ -6654,7 +6660,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
     if (!e) return;
     const nowOn = toggleShadowMarked(e);
     const btn = document.getElementById('shadow-detail-mark-btn');
-    btn.textContent = nowOn ? '★' : '☆';
+    btn.innerHTML = icon('star');
     btn.classList.toggle('on', nowOn);
   });
   document.getElementById('shadow-play-all-btn').addEventListener('click', playAllSequence);
@@ -6785,10 +6791,10 @@ function startWordFocusQuiz(wordText) {
       const streakBadge = st >= 2 ? `<span class="abceed-label-badge">${st}連続</span>` : '';
       return `<div class="word-item ${statusOf(w, prog)}">
         <div class="wi-head"><span class="wi-verb">${escHtml(w.word)}${badges}${dup}${streakBadge}</span>
-        <button class="speak-btn" type="button" data-text="${escHtml(w.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>
+        <button class="speak-btn" type="button" data-text="${escHtml(w.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button></div>
         <div class="wi-meaning">${escHtml(w.meaning)}</div>
         <div class="wi-detail">
-          <div class="ex">${escHtml(w.ex)} <button class="speak-btn" type="button" data-text="${escHtml(w.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>
+          <div class="ex">${escHtml(w.ex)} <button class="speak-btn" type="button" data-text="${escHtml(w.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button></div>
           <div class="ja">${escHtml(w.ja)}</div>
           ${ownSentViewHtml(ownKey(w))}
         </div>
@@ -6897,7 +6903,7 @@ function startWordFocusQuiz(wordText) {
           <div class="abr-meaning">${escHtml(r.w.meaning)}</div>
         </div>
         <div class="abr-mark ${r.ok ? 'abr-mark-ok' : 'abr-mark-ng'}">${r.ok ? '○' : '×'}</div>
-        <button type="button" class="abr-help" data-help="${i}" aria-label="解説">?</button>
+        <button type="button" class="abr-help" data-help="${i}" aria-label="解説">${icon('help')}</button>
         <div class="abr-detail" hidden>
           ${wordDetailHtml({ word: r.w.word, meaning: r.w.meaning, ex: r.w.ex, ja: r.w.ja,
             count: r.w.count, src: 'Abceed単語・' + r.w.labels.join(' / '), ownKey: ownKey(r.w),
@@ -6987,13 +6993,6 @@ function startWordFocusQuiz(wordText) {
       }, Math.max(streakOf(w), OWN_SENT_MIN_REPS), w.meaning);
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-  });
-  $('abceed-quit-btn').addEventListener('click', () => {
-    quiz = null;
-    $('abceed-quiz').hidden = true;
-    document.body.classList.remove('abq-open');
-    renderStats();
-    renderList();
   });
   $('abceed-done-close-btn').addEventListener('click', () => {
     $('abceed-done').hidden = true;
@@ -7094,17 +7093,17 @@ function startWordFocusQuiz(wordText) {
       review: '<span class="dict-status dict-status-ng" aria-label="要復習">!</span>',
       new: '<span class="dict-status dict-status-new" aria-label="未学習">✓</span>' };
     listEl.innerHTML = items.slice(0, shown).map((it, i) => `
-      <div class="word-item dict-row">
-        <div class="dict-row-main">
-          <div class="wi-verb"><span class="dict-no">${i + 1}.</span> ${escHtml(it.word)}</div>
-          <div class="wi-meaning">${escHtml(it.meaning)}</div>
+      <div class="word-item abr-row dict-row">
+        <div class="abr-row-main">
+          <div class="abr-word"><span class="dict-no">${i + 1}.</span> ${escHtml(it.word)}</div>
+          <div class="abr-meaning">${escHtml(it.meaning)}</div>
           <div class="dict-src">${escHtml(it.src)}</div>
         </div>
         ${statusIcon[it.status]}
-        <button class="speak-btn" type="button" data-text="${escHtml(it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button>
-        <div class="wi-detail">
+        <button class="speak-btn" type="button" data-text="${escHtml(it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button>
+        <div class="wi-detail abr-detail" hidden>
           ${wordDetailHtml(Object.assign({}, it, { ownId: 'dict-own-' + i,
-            markBtnHtml: `<button type="button" class="wd-mark-btn${loadJSON('pv_study_question_marks', {})['all:' + it.markId] ? ' on' : ''}" data-dict-mark="${i}" aria-label="?をつける">?${loadJSON('pv_study_question_marks', {})['all:' + it.markId] ? '付き' : 'をつける'}</button>` }))}
+            markBtnHtml: `<button type="button" class="wd-mark-btn${loadJSON('pv_study_question_marks', {})['all:' + it.markId] ? ' on' : ''}" data-dict-mark="${i}" aria-label="?をつける">${icon('help','ic-sm')}${loadJSON('pv_study_question_marks', {})['all:' + it.markId] ? '?付き' : '?をつける'}</button>` }))}
         </div>
       </div>`).join('') || '<div class="empty-note">該当する単語がありません</div>';
     document.getElementById('dict-all-more-btn').hidden = items.length <= shown;
@@ -7120,10 +7119,12 @@ function startWordFocusQuiz(wordText) {
           if (m[k]) delete m[k]; else m[k] = true;
           saveJSON('pv_study_question_marks', m);
           markBtn.classList.toggle('on', !!m[k]);
-          markBtn.textContent = m[k] ? '?付き' : '?をつける';
+          markBtn.innerHTML = icon('help', 'ic-sm') + (m[k] ? '?付き' : '?をつける');
           return;
         }
         el.classList.toggle('open');
+        const det = el.querySelector('.wi-detail');
+        if (det) det.hidden = !el.classList.contains('open');
         if (el.classList.contains('open')) renderDetailOwn(el, it);
       });
     });
@@ -7135,6 +7136,9 @@ function startWordFocusQuiz(wordText) {
   });
   document.getElementById('dict-review-btn').addEventListener('click', () => {
     if (window.startStudyQuizByRange) window.startStudyQuizByRange(document.getElementById('dict-range-select').value, 'review');
+  });
+  document.getElementById('dict-start-btn').addEventListener('click', () => {
+    if (window.startStudyQuizByRange) window.startStudyQuizByRange(document.getElementById('dict-range-select').value, 'list');
   });
   document.getElementById('dict-all-search').addEventListener('input', () => { shown = 100; render(); });
   document.getElementById('dict-all-more-btn').addEventListener('click', () => { shown += 200; render(); });
@@ -7163,10 +7167,10 @@ function startWordFocusQuiz(wordText) {
         (w.count > 1 ? `<span class="abceed-label-badge">×${w.count}登録</span>` : '');
       return `<div class="word-item ${st}">
         <div class="wi-head"><span class="wi-verb">${escHtml(w.word)}${badges}</span>
-        <button class="speak-btn" type="button" data-text="${escHtml(w.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>
+        <button class="speak-btn" type="button" data-text="${escHtml(w.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button></div>
         <div class="wi-meaning">${escHtml(w.meaning)}</div>
         <div class="wi-detail">
-          <div class="ex">${escHtml(w.ex)} <button class="speak-btn" type="button" data-text="${escHtml(w.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>
+          <div class="ex">${escHtml(w.ex)} <button class="speak-btn" type="button" data-text="${escHtml(w.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button></div>
           <div class="ja">${escHtml(w.ja)}</div>
           ${ownSentViewHtml('abceed:' + w.word.toLowerCase())}
         </div>
@@ -7409,6 +7413,8 @@ function startWordFocusQuiz(wordText) {
     $('st-quiz').hidden = name !== 'quiz';
     $('st-done').hidden = name !== 'done';
     $('st-bottom').hidden = name === 'quiz' || name === 'done' || name === 'settings';
+    // クイズ中は左上の×ボタンを出さない（結果画面・ホーム等では残す）
+    $('st-close-btn').style.visibility = name === 'quiz' ? 'hidden' : '';
     $('app-topbar').hidden = true;
     $('st-title').textContent =
       name === 'settings' ? '学習設定' : name === 'done' ? '学習結果' :
@@ -7552,10 +7558,10 @@ function startWordFocusQuiz(wordText) {
           <div class="abr-word"><span class="st-status-dot" style="background:${dotColor[it.status]}"></span>${escHtml(it.word)}</div>
           <div class="abr-meaning">${escHtml(it.meaning)}</div>
         </div>
-        <button type="button" class="st-mark-btn${isMarked(range().id, it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">?</button>
+        <button type="button" class="st-mark-btn${isMarked(range().id, it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">${icon('help')}</button>
         <div class="abr-detail" hidden>
           ${wordDetailHtml(detailOf(it, 'st-list-own-' + i,
-            `<button type="button" class="wd-mark-btn${isMarked(range().id, it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">?${isMarked(range().id, it.id) ? '付き' : 'をつける'}</button>`))}
+            `<button type="button" class="wd-mark-btn${isMarked(range().id, it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">${icon('help','ic-sm')}${isMarked(range().id, it.id) ? '?付き' : '?をつける'}</button>`))}
         </div>
       </div>`).join('') || '<div class="abr-row">該当する単語がありません</div>';
     $('st-list-more-btn').hidden = items.length <= listShown;
@@ -7568,7 +7574,7 @@ function startWordFocusQuiz(wordText) {
           const on = toggleMark(range().id, it.id);
           el.querySelectorAll('[data-mark]').forEach(b => {
             b.classList.toggle('on', on);
-            if (b.classList.contains('wd-mark-btn')) b.textContent = on ? '?付き' : '?をつける';
+            if (b.classList.contains('wd-mark-btn')) b.innerHTML = icon('help', 'ic-sm') + (on ? '?付き' : '?をつける');
           });
           return;
         }
@@ -7729,7 +7735,7 @@ function startWordFocusQuiz(wordText) {
           <div class="abr-meaning">${escHtml(r.it.meaning)}</div>
         </div>
         <div class="abr-mark ${r.ok ? 'abr-mark-ok' : 'abr-mark-ng'}">${r.ok ? '○' : '×'}</div>
-        <button type="button" class="abr-help${isMarked(range().id, r.it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">?</button>
+        <button type="button" class="abr-help${isMarked(range().id, r.it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">${icon('help')}</button>
         <div class="abr-detail" hidden>
           ${wordDetailHtml(detailOf(r.it, canOwn ? 'st-done-own-' + i : '',
             `<button type="button" class="wd-mark-btn${isMarked(range().id, r.it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">?${isMarked(range().id, r.it.id) ? '付き' : 'をつける'}</button>`))}
@@ -7746,7 +7752,7 @@ function startWordFocusQuiz(wordText) {
           const on = toggleMark(range().id, r.it.id);
           el.querySelectorAll('[data-mark]').forEach(b => {
             b.classList.toggle('on', on);
-            if (b.classList.contains('wd-mark-btn')) b.textContent = on ? '?付き' : '?をつける';
+            if (b.classList.contains('wd-mark-btn')) b.innerHTML = icon('help', 'ic-sm') + (on ? '?付き' : '?をつける');
           });
           return;
         }
@@ -7766,7 +7772,7 @@ function startWordFocusQuiz(wordText) {
     else if (screen === 'quiz' || screen === 'done') { quiz = null; renderHome(); show('home'); }
     else {
       close();
-      $('app-top-title').textContent = '辞書';
+      $('app-top-title').textContent = '一覧';
       $('app-topbar').hidden = false;
       $('st-bottom').hidden = false;
       const tabBtn = document.querySelector('.tab[data-tab="list"]');
@@ -7841,7 +7847,7 @@ function startWordFocusQuiz(wordText) {
     if (e.propertyName === 'transform' && carouselAnim) { carouselAnim = false; snapCarousel(); }
   });
   window.addEventListener('resize', () => { if (screen === 'home') setTrack(0, false); });
-  const TAB_TITLES = { list: '辞書', nuance: '使い分け', stats: '記録' };
+  const TAB_TITLES = { list: '一覧', nuance: '使い分け', stats: '記録' };
   function syncBottomMenuActive() {
     const judgeOpen = !document.getElementById('own-judge-list-pop').hidden;
     document.querySelectorAll('.st-bottom-btn').forEach(b => {

@@ -931,3 +931,24 @@ body.abq-open .app-head, body.abq-open .tabs{display:none;}
 .st-count-val{font-size:20px; font-weight:700; color:#1c1c1e; min-width:64px; text-align:center;}
 .st-count-val span{font-size:34px; font-weight:800;}
 .st-set-done{flex:none; width:100%; margin-top:26px;}
+
+/* build 295: 起動時は学習トップ／詳細設定は学習設定へ */
+#quiz-setup .setup-row{display:none;}
+.abq-close{color:#1c1c1e; font-family:inherit; flex:none;}
+.st-reset-btn{flex:none; width:auto; padding:9px 22px; font-size:15px; border-radius:999px; color:#1c1c1e;}
+.st-select{font-size:17px; font-weight:700; color:#1c1c1e; padding:8px 10px; border:1px solid #d8d8de;
+  border-radius:10px; background:#fff; max-width:55%;}
+#st-settings{padding-bottom:20px;}
+.st-bottom{overflow-x:auto; justify-content:flex-start; scrollbar-width:none;}
+.st-bottom::-webkit-scrollbar{display:none;}
+.st-bottom-btn{flex:0 0 auto; min-width:74px; padding-left:8px; padding-right:8px; white-space:nowrap;}
+.content-toggle-label{cursor:pointer;}
+/* 辞書は全部まとめ（旧切替・個別一覧は非表示） */
+#view-list > .setup-row, #pv-list-wrap, #idiom-list-wrap, #abceed-dict-wrap{display:none !important;}
+/* 全画面系フォント: Abceedアプリ風クリーンなサンセリフ */
+#study-top,#abceed-quiz,#abceed-done{
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  letter-spacing:0; font-feature-settings:"tnum" 1;}
+#study-top button,#study-top input,#study-top select,
+#abceed-quiz button,#abceed-done button{font-family:inherit;}
+#study-top .st-count-num,#study-top .st-donut-pct,#study-top .st-count-val span{font-weight:700; letter-spacing:-.01em;}

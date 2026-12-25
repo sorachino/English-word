@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#16233B">
-<meta name="build-version" content="294">
+<meta name="build-version" content="295">
 <title>句動詞ノート — Phrasal Verbs</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -58,7 +58,7 @@
   <button class="tab" data-tab="mydict"><span class="tab-idx">03</span>MY辞書</button>
   <button class="tab" data-tab="nuance"><span class="tab-idx">04</span>使い分け</button>
   <button class="tab" data-tab="stats"><span class="tab-idx">05</span>記録</button>
-  <button class="tab" data-tab="abceed"><span class="tab-idx">06</span>ABceed単語</button>
+  <button class="tab" data-tab="abceed"><span class="tab-idx">06</span>Abceed単語</button>
   <button class="tab" data-tab="shadow" hidden><span class="tab-idx">07</span>音読</button>
 </nav>
 
@@ -351,12 +351,21 @@
 
   <!-- ============ 単語帳 ============ -->
   <section class="view" id="view-list">
+    <div id="dict-all-wrap">
+      <div class="list-controls">
+        <input type="search" id="dict-all-search" placeholder="単語・意味・例文で検索（全部まとめ）">
+      </div>
+      <div class="abceed-list-count" id="dict-all-count"></div>
+      <div class="word-list" id="dict-all-list"></div>
+      <button type="button" class="btn-ghost btn-block" id="dict-all-more-btn" hidden>もっと表示</button>
+    </div>
     <div class="setup-row">
       <label>表示内容</label>
       <div class="content-toggle-wrap" id="list-content-toggle-wrap">
         <span class="content-toggle-label active" data-content="pv">句動詞</span>
         <button type="button" class="content-toggle-switch" id="list-content-switch" role="switch" aria-checked="false"><span class="content-toggle-knob"></span></button>
         <span class="content-toggle-label" data-content="idiom">熟語</span>
+        <span class="content-toggle-label" data-content="abceed">Abceed単語</span>
       </div>
     </div>
     <div id="pv-list-wrap">
@@ -454,6 +463,21 @@
         <button class="chip" data-status="ng">苦手</button>
       </div>
       <div class="word-list" id="idiom-list"></div>
+    </div>
+
+    <div class="abceed-dict-wrap" id="abceed-dict-wrap" hidden>
+      <div class="list-controls">
+        <input type="search" id="dict-abceed-search" placeholder="Abceed単語・意味・例文で検索">
+      </div>
+      <div class="chip-group" id="dict-abceed-label-group">
+        <button class="chip active" data-label="all">すべて</button>
+        <button class="chip" data-label="日常">日常</button>
+        <button class="chip" data-label="単語テスト">単語テスト</button>
+        <button class="chip" data-label="The good place">The good place</button>
+      </div>
+      <div class="abceed-list-count" id="dict-abceed-count"></div>
+      <div class="word-list" id="dict-abceed-list"></div>
+      <button type="button" class="btn-ghost btn-block" id="dict-abceed-more-btn" hidden>もっと表示</button>
     </div>
   </section>
 
@@ -674,6 +698,7 @@
           <span class="content-toggle-label active" data-content="pv">句動詞</span>
           <button type="button" class="content-toggle-switch" id="shadow-content-switch" role="switch" aria-checked="false"><span class="content-toggle-knob"></span></button>
           <span class="content-toggle-label" data-content="idiom">熟語</span>
+        <span class="content-toggle-label" data-content="abceed">Abceed単語</span>
         </div>
       </div>
       <div class="list-controls">
@@ -704,7 +729,7 @@
   </section>
 
 
-  <!-- ============ ABceed MY単語 ============ -->
+  <!-- ============ Abceed MY単語 ============ -->
   <section class="view" id="view-abceed">
     <div class="card quiz-setup">
       <button type="button" class="btn-primary btn-block study-top-open">📊 学習トップ（範囲を選んで学習）</button>
@@ -923,9 +948,19 @@
 
   <div id="st-settings" hidden>
     <div class="st-set-head">
-      <span class="st-set-title">復習条件</span>
-      <button type="button" class="btn-ghost" id="st-reset-btn">リセット</button>
+      <span class="st-set-title">出題内容</span>
+      <button type="button" class="btn-ghost st-reset-btn" id="st-reset-btn">リセット</button>
     </div>
+    <div id="st-quiz-content"></div>
+    <div class="st-set-title">使用頻度</div>
+    <div id="st-quiz-freq"></div>
+    <div class="st-set-row">
+      <span class="st-set-label">パーティクル</span>
+      <select id="st-quiz-particle" class="st-select"></select>
+    </div>
+    <div class="st-set-title">出題モード</div>
+    <div id="st-quiz-mode"></div>
+    <div class="st-set-title">復習条件</div>
     <div id="st-review-conds"></div>
     <div class="st-set-row">
       <span class="st-set-label">1回の学習問題数</span>
@@ -994,6 +1029,12 @@
     <button type="button" class="st-bottom-btn active" data-menu="home"><span class="st-bottom-icon">✓✓</span>習得</button>
     <button type="button" class="st-bottom-btn" data-menu="list"><span class="st-bottom-icon">☰</span>一覧</button>
     <button type="button" class="st-bottom-btn" data-menu="review"><span class="st-bottom-icon">↻</span>総復習</button>
+    <button type="button" class="st-bottom-btn" data-tab="quiz"><span class="st-bottom-icon">01</span>クイズ</button>
+    <button type="button" class="st-bottom-btn" data-tab="list"><span class="st-bottom-icon">02</span>辞書</button>
+    <button type="button" class="st-bottom-btn" data-tab="mydict"><span class="st-bottom-icon">03</span>MY辞書</button>
+    <button type="button" class="st-bottom-btn" data-tab="nuance"><span class="st-bottom-icon">04</span>使い分け</button>
+    <button type="button" class="st-bottom-btn" data-tab="stats"><span class="st-bottom-icon">05</span>記録</button>
+    <button type="button" class="st-bottom-btn" data-tab="abceed"><span class="st-bottom-icon">06</span>Abceed単語</button>
   </nav>
 </div>
 
@@ -1014,7 +1055,7 @@
 <script src="pv-chunks.js?v=17"></script>
 <script src="my-chunks.js?v=5"></script>
 <script src="abceed-words.js?v=1"></script>
-<script src="app.js?v=294"></script>
+<script src="app.js?v=295"></script>
 <div class="freq-pop" id="freq-pop" hidden>
   <div class="freq-pop-backdrop"></div>
   <div class="freq-pop-card" role="dialog" aria-modal="true">

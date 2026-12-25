@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#16233B">
-<meta name="build-version" content="295">
+<meta name="build-version" content="296">
 <title>句動詞ノート — Phrasal Verbs</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -55,11 +55,9 @@
 <nav class="tabs" id="tabs">
   <button class="tab active" data-tab="quiz"><span class="tab-idx">01</span>クイズ</button>
   <button class="tab" data-tab="list"><span class="tab-idx">02</span>辞書</button>
-  <button class="tab" data-tab="mydict"><span class="tab-idx">03</span>MY辞書</button>
-  <button class="tab" data-tab="nuance"><span class="tab-idx">04</span>使い分け</button>
-  <button class="tab" data-tab="stats"><span class="tab-idx">05</span>記録</button>
-  <button class="tab" data-tab="abceed"><span class="tab-idx">06</span>Abceed単語</button>
-  <button class="tab" data-tab="shadow" hidden><span class="tab-idx">07</span>音読</button>
+  <button class="tab" data-tab="nuance"><span class="tab-idx">03</span>使い分け</button>
+  <button class="tab" data-tab="stats"><span class="tab-idx">04</span>記録</button>
+  <button class="tab" data-tab="shadow" hidden><span class="tab-idx">05</span>音読</button>
 </nav>
 
 <main id="views">
@@ -359,6 +357,14 @@
       <div class="word-list" id="dict-all-list"></div>
       <button type="button" class="btn-ghost btn-block" id="dict-all-more-btn" hidden>もっと表示</button>
     </div>
+    <div class="mydict-in-dict" id="mydict-in-dict">
+      <div class="my-words-head">自分の登録語（MY辞書）</div>
+      <div class="list-controls">
+        <input type="search" id="mydict-search" placeholder="自分の登録語を日本語・英語で検索">
+      </div>
+      <button type="button" class="btn-primary btn-block" id="open-mydict-form-btn">＋ 自分の単語を新規登録</button>
+      <div class="word-list" id="mydict-word-list"></div>
+    </div>
     <div class="setup-row">
       <label>表示内容</label>
       <div class="content-toggle-wrap" id="list-content-toggle-wrap">
@@ -550,21 +556,12 @@
       </div>
     </div>
 
-  <!-- ============ MY辞書（日本語→英語） ============ -->
-  <section class="view" id="view-mydict">
-    <div class="list-controls">
-      <input type="search" id="mydict-search" placeholder="日本語・英語で検索">
-    </div>
-    <button type="button" class="btn-primary btn-block" id="open-mydict-form-btn">＋ 新規登録</button>
-    <div class="word-list" id="mydict-word-list"></div>
-  </section>
-
   <!-- ============ MY辞書に追加（モーダル） ============ -->
   <div class="dd-modal" id="mydict-form-modal" hidden>
     <div class="dd-backdrop" id="mydict-form-backdrop"></div>
     <div class="dd-card">
     <div class="dd-head">
-      <div class="dd-pos">MY辞書に登録</div>
+      <div class="dd-pos">辞書に登録（自分の単語）</div>
       <button class="dd-close" id="mydict-form-close" aria-label="閉じる">×</button>
     </div>
     <form class="card dict-form" id="mydict-form">
@@ -582,7 +579,7 @@
       <label>メモ・ニュアンス</label>
       <textarea id="md-note" placeholder="例：ビジネスでよく使う。互いに譲り合うニュアンス。"></textarea>
 
-      <button type="submit" class="btn-primary" id="mydict-submit-btn">MY辞書に追加</button>
+      <button type="submit" class="btn-primary" id="mydict-submit-btn">辞書に追加</button>
       <button type="button" class="btn-ghost" id="mydict-cancel-edit-btn" hidden>編集をキャンセル</button>
     </form>
     </div>
@@ -1031,10 +1028,8 @@
     <button type="button" class="st-bottom-btn" data-menu="review"><span class="st-bottom-icon">↻</span>総復習</button>
     <button type="button" class="st-bottom-btn" data-tab="quiz"><span class="st-bottom-icon">01</span>クイズ</button>
     <button type="button" class="st-bottom-btn" data-tab="list"><span class="st-bottom-icon">02</span>辞書</button>
-    <button type="button" class="st-bottom-btn" data-tab="mydict"><span class="st-bottom-icon">03</span>MY辞書</button>
-    <button type="button" class="st-bottom-btn" data-tab="nuance"><span class="st-bottom-icon">04</span>使い分け</button>
-    <button type="button" class="st-bottom-btn" data-tab="stats"><span class="st-bottom-icon">05</span>記録</button>
-    <button type="button" class="st-bottom-btn" data-tab="abceed"><span class="st-bottom-icon">06</span>Abceed単語</button>
+    <button type="button" class="st-bottom-btn" data-tab="nuance"><span class="st-bottom-icon">03</span>使い分け</button>
+    <button type="button" class="st-bottom-btn" data-tab="stats"><span class="st-bottom-icon">04</span>記録</button>
   </nav>
 </div>
 
@@ -1055,7 +1050,7 @@
 <script src="pv-chunks.js?v=17"></script>
 <script src="my-chunks.js?v=5"></script>
 <script src="abceed-words.js?v=1"></script>
-<script src="app.js?v=295"></script>
+<script src="app.js?v=296"></script>
 <div class="freq-pop" id="freq-pop" hidden>
   <div class="freq-pop-backdrop"></div>
   <div class="freq-pop-card" role="dialog" aria-modal="true">

@@ -3,16 +3,64 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '317'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '318'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
+
+    // キャッシュ回避つきで最新版のindex.htmlを取り直す。
+    // iOSホーム画面Webアプリは古いindex.htmlを保持し続けることがあり、
+    // 開き直しても直らないため、URLにビルド番号を付けて別URLとして読み直す。
+    const reloadFresh = (targetBuild) => {
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set('v', targetBuild || EXPECTED_BUILD);
+        url.searchParams.set('t', String(Date.now()));
+        location.replace(url.toString());
+      } catch (e) { location.reload(); }
+    };
+    const triedKey = 'pv_build_reload_' + (htmlBuild || '?') + '_' + EXPECTED_BUILD;
+    let alreadyTried = false;
+    try { alreadyTried = sessionStorage.getItem(triedKey) === '1'; } catch (e) {}
+
     if (htmlBuild !== EXPECTED_BUILD) {
+      if (!alreadyTried) {
+        // まず自動で1回だけ最新版を取り直す（無限ループ防止に試行済みを記録）
+        try { sessionStorage.setItem(triedKey, '1'); } catch (e) {}
+        reloadFresh(EXPECTED_BUILD);
+        return;
+      }
+      // 自動で直らなかった時だけ、1タップで直せる帯を出す
       const banner = document.createElement('div');
-      banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:99999; background:#B23A2E; color:#fff; padding:10px 14px; font-size:12.5px; text-align:center; font-family:sans-serif; line-height:1.5;';
-      banner.textContent = `⚠ index.html と app.js のバージョンが一致していません（HTML: ${htmlBuild || '不明'} / JS: ${EXPECTED_BUILD}）。index.html・app.js・style.css を全部まとめて、最新版に上書きアップロードし直してください。`;
-      document.addEventListener('DOMContentLoaded', () => document.body.prepend(banner));
-      if (document.body) document.body.prepend(banner);
+      banner.style.cssText = 'position:fixed; top:0; left:0; right:0; z-index:99999; background:#B23A2E; color:#fff; padding:10px 14px; font-size:13px; text-align:center; font-family:sans-serif; line-height:1.5;';
+      const msg = document.createElement('span');
+      msg.textContent = '新しいバージョンがあります。';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '再読み込み';
+      btn.style.cssText = 'margin-left:10px; padding:4px 14px; border:1px solid #fff; border-radius:999px; background:#fff; color:#B23A2E; font-size:13px; font-weight:700;';
+      btn.addEventListener('click', () => reloadFresh(EXPECTED_BUILD));
+      banner.append(msg, btn);
+      const show = () => { if (document.body && !banner.isConnected) document.body.prepend(banner); };
+      document.addEventListener('DOMContentLoaded', show);
+      show();
+      return;
+    }
+
+    // HTMLとJSが揃っていても、両方とも古いキャッシュの組み合わせがあり得る。
+    // 起動時に1回だけ最新版のビルド番号を確認し、新しければ自動で取り直す。
+    const checkKey = 'pv_build_checked';
+    let checked = false;
+    try { checked = sessionStorage.getItem(checkKey) === '1'; } catch (e) {}
+    if (!checked && window.fetch) {
+      try { sessionStorage.setItem(checkKey, '1'); } catch (e) {}
+      window.fetch('index.html?check=' + Date.now(), { cache: 'no-store' })
+        .then(r => (r.ok ? r.text() : ''))
+        .then(text => {
+          const m = text.match(/<meta name="build-version" content="([^"]+)">/);
+          if (m && m[1] !== htmlBuild) reloadFresh(m[1]);
+        })
+        .catch(() => { /* オフライン時はそのまま使う */ });
     }
   } catch (e) { /* 検知処理自体が失敗しても、本体の動作は止めない */ }
 })();

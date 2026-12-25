@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#16233B">
-<meta name="build-version" content="298">
+<meta name="theme-color" content="#ffffff">
+<meta name="build-version" content="300">
 <title>句動詞ノート — Phrasal Verbs</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="句動詞ノート">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=108">
+<link rel="stylesheet" href="style.css?v=109">
 <style>
   .done-mix-summary { margin: 6px 0 10px; font-size: 13.5px; line-height: 1.7; text-align: center; }
   .nuance-verb-chip .nv-counts { font-size: 10.5px; opacity: .7; }
@@ -38,21 +38,18 @@
 </head>
 <body>
 
-<header class="app-head">
-  <div class="brand">
-    <span class="brand-mark">句</span>
-    <div class="brand-text">
-      <div class="brand-title">句動詞ノート</div>
-      <div class="brand-sub" id="brand-sub" role="button" tabindex="0" aria-label="バージョン情報">PHRASAL VERB LEDGER · <span id="app-build">build …</span></div>
-    </div>
+<header class="app-topbar" id="app-topbar" hidden>
+  <div class="app-top-left">
+    <div class="app-top-title" id="app-top-title">辞書</div>
+    <div class="brand-sub" id="brand-sub" role="button" tabindex="0" aria-label="バージョン情報"><span id="app-build">build …</span></div>
   </div>
-  <div class="head-right">
-    <button class="notify-btn" id="notify-btn" type="button" aria-label="判定の通知">🔔<span class="notify-badge" id="notify-badge" hidden></span></button>
+  <div class="head-right" id="app-head-right">
     <div class="streak" id="streak-pill">🔥 <span id="streak-num">0</span></div>
+    <button type="button" class="abq-close app-settings-btn" id="app-settings-btn" aria-label="設定">⚙️</button>
   </div>
 </header>
 
-<nav class="tabs" id="tabs">
+<nav class="tabs" id="tabs" hidden aria-hidden="true">
   <button class="tab active" data-tab="list"><span class="tab-idx">01</span>辞書</button>
   <button class="tab" data-tab="nuance"><span class="tab-idx">02</span>使い分け</button>
   <button class="tab" data-tab="stats"><span class="tab-idx">03</span>記録</button>
@@ -626,14 +623,6 @@
         <button class="chip" data-period="week">今週</button>
         <button class="chip" data-period="month">今月</button>
       </div>
-      <div class="lb-nickname-row">
-        <span>あなたの表示名：<b id="lb-my-name">未設定</b></span>
-        <button class="btn-ghost" id="lb-rename-btn">変更</button>
-      </div>
-      <div class="lb-nickname-row" style="gap:8px;flex-wrap:wrap">
-        <button class="btn-ghost" id="lb-pull-btn">クラウドから取り込む</button>
-        <button class="btn-ghost" id="lb-push-btn">この端末の記録をクラウドへ送る</button>
-      </div>
       <div class="lb-list" id="leaderboard-list"></div>
       <div class="empty-note" id="leaderboard-empty" hidden>まだ記録がありません。</div>
       <div class="empty-note" id="leaderboard-setup-note">ランキング機能は設定が完了すると使えるようになります。</div>
@@ -654,20 +643,6 @@
       <div class="word-list" id="recent-session-list"></div>
     </div>
 
-    <div class="card" id="voice-legacy-card" hidden>
-      <div class="section-label">読み上げ音声</div>
-      <select id="voice-select" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fff; margin-bottom:10px;">
-        <option value="">自動選択（おすすめの声を自動で選ぶ）</option>
-      </select>
-      <button class="btn-ghost btn-block" id="voice-diag-btn">利用できる音声を確認する</button>
-      <div class="empty-note" id="voice-diag-result" style="white-space:pre-line; margin-top:10px;"></div>
-    </div>
-    <div class="card" id="voice-cloud-card" hidden>
-      <div class="section-label">読み上げ音声（Neural2）</div>
-      <select id="cloud-voice-select" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fff; margin-bottom:10px;"></select>
-      <div class="empty-note" id="voice-cloud-note"></div>
-      <div class="empty-note" id="voice-cloud-usage"></div>
-    </div>
   </section>
 
   <!-- ============ 使い分け ============ -->
@@ -912,6 +887,7 @@
   <div class="st-top">
     <button type="button" class="abq-close" id="st-close-btn" aria-label="閉じる">✕</button>
     <div class="abq-title" id="st-title">学習トップ</div>
+    <div class="head-right" id="st-head-right"></div>
     <button type="button" class="abq-close st-menu-btn" id="st-menu-btn" aria-label="学習設定">…</button>
   </div>
 
@@ -958,6 +934,29 @@
         <span class="st-count-val"><span id="st-count-val">10</span>問</span>
         <button type="button" id="st-count-plus" aria-label="増やす">＋</button>
       </span>
+    </div>
+    <div class="st-set-title">アカウント・同期</div>
+      <div class="lb-nickname-row">
+        <span>あなたの表示名：<b id="lb-my-name">未設定</b></span>
+        <button class="btn-ghost" id="lb-rename-btn">変更</button>
+      </div>
+      <div class="lb-nickname-row" style="gap:8px;flex-wrap:wrap">
+        <button class="btn-ghost" id="lb-pull-btn">クラウドから取り込む</button>
+        <button class="btn-ghost" id="lb-push-btn">この端末の記録をクラウドへ送る</button>
+      </div>
+    <div class="card" id="voice-legacy-card" hidden>
+      <div class="section-label">読み上げ音声</div>
+      <select id="voice-select" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fff; margin-bottom:10px;">
+        <option value="">自動選択（おすすめの声を自動で選ぶ）</option>
+      </select>
+      <button class="btn-ghost btn-block" id="voice-diag-btn">利用できる音声を確認する</button>
+      <div class="empty-note" id="voice-diag-result" style="white-space:pre-line; margin-top:10px;"></div>
+    </div>
+    <div class="card" id="voice-cloud-card" hidden>
+      <div class="section-label">読み上げ音声（Neural2）</div>
+      <select id="cloud-voice-select" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fff; margin-bottom:10px;"></select>
+      <div class="empty-note" id="voice-cloud-note"></div>
+      <div class="empty-note" id="voice-cloud-usage"></div>
     </div>
     <button type="button" class="st-start-btn st-set-done" id="st-settings-done-btn">設定完了</button>
   </div>
@@ -1008,15 +1007,16 @@
     </div>
   </div>
 
-  <nav class="st-bottom" id="st-bottom">
-    <button type="button" class="st-bottom-btn active" data-menu="home"><span class="st-bottom-icon">✓✓</span>クイズ</button>
-    <button type="button" class="st-bottom-btn" data-menu="list"><span class="st-bottom-icon">☰</span>一覧</button>
-    <button type="button" class="st-bottom-btn" data-menu="review"><span class="st-bottom-icon">↻</span>総復習</button>
-    <button type="button" class="st-bottom-btn" data-tab="list"><span class="st-bottom-icon">01</span>辞書</button>
-    <button type="button" class="st-bottom-btn" data-tab="nuance"><span class="st-bottom-icon">02</span>使い分け</button>
-    <button type="button" class="st-bottom-btn" data-tab="stats"><span class="st-bottom-icon">03</span>記録</button>
-  </nav>
 </div>
+
+<nav class="st-bottom" id="st-bottom">
+  <button type="button" class="st-bottom-btn active" data-menu="home"><span class="st-bottom-icon">✓✓</span>クイズ</button>
+  <button type="button" class="st-bottom-btn" data-menu="list"><span class="st-bottom-icon">☰</span>一覧</button>
+  <button type="button" class="st-bottom-btn" data-menu="review"><span class="st-bottom-icon">↻</span>総復習</button>
+  <button type="button" class="st-bottom-btn" data-tab="list"><span class="st-bottom-icon">📖</span>辞書</button>
+  <button type="button" class="st-bottom-btn" data-tab="nuance"><span class="st-bottom-icon">⚖️</span>使い分け</button>
+  <button type="button" class="st-bottom-btn" data-menu="judge"><span class="st-bottom-icon">🔔</span>判定<span class="notify-badge st-judge-badge" id="notify-badge" hidden></span></button>
+</nav>
 
 <div class="toast" id="toast"></div>
 
@@ -1035,7 +1035,7 @@
 <script src="pv-chunks.js?v=17"></script>
 <script src="my-chunks.js?v=5"></script>
 <script src="abceed-words.js?v=1"></script>
-<script src="app.js?v=298"></script>
+<script src="app.js?v=300"></script>
 <div class="freq-pop" id="freq-pop" hidden>
   <div class="freq-pop-backdrop"></div>
   <div class="freq-pop-card" role="dialog" aria-modal="true">

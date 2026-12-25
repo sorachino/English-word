@@ -975,3 +975,106 @@ body.abq-open .app-head, body.abq-open .tabs{display:none;}
 .st-page .st-donut-wrap{height:min(62vw,280px); margin:18px 0 8px; align-items:center;}
 .st-page .st-counts{height:76px; margin:14px 0 18px; align-items:flex-start;}
 .st-page .st-start-btn{height:62px; padding:0 6px; display:flex; align-items:center; justify-content:center;}
+
+/* build 299: 白基調リデザイン＋下部メニュー据え置き（辞書/使い分け/記録/判定） */
+body{background:#fff; background-image:none; color:#1c1c1e;
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px));}
+button,input,select,textarea{font-family:inherit;}
+.app-head,.tabs{display:none !important;}
+.app-topbar{position:sticky; top:0; z-index:30; background:rgba(255,255,255,.94);
+  backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:space-between;
+  padding:calc(env(safe-area-inset-top, 0px) + 12px) 18px 10px; border-bottom:1px solid #f0f0f3;}
+.app-topbar[hidden]{display:none;}
+.app-top-left{display:flex; align-items:baseline; gap:10px;}
+.app-top-title{font-size:21px; font-weight:800; color:#1c1c1e;}
+.app-topbar .brand-sub{font-size:11px; color:#b9b9c2; cursor:pointer; letter-spacing:0;}
+.app-topbar #app-build{color:#b9b9c2; font-weight:700;}
+.streak{background:#fff; border:1px solid #e3e3e8; color:#1c1c1e; font-family:inherit;
+  font-weight:800; font-size:14px; padding:6px 12px; border-radius:999px;}
+#st-head-right{display:flex; align-items:center;}
+main{padding:14px 18px 10px;}
+/* 下部メニュー: 全画面共通で固定（据え置き） */
+.st-bottom{position:fixed; left:50%; transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom, 0px) + 10px); z-index:230;
+  width:min(94%,520px); margin:0; background:rgba(255,255,255,.96);
+  border:1px solid #e3e3e8; border-radius:999px; padding:5px;
+  box-shadow:0 6px 24px rgba(0,0,0,.10); display:flex; justify-content:space-between;}
+.st-bottom[hidden]{display:none;}
+.st-bottom-btn{position:relative; flex:1 1 0; min-width:0; padding:8px 1px 6px; font-size:11.5px;}
+.st-judge-badge{top:2px; right:calc(50% - 22px); background:#e53935;}
+#study-top{padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 104px);}
+#st-quiz,#st-done{padding-bottom:0;}
+/* カード・ボタン類を白基調に */
+.card{background:#fff; border:1px solid #ececf1; border-radius:16px; box-shadow:none;}
+.btn-primary{background:#1c1c1e; color:#fff; border-radius:12px; font-weight:800;}
+.btn-ghost{background:#fff; border:1px solid #d8d8de; color:#1c1c1e; border-radius:12px; font-weight:700;}
+.chip{font-family:inherit; border:1px solid #d8d8de; background:#fff; color:#1c1c1e; border-radius:999px;}
+.chip.active{background:#1c1c1e; border-color:#1c1c1e; color:#fff;}
+select{border:1px solid #d8d8de; border-radius:10px; color:#1c1c1e; background:#fff;}
+.list-controls input[type="search"],input[type="search"]{width:100%; box-sizing:border-box;
+  font-size:16px; padding:13px 16px; border:1px solid #e3e3e8; border-radius:12px; background:#fff; color:#1c1c1e;}
+.section-label{font-size:17px; font-weight:800; color:#1c1c1e;}
+.my-words-head{font-size:17px; font-weight:800; color:#1c1c1e; margin:22px 0 10px;}
+.abceed-list-count{font-size:13px; color:#8a8a93; margin:10px 2px;}
+.empty-note{color:#8a8a93;}
+/* 辞書: 一覧風リスト（番号・単語・意味/出典グレー・習得状態） */
+.word-list{display:flex; flex-direction:column;}
+.word-item{background:#fff; border:none; border-bottom:1px solid #ececf1; border-radius:0;
+  padding:15px 2px; margin:0; box-shadow:none; cursor:pointer;}
+.dict-row{display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px;}
+.dict-row-main{flex:1; min-width:0;}
+.dict-no{color:#8a8a93; font-weight:600;}
+.wi-verb{font-size:20px; font-weight:700; color:#1c1c1e;}
+.wi-meaning{font-size:15px; color:#8a8a93; margin-top:3px; line-height:1.45;}
+.dict-src{font-size:13px; color:#b9b9c2; margin-top:2px;}
+.dict-status{width:30px; height:30px; border-radius:50%; flex:none; display:flex;
+  align-items:center; justify-content:center; font-size:16px; font-weight:800; color:#fff;}
+.dict-status-ok{background:#00bfa6;}
+.dict-status-ng{background:#e53935;}
+.dict-status-new{background:#d8d8de;}
+.word-item .wi-detail{flex-basis:100%; display:none; margin-top:10px; padding-top:12px;
+  border-top:1px dashed #d8d8de; font-size:15px; line-height:1.6; color:#1c1c1e;}
+.word-item.open .wi-detail{display:block;}
+.wi-detail .ja{color:#8a8a93;}
+.speak-btn{background:none; border:none; font-size:17px; cursor:pointer; padding:4px;}
+.abceed-label-badge{background:#ececf1; color:#8a8a93; border-radius:999px;}
+/* 使い分け・記録も同じトーン */
+.nuance-card{background:#fff; border:1px solid #ececf1; border-radius:16px; box-shadow:none;}
+.nuance-row{border-top:1px solid #f0f0f3;}
+.nuance-row-verb{font-family:inherit; color:#1c1c1e;}
+.content-toggle-label{color:#8a8a93; font-weight:700;}
+.content-toggle-label.active{color:#1c1c1e;}
+.stats-summary .stat-num{color:#1c1c1e; font-weight:800;}
+.stats-summary .stat-label{color:#8a8a93;}
+.weak-list .chip,.lb-list>div{border-color:#ececf1;}
+/* 判定の振り返り: 全画面の白いシート（下部メニューは据え置き） */
+#own-judge-list-pop{position:fixed; inset:0; z-index:220; background:#fff;
+  display:flex; flex-direction:column;
+  padding:calc(env(safe-area-inset-top, 0px) + 14px) 18px calc(env(safe-area-inset-bottom, 0px) + 104px);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;}
+#own-judge-list-pop[hidden]{display:none;}
+#own-judge-list-pop .freq-pop-backdrop{display:none;}
+#own-judge-list-pop .own-judge-list-card{max-height:none; flex:1; min-height:0; display:flex;
+  flex-direction:column; background:#fff; border:none; box-shadow:none; padding:0; border-radius:0;}
+#own-judge-list-pop .freq-pop-title{font-size:21px; font-weight:800; color:#1c1c1e; text-align:center; margin-bottom:8px;}
+.own-judge-list-item{border-top:1px solid #ececf1; padding:16px 0;}
+.own-judge-list-phrase{font-size:19px; font-weight:800; color:#1c1c1e;}
+.own-judge-meaning{color:#8a8a93; font-size:14px;}
+.own-judge-label{color:#8a8a93;}
+.own-judge-text{color:#1c1c1e; font-size:16px;}
+.own-judge-fixed{background:#fdeed3; border:1px dashed #f28c00; border-radius:12px;}
+.own-judge-comment{color:#55555e;}
+.own-judge-list-toggle{align-self:flex-end; border:1px solid #d8d8de; background:#fff; color:#1c1c1e;
+  border-radius:999px; padding:8px 16px; font-weight:700; font-size:13px;}
+.own-judge-rejudge-input{border:1px solid #d8d8de; border-radius:12px; font-size:16px;}
+.own-judge-rejudge-btn{border:1px solid #1c1c1e; background:#fff; color:#1c1c1e; border-radius:999px;
+  padding:8px 16px; font-weight:700;}
+.own-judge-open{border:1px solid #d8d8de; color:#1c1c1e; border-radius:999px; padding:3px 10px;}
+/* モーダル・トーストは下部メニューより上 */
+.dd-modal,.streak-popup,.freq-pop{z-index:240;}
+#own-judge-list-pop{z-index:220;}
+.toast{z-index:250;}
+.app-settings-btn{width:42px; height:42px; font-size:18px;}
+#st-settings .lb-nickname-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 2px; border-bottom:1px solid #f0f0f3; font-size:16px; color:#1c1c1e;}
+#st-settings .card{border:1px solid #ececf1; border-radius:16px; margin-top:14px;}

@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '309'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '310'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7070,13 +7070,20 @@ function startWordFocusQuiz(wordText) {
       src: 'MY辞書', kind: 'mydict', ownKey: 'mydict:' + w.english.trim().toLowerCase() }));
     // 習得状態（右側アイコン用）: 句動詞/熟語は解答記録、Abceed/MY辞書は進捗から
     const pvAns = loadJSON(LS_ANSWERED, {}), idAns = loadJSON(LS_IDIOM_ANSWERED, {});
+    const pvSrs = loadSrs(), idSrs = loadJSON(LS_IDIOM_SRS, {});
     const abProg = loadJSON('abceed_progress', {}), myProg = loadJSON('pv_study_progress', {});
     items.forEach(it => {
-      let rec = null;
+      let rec = null, srs = null;
       if (it.ownKey.startsWith('abceed:')) rec = abProg[it.ownKey.slice(7)];
       else if (it.ownKey.startsWith('mydict:')) rec = myProg[it.ownKey.slice(7)];
-      else rec = pvAns[it.ownKey] || idAns[it.ownKey];
-      it.status = !rec || (!rec.ok && !rec.ng) ? 'new' : (rec.ok > rec.ng || rec.ng === 0 ? 'learned' : 'review');
+      else if (it.kind === 'idiom') { rec = idAns[it.ownKey]; srs = idSrs[it.ownKey]; }
+      else { rec = pvAns[it.ownKey]; srs = pvSrs[it.ownKey]; }
+      // 学習トップのバー/ドーナツと同じ基準:
+      // 句動詞/熟語は連続誤答(ng)>0で要復習、Abceed/MY辞書は正解数>誤答数で習得済
+      if (it.kind === 'pv' || it.kind === 'idiom')
+        it.status = !rec && !srs ? 'new' : (rec && rec.ng > 0 ? 'review' : 'learned');
+      else
+        it.status = !rec || (!rec.ok && !rec.ng) ? 'new' : (rec.ok > rec.ng ? 'learned' : 'review');
     });
     return items.sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
   }
@@ -7097,7 +7104,7 @@ function startWordFocusQuiz(wordText) {
     document.getElementById('dict-seg-new').style.width = pct(c.new);
     const newBtn = document.getElementById('dict-new-btn'), revBtn = document.getElementById('dict-review-btn');
     newBtn.textContent = `未学習 ${c.new}問`; newBtn.disabled = c.new === 0;
-    revBtn.textContent = `復習 ${c.reviewPool}問`; revBtn.disabled = c.reviewPool === 0;
+    revBtn.textContent = c.reviewLabel || `復習 ${c.reviewPool}問`; revBtn.disabled = c.reviewPool === 0;
   }
   function render() {
     const q = (document.getElementById('dict-all-search').value || '').trim().toLowerCase();
@@ -7249,7 +7256,10 @@ function startWordFocusQuiz(wordText) {
   function settings() {
     const s = loadJSON(LS_SETTINGS, {});
     return {
-      review: Object.assign({}, DEFAULT_SETTINGS.review, s.review || {}),
+      // 要復習は常時ON。バー/ドーナツの要復習（赤）があるのに
+      // 「復習 0問」になる食い違いを防ぐため、保存済み設定でOFFでもONとして扱う。
+      // 他の条件（習得済/?付き/間違えた）は要復習への追加条件。
+      review: Object.assign({}, DEFAULT_SETTINGS.review, s.review || {}, { review: true }),
       count: Math.min(100, Math.max(1, parseInt(s.count, 10) || DEFAULT_SETTINGS.count)),
     };
   }
@@ -7424,8 +7434,8 @@ function startWordFocusQuiz(wordText) {
   function reviewPool(items) {
     const s = settings(), r = range();
     return items.filter(it =>
+      it.status === 'review' ||
       (s.review.learned && it.status === 'learned') ||
-      (s.review.review && it.status === 'review') ||
       (s.review.question && isMarked(r.id, it.id)) ||
       (s.review.wrong && it.wrongEver));
   }
@@ -7499,15 +7509,23 @@ function startWordFocusQuiz(wordText) {
       </div>
       <div class="st-start-row">
         <button type="button" class="st-start-btn" data-start="new" data-range-idx="${idx}" ${c.new === 0 ? 'disabled' : ''}>未学習 ${c.new}問</button>
-        <button type="button" class="st-start-btn" data-start="review" data-range-idx="${idx}" ${rp === 0 ? 'disabled' : ''}>復習 ${rp}問</button>
+        <button type="button" class="st-start-btn" data-start="review" data-range-idx="${idx}" ${rp === 0 ? 'disabled' : ''}>${reviewBtnLabel(rp)}</button>
       </div>
     </div>`;
+  }
+  // 復習ボタンの表示。件数は要復習＋追加条件（習得済/?付き/間違えた）の抽出数。
+  function reviewBtnLabel(n) {
+    const s = settings();
+    const extras = [
+      s.review.learned && '習得済', s.review.question && '?付き', s.review.wrong && '間違えた',
+    ].filter(Boolean);
+    return extras.length ? `復習 ${n}問（+${extras.join('・')}）` : `復習 ${n}問`;
   }
   function reviewPoolFor(r, items) {
     const s = settings();
     return items.filter(it =>
+      it.status === 'review' ||
       (s.review.learned && it.status === 'learned') ||
-      (s.review.review && it.status === 'review') ||
       (s.review.question && isMarked(r.id, it.id)) ||
       (s.review.wrong && it.wrongEver));
   }
@@ -7615,7 +7633,7 @@ function startWordFocusQuiz(wordText) {
   // ---- 学習設定 ----
   const CONDS = [
     ['learned', '習得済', '習得済の問題を抽出します。', '#00bfa6'],
-    ['review', '要復習', '要復習の問題を抽出します。', '#e53935'],
+    ['review', '要復習', '要復習の問題を抽出します。（常時ON。他の条件はこれへの追加です）', '#e53935'],
     ['question', '? をつけた問題', '?付きの問題を抽出します。', '#c86dd7'],
     ['wrong', '間違えた問題', '過去に間違えたことのある問題を抽出します。', '#e53935'],
   ];
@@ -7652,6 +7670,7 @@ function startWordFocusQuiz(wordText) {
       </div>`).join('');
     $('st-review-conds').querySelectorAll('[data-cond]').forEach(el =>
       el.addEventListener('click', () => {
+        if (el.dataset.cond === 'review') return; // 要復習は常時ON
         const cur = settings();
         cur.review[el.dataset.cond] = !cur.review[el.dataset.cond];
         saveSettings(cur); renderSettings();
@@ -7950,7 +7969,8 @@ function startWordFocusQuiz(wordText) {
   window.studyRangeInfo = rangeId => {
     const r = RANGES.find(x => x.id === rangeId) || RANGES[0];
     const items = r.items();
-    return Object.assign(counts(items), { reviewPool: reviewPoolFor(r, items).length });
+    const rp = reviewPoolFor(r, items).length;
+    return Object.assign(counts(items), { reviewPool: rp, reviewLabel: reviewBtnLabel(rp) });
   };
   window.startStudyQuizByRange = (rangeId, kind) => {
     const i = RANGES.findIndex(x => x.id === rangeId);

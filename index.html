@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#16233B">
-<meta name="build-version" content="297">
+<meta name="build-version" content="298">
 <title>句動詞ノート — Phrasal Verbs</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -922,15 +922,6 @@
       <div class="st-track" id="st-track"></div>
     </div>
     <div class="st-dots" id="st-dots" aria-hidden="true"></div>
-    <div class="st-quick">
-      <button type="button" class="st-start-btn st-quick-mix" id="st-quick-mix">おまかせミックスで始める</button>
-      <div class="st-quick-row">
-        <button type="button" class="st-quick-btn" data-quick="kimon">鬼門（<span id="st-quick-kimon-num">0</span>）</button>
-        <button type="button" class="st-quick-btn" data-quick="weak">苦手（<span id="st-quick-weak-num">0</span>）</button>
-        <button type="button" class="st-quick-btn" data-quick="review">復習（<span id="st-quick-review-num">0</span>）</button>
-        <button type="button" class="st-quick-btn" data-quick="unlearned">回数順</button>
-      </div>
-    </div>
   </div>
 
   <div id="st-list" hidden>
@@ -943,18 +934,21 @@
 
   <div id="st-settings" hidden>
     <div class="st-set-head">
-      <span class="st-set-title">出題内容</span>
+      <span class="st-set-title">出題設定</span>
       <button type="button" class="btn-ghost st-reset-btn" id="st-reset-btn">リセット</button>
     </div>
-    <div id="st-quiz-content"></div>
-    <div class="st-set-title">使用頻度</div>
-    <div id="st-quiz-freq"></div>
+    <div class="st-set-row">
+      <span class="st-set-label">使用頻度</span>
+      <select id="st-quiz-freq" class="st-select"></select>
+    </div>
     <div class="st-set-row">
       <span class="st-set-label">パーティクル</span>
       <select id="st-quiz-particle" class="st-select"></select>
     </div>
-    <div class="st-set-title">出題モード</div>
-    <div id="st-quiz-mode"></div>
+    <div class="st-set-row">
+      <span class="st-set-label">出題モード</span>
+      <select id="st-quiz-mode" class="st-select"></select>
+    </div>
     <div class="st-set-title">復習条件</div>
     <div id="st-review-conds"></div>
     <div class="st-set-row">
@@ -965,12 +959,6 @@
         <button type="button" id="st-count-plus" aria-label="増やす">＋</button>
       </span>
     </div>
-    <div class="st-set-title">未学習の学習方法</div>
-    <div id="st-method-new"></div>
-    <div class="st-set-title">復習の学習方法</div>
-    <div id="st-method-review"></div>
-    <div class="st-set-title">一覧画面からの学習方法</div>
-    <div id="st-method-list"></div>
     <button type="button" class="st-start-btn st-set-done" id="st-settings-done-btn">設定完了</button>
   </div>
 
@@ -1047,7 +1035,7 @@
 <script src="pv-chunks.js?v=17"></script>
 <script src="my-chunks.js?v=5"></script>
 <script src="abceed-words.js?v=1"></script>
-<script src="app.js?v=297"></script>
+<script src="app.js?v=298"></script>
 <div class="freq-pop" id="freq-pop" hidden>
   <div class="freq-pop-backdrop"></div>
   <div class="freq-pop-card" role="dialog" aria-modal="true">

@@ -1274,3 +1274,33 @@ button .ic{display:block; margin:0 auto;}
 .dict-list-box .abr-row{min-height:70px;}
 .dict-list-box .wi-detail[hidden]{display:none;}
 .dict-start-btn{width:100%; margin-top:10px;}
+
+/* build 314: 展開した解説と次の単語の区切りを分かりやすく（展開中はカード化） */
+.word-item.open,.abr-row.open:not(.word-item){
+  background:#fbfbfc; border:1.5px solid #c9c9d1; border-radius:16px;
+  margin:14px 0 24px; padding:16px 16px 18px;
+  box-shadow:0 4px 16px rgba(0,0,0,.06);}
+.abr-list .abr-row.open:not(.word-item){margin:12px 10px 20px;}
+.word-item.open .wi-detail,.abr-row.open .abr-detail{
+  border-top:2px solid #d8d8de; margin-top:14px; padding-top:16px; padding-bottom:2px;}
+/* build 314追加: 凡例（習得済/要復習/未学習）で一覧をフィルタ */
+.dict-progress-legend button{border:1.5px solid transparent; background:none; font:inherit;
+  color:#8a8a93; padding:6px 14px; border-radius:999px; cursor:pointer;}
+.dict-progress-legend button.active{border-color:#1c1c1e; background:#f2f2f5;
+  color:#1c1c1e; font-weight:700;}
+.dict-progress-legend.has-filter button:not(.active){opacity:.45;}
+/* build 314追加: 可視性レビュー（薄いグレー・タップ領域・長い単語の折り返し） */
+.dict-src{color:#8a8a93;}
+.app-topbar .brand-sub,.app-topbar #app-build{color:#8a8a93;}
+.abceed-list-count{color:#55555e;}
+.wd-title,.wd-score-meta,.wd-score-label,.wd-score-unit{color:#6f6f79;}
+.dict-progress-btn:disabled{color:#55555e; -webkit-text-fill-color:#55555e;}
+.dict-progress-legend.has-filter button:not(.active){opacity:.65;}
+.dict-progress-legend button{padding:10px 16px; min-height:44px;}
+.speak-btn{width:44px; height:44px;}
+.wi-mark{width:44px; height:44px;}
+.st-mark-btn,.abr-help{min-width:44px; min-height:44px; color:#8a8a93;}
+.st-mark-btn.on,.abr-help.on{color:#c86dd7;}
+.wd-mark-btn{padding:9px 16px; min-height:40px;}
+.st-status-dot,.st-dot{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);}
+.abr-word,.wi-verb,.abr-meaning,.wi-meaning,.wd-meaning,.wd-ex,.wd-def,.wd-text{overflow-wrap:anywhere;}

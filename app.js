@@ -7080,14 +7080,10 @@ function startWordFocusQuiz(wordText) {
     });
     return items.sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
   }
-  const RANGE_LABEL = { all: '全部まとめ', 'pv-idiom': '句動詞・熟語', 'abceed-all': 'Abceed単語（全部）',
-    'abceed-daily': 'Abceed単語・日常', 'abceed-test': 'Abceed単語・単語テスト', 'abceed-tgp': 'Abceed単語・The good place' };
+  const RANGE_LABEL = { all: '全部まとめ', 'pv-idiom': '句動詞・熟語', 'abceed-all': 'Abceed単語' };
   function inRange(it, rangeId) {
     if (rangeId === 'pv-idiom') return it.kind === 'pv' || it.kind === 'idiom';
     if (rangeId === 'abceed-all') return it.kind === 'abceed';
-    if (rangeId === 'abceed-daily') return it.kind === 'abceed' && it.labels.includes('日常');
-    if (rangeId === 'abceed-test') return it.kind === 'abceed' && it.labels.includes('単語テスト');
-    if (rangeId === 'abceed-tgp') return it.kind === 'abceed' && it.labels.includes('The good place');
     return true;
   }
   function renderProgress(rangeId, rangeItems) {
@@ -7142,13 +7138,7 @@ function startWordFocusQuiz(wordText) {
           const m = loadJSON('pv_study_question_marks', {}), k = 'all:' + it.markId;
           const keys = [k];
           if (it.kind === 'pv' || it.kind === 'idiom') keys.push('pv-idiom:' + it.markId);
-          if (it.kind === 'abceed') {
-            const w = it.word.toLowerCase();
-            keys.push('abceed-all:' + w);
-            if (it.labels.includes('日常')) keys.push('abceed-daily:' + w);
-            if (it.labels.includes('単語テスト')) keys.push('abceed-test:' + w);
-            if (it.labels.includes('The good place')) keys.push('abceed-tgp:' + w);
-          }
+          if (it.kind === 'abceed') keys.push('abceed-all:' + it.word.toLowerCase());
           const on = !m[k];
           keys.forEach(key => { if (on) m[key] = true; else delete m[key]; });
           saveJSON('pv_study_question_marks', m);
@@ -7411,13 +7401,11 @@ function startWordFocusQuiz(wordText) {
     const tag = (src, items) => items.map(it => Object.assign({}, it, { id: src + ':' + it.id }));
     return tag('pv', pvItems()).concat(tag('idiom', idiomItems()));
   }
+  // 出題範囲は3つだけ: 全部／句動詞・熟語／Abceed単語（ラベル別カテゴリーは出さない）
   const RANGES = [
     { id: 'all', name: '全部', items: allItems },
     { id: 'pv-idiom', name: '句動詞・熟語', items: pvIdiomItems },
-    { id: 'abceed-all', name: 'Abceed単語（全部）', items: () => abceedItems(null) },
-    { id: 'abceed-daily', name: 'Abceed単語・日常', items: () => abceedItems('日常') },
-    { id: 'abceed-test', name: 'Abceed単語・単語テスト', items: () => abceedItems('単語テスト') },
-    { id: 'abceed-tgp', name: 'Abceed単語・The good place', items: () => abceedItems('The good place') },
+    { id: 'abceed-all', name: 'Abceed単語', items: () => abceedItems(null) },
   ];
   let rangeIdx = 0; // 最初は全部
   let screen = 'home'; // home | list | settings | quiz | done

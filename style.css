@@ -1211,8 +1211,8 @@ main{font-size:17px;}
 .wd-score-num{font-size:26px; font-weight:800; line-height:1.15; color:#1c1c1e;
   font-variant-numeric:tabular-nums;}
 .wd-score-mark{margin-right:3px;}
-.wd-score-cell.ok .wd-score-mark{color:#00bfa6;}
-.wd-score-cell.ng .wd-score-mark{color:#e53935;}
+.wd-score-cell.wd-ok .wd-score-mark{color:#00bfa6;}
+.wd-score-cell.wd-ng .wd-score-mark{color:#e53935;}
 .wd-score-unit{font-size:14px; font-weight:700; color:#8a8a93; margin-left:1px;}
 .wd-score-label{margin-top:2px; font-size:13px; font-weight:700; color:#8a8a93;}
 .wd-sec{margin-top:0; padding:14px 0 2px; border-top:1px solid #f0f0f3;}
@@ -1308,3 +1308,24 @@ button .ic{display:block; margin:0 auto;}
 /* build 315: クイズ上部の4チップ（例文/単語/例文訳/単語訳）を画面幅いっぱいに等分し、右の余白をなくす */
 .abq-modes{flex-wrap:nowrap; width:100%; box-sizing:border-box;}
 .abq-mode{flex:1 1 0; min-width:0; padding:0 4px; justify-content:center; text-align:center; white-space:nowrap;}
+
+/* build 317: 展開時の重複表示をなくし、成績セルの「回」の位置を揃える */
+.wd-badges{margin-top:0;}
+.wd-score{margin-top:2px;}
+.wd-score-cell{min-width:0;}
+.wd-score-num{display:flex; align-items:baseline; justify-content:center; flex-wrap:nowrap; white-space:nowrap;}
+.wd-score-value{white-space:nowrap;}
+.wd-score-unit{white-space:nowrap;}
+.wd-score-label{white-space:nowrap; font-size:12px;}
+/* build 317追加: 成績ボックスの縦幅を短くコンパクトに（数字は読みやすく維持） */
+.wd-score{padding:8px 12px 10px;}
+.wd-score-top{margin-bottom:6px;}
+.wd-score-cell{padding:5px 2px 4px;}
+.wd-score-num{font-size:22px; line-height:1.1;}
+.wd-score-label{margin-top:0;}
+/* build 317追加: 展開しても押した行の位置がずれないよう、open時の上余白・上paddingを閉じた時と揃える */
+.word-item.open{margin:0 0 24px; padding:10.5px 14.5px 18px;}
+.abr-row.open:not(.word-item){margin:0 0 20px; padding:10.5px 14.5px 18px;}
+.abr-list .abr-row.open:not(.word-item){margin:0 0 20px;}
+
+.wd-score-cell{display:block;}

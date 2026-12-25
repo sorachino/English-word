@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '316'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '317'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -749,7 +749,7 @@ function wordStatsOf(ownKey) {
   return { ok, ng, streak, status, lastAt: rec && rec.lastAt, dueDate: srs && srs.dueDate, interval: srs && srs.interval };
 }
 // d: {word, meaning, ex, ja, ex2, ja2, def, nuance, alt, noteRaw, etymology, illustration,
-//     freq, freqKind, freqNo, cefr, src, count, ownKey, ownId(作文欄のid、解放時のみ), markBtnHtml}
+//     freq, freqKind, freqNo, cefr, src, count, ownKey, ownId(作文欄のid、解放時のみ)}
 function wordDetailHtml(d) {
   const st = wordStatsOf(d.ownKey);
   const statusLabel = { learned: '習得済', review: '要復習', new: '未学習' }[st.status];
@@ -762,7 +762,6 @@ function wordDetailHtml(d) {
   const badges = [
     (typeof freqBadgeHtml === 'function' && d.freq) ? freqBadgeHtml(d.freq, d.freqKind, d.freqNo, d.cefr) : '',
     d.cefr && d.freqKind !== 'pv' ? `<span class="wd-badge">CEFR ${escHtml(d.cefr)}</span>` : '',
-    d.src ? `<span class="wd-badge">${escHtml(d.src)}</span>` : '',
     d.count > 1 ? `<span class="wd-badge">Abceedに${d.count}回登録</span>` : '',
   ].join('');
   const exHtml = (ex, ja) => ex ? `<div class="wd-ex-box"><div class="wd-ex">${highlightExampleHtml(d.word, ex)}${speak(ex)}</div>${ja ? `<div class="wd-ja">${escHtml(ja)}</div>` : ''}</div>` : '';
@@ -773,7 +772,7 @@ function wordDetailHtml(d) {
   // 成績（マルバツ等）は展開のいちばん上に大きく出す
   const statusColor = { learned: '#00bfa6', review: '#e53935', new: '#d8d8de' }[st.status];
   const scoreCell = (mark, num, label, cls) =>
-    `<div class="wd-score-cell ${cls}"><div class="wd-score-num"><span class="wd-score-mark">${mark}</span>${num}</div><div class="wd-score-label">${label}</div></div>`;
+    `<div class="wd-score-cell ${cls}"><div class="wd-score-num">${mark ? `<span class="wd-score-mark">${mark}</span>` : ''}<span class="wd-score-value">${num}</span></div><div class="wd-score-label">${label}</div></div>`;
   const statsBody = `<div class="wd-score">
       <div class="wd-score-top">
         <span class="wd-status-pill"><span class="st-status-dot" style="background:${statusColor}"></span>${statusLabel}</span>
@@ -781,17 +780,18 @@ function wordDetailHtml(d) {
         ${st.dueDate ? `<span class="wd-score-meta">次の復習 ${escHtml(st.dueDate.replace(/-/g, '/'))}</span>` : ''}
       </div>
       <div class="wd-score-grid">
-        ${scoreCell('○', st.ok + '<span class="wd-score-unit">回</span>', '正解', 'ok')}
-        ${scoreCell('×', st.ng + '<span class="wd-score-unit">回</span>', '誤答', 'ng')}
-        ${scoreCell('', st.streak + '<span class="wd-score-unit">回</span>', '連続正解', 'streak')}
-        ${scoreCell('', rate !== null ? rate + '<span class="wd-score-unit">%</span>' : '–', '正答率', 'rate')}
+        ${scoreCell('○', st.ok + '<span class="wd-score-unit">回</span>', '正解', 'wd-ok')}
+        ${scoreCell('×', st.ng + '<span class="wd-score-unit">回</span>', '誤答', 'wd-ng')}
+        ${scoreCell('', st.streak + '<span class="wd-score-unit">回</span>', '連続正解', 'wd-streak')}
+        ${scoreCell('', rate !== null ? rate + '<span class="wd-score-unit">%</span>' : '–', '正答率', 'wd-rate')}
       </div>
     </div>`;
+  // 行側に単語・意味・出典・読み上げ・?が出ているので、展開内では重複させない。
+  // 展開は成績から始め、意味は定義（def）がある時だけ出す
   return `<div class="wd">
-    <div class="wd-head"><span class="wd-word">${escHtml(d.word)}</span>${speak(d.word)}${d.markBtnHtml || ''}</div>
     ${badges ? `<div class="wd-badges">${badges}</div>` : ''}
     ${statsBody}
-    ${sec('意味', `<div class="wd-meaning">${escHtml(d.meaning || '')}</div>` + (d.def ? `<div class="wd-def">${escHtml(d.def)}</div>` : ''))}
+    ${d.def ? sec('意味', `<div class="wd-def">${escHtml(d.def)}</div>`) : ''}
     ${d.nuance ? sec('ニュアンス', `<div class="wd-text wd-nuance">${icon('bulb','ic-sm')} ${escHtml(d.nuance)}${d.alt ? `<div class="nuance-alt">${icon('swap','ic-sm')} ${escHtml(d.alt)}</div>` : ''}</div>`) : ''}
     ${sec('例文', exHtml(d.ex, d.ja) + exHtml(d.ex2, d.ja2))}
     ${(typeof structureHtml === 'function' && structureHtml(d.word, d.ex, d.ex2)) ? sec('構文', `<div class="wd-text">${structureHtml(d.word, d.ex, d.ex2)}</div>`) : ''}
@@ -3846,7 +3846,21 @@ document.querySelectorAll('#nuance-mode-toggle-wrap .content-toggle-label').forE
 refreshNuanceModeUI();
 
 // ===================== MY辞書（日本語→英語、句動詞とは別データ） =====================
-function myDictWords() { return loadJSON(LS.MY_DICT, []); }
+function myDictWords() {
+  // 登録時に日本語と英語が逆になっている項目（english欄が日本語・japanese欄が英語）は入れ替えて直す
+  const hasJp = t => /[\u3040-\u30ff\u4e00-\u9fff]/.test(String(t || ''));
+  return loadJSON(LS.MY_DICT, []).map(w => {
+    if (!w || typeof w !== 'object') return w;
+    const out = { ...w };
+    if (hasJp(out.english) && out.japanese && !hasJp(out.japanese)) {
+      [out.english, out.japanese] = [out.japanese, out.english];
+    }
+    if (hasJp(out.example) && out.exampleJa && !hasJp(out.exampleJa)) {
+      [out.example, out.exampleJa] = [out.exampleJa, out.example];
+    }
+    return out;
+  });
+}
 
 function myDictItemEl(w) {
   const div = document.createElement('div');
@@ -6991,8 +7005,10 @@ function startWordFocusQuiz(wordText) {
         <div class="abr-row-main">
           <div class="abr-word">${escHtml(r.w.word)}</div>
           <div class="abr-meaning">${escHtml(r.w.meaning)}</div>
+          <div class="dict-src">${escHtml('Abceed単語・' + r.w.labels.join(' / '))}</div>
         </div>
         <div class="abr-mark ${r.ok ? 'abr-mark-ok' : 'abr-mark-ng'}">${r.ok ? '○' : '×'}</div>
+        <button class="speak-btn" type="button" data-text="${escHtml(r.w.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button>
         <button type="button" class="abr-help" data-help="${i}" aria-label="解説">${icon('help')}</button>
         <div class="abr-detail" hidden>
           ${wordDetailHtml({ word: r.w.word, meaning: r.w.meaning, ex: r.w.ex, ja: r.w.ja,
@@ -7206,8 +7222,7 @@ function startWordFocusQuiz(wordText) {
         <button class="speak-btn" type="button" data-text="${escHtml(it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button>
         <button type="button" class="st-mark-btn${loadJSON('pv_study_question_marks', {})['all:' + it.markId] ? ' on' : ''}" data-dict-mark="${i}" aria-label="?をつける" aria-pressed="${!!loadJSON('pv_study_question_marks', {})['all:' + it.markId]}">${icon('help')}</button>
         <div class="wi-detail abr-detail" hidden>
-          ${wordDetailHtml(Object.assign({}, it, { ownId: 'dict-own-' + i,
-            markBtnHtml: `<button type="button" class="wd-mark-btn${loadJSON('pv_study_question_marks', {})['all:' + it.markId] ? ' on' : ''}" data-dict-mark="${i}" aria-label="?をつける">${icon('help','ic-sm')}${loadJSON('pv_study_question_marks', {})['all:' + it.markId] ? '?付き' : '?をつける'}</button>` }))}
+          ${wordDetailHtml(Object.assign({}, it, { ownId: 'dict-own-' + i }))}
         </div>
       </div>`).join('') || '<div class="empty-note">該当する単語がありません</div>';
     document.getElementById('dict-all-more-btn').hidden = items.length <= shown;
@@ -7231,8 +7246,6 @@ function startWordFocusQuiz(wordText) {
           el.querySelectorAll('[data-dict-mark]').forEach(b => {
             b.classList.toggle('on', on);
             b.setAttribute('aria-pressed', String(on));
-            if (b.classList.contains('wd-mark-btn'))
-              b.innerHTML = icon('help', 'ic-sm') + (on ? '?付き' : '?をつける');
           });
           return;
         }
@@ -7669,8 +7682,7 @@ function startWordFocusQuiz(wordText) {
   }
 
   // ---- 一覧 ----
-  const detailOf = (it, ownId, markBtnHtml) => Object.assign({}, it, {
-    src: it.sub, ownId, markBtnHtml });
+  const detailOf = (it, ownId) => Object.assign({}, it, { src: it.sub, ownId });
   function renderList() {
     const q = ($('st-search').value || '').trim().toLowerCase();
     let items = range().items();
@@ -7683,11 +7695,12 @@ function startWordFocusQuiz(wordText) {
         <div class="abr-row-main">
           <div class="abr-word"><span class="st-status-dot" style="background:${dotColor[it.status]}"></span>${escHtml(it.word)}</div>
           <div class="abr-meaning">${escHtml(it.meaning)}</div>
+          ${it.sub ? `<div class="dict-src">${escHtml(it.sub)}</div>` : ''}
         </div>
+        <button class="speak-btn" type="button" data-text="${escHtml(it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button>
         <button type="button" class="st-mark-btn${isMarked(range().id, it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">${icon('help')}</button>
         <div class="abr-detail" hidden>
-          ${wordDetailHtml(detailOf(it, 'st-list-own-' + i,
-            `<button type="button" class="wd-mark-btn${isMarked(range().id, it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">${icon('help','ic-sm')}${isMarked(range().id, it.id) ? '?付き' : '?をつける'}</button>`))}
+          ${wordDetailHtml(detailOf(it, 'st-list-own-' + i))}
         </div>
       </div>`).join('') || '<div class="abr-row">該当する単語がありません</div>';
     $('st-list-more-btn').hidden = items.length <= listShown;
@@ -7700,7 +7713,6 @@ function startWordFocusQuiz(wordText) {
           const on = toggleMark(range().id, it.id);
           el.querySelectorAll('[data-mark]').forEach(b => {
             b.classList.toggle('on', on);
-            if (b.classList.contains('wd-mark-btn')) b.innerHTML = icon('help', 'ic-sm') + (on ? '?付き' : '?をつける');
           });
           return;
         }
@@ -7857,12 +7869,13 @@ function startWordFocusQuiz(wordText) {
         <div class="abr-row-main">
           <div class="abr-word">${escHtml(r.it.word)}</div>
           <div class="abr-meaning">${escHtml(r.it.meaning)}</div>
+          ${r.it.sub ? `<div class="dict-src">${escHtml(r.it.sub)}</div>` : ''}
         </div>
         <div class="abr-mark ${r.ok ? 'abr-mark-ok' : 'abr-mark-ng'}">${r.ok ? '○' : '×'}</div>
+        <button class="speak-btn" type="button" data-text="${escHtml(r.it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button>
         <button type="button" class="abr-help${isMarked(range().id, r.it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">${icon('help')}</button>
         <div class="abr-detail" hidden>
-          ${wordDetailHtml(detailOf(r.it, canOwn ? 'st-done-own-' + i : '',
-            `<button type="button" class="wd-mark-btn${isMarked(range().id, r.it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">?${isMarked(range().id, r.it.id) ? '付き' : 'をつける'}</button>`))}
+          ${wordDetailHtml(detailOf(r.it, canOwn ? 'st-done-own-' + i : ''))}
         </div>
       </div>`;
     }).join('');
@@ -7876,7 +7889,6 @@ function startWordFocusQuiz(wordText) {
           const on = toggleMark(range().id, r.it.id);
           el.querySelectorAll('[data-mark]').forEach(b => {
             b.classList.toggle('on', on);
-            if (b.classList.contains('wd-mark-btn')) b.innerHTML = icon('help', 'ic-sm') + (on ? '?付き' : '?をつける');
           });
           return;
         }

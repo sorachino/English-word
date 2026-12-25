@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '301'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '302'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7022,20 +7022,20 @@ function startWordFocusQuiz(wordText) {
       ex2: w.ex2 || '', ja2: w.ja2 || '', def: w.def || '', nuance: w.nuance || '', alt: w.alt || '',
       noteRaw: w, etymology: w.etymology || '', illustration: w.illustration,
       freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr, markId: 'pv:' + wordKey(w),
-      src: '句動詞', ownKey: wordKey(w) }));
+      src: '句動詞', kind: 'pv', ownKey: wordKey(w) }));
     (typeof IDIOM_DATA !== 'undefined' && Array.isArray(IDIOM_DATA) ? IDIOM_DATA : []).forEach(it => items.push({
       word: it.phrase, meaning: it.meaning || '', ex: it.ex || '', ja: it.ja || '',
       nuance: it.nuance || '', etymology: it.etymology || '',
       freq: it.freq, freqKind: 'id', freqNo: it.no, cefr: it.cefr, markId: 'idiom:' + idiomKey(it),
-      src: it.categoryLabel || '熟語', ownKey: idiomKey(it) }));
+      src: it.categoryLabel || '熟語', kind: 'idiom', ownKey: idiomKey(it) }));
     (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS) ? ABCEED_WORDS : []).forEach(w => items.push({
       word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
       markId: 'abceed:' + w.word.toLowerCase(),
-      src: 'Abceed単語・' + w.labels.join(' / '), ownKey: 'abceed:' + w.word.toLowerCase() }));
+      src: 'Abceed単語・' + w.labels.join(' / '), kind: 'abceed', labels: w.labels, ownKey: 'abceed:' + w.word.toLowerCase() }));
     myDictWords().filter(w => w && w.english).forEach(w => items.push({
       word: w.english, meaning: w.japanese || '', ex: w.example || '', ja: w.exampleJa || '',
       markId: 'mydict:' + w.english.trim().toLowerCase(),
-      src: 'MY辞書', ownKey: 'mydict:' + w.english.trim().toLowerCase() }));
+      src: 'MY辞書', kind: 'mydict', ownKey: 'mydict:' + w.english.trim().toLowerCase() }));
     // 習得状態（右側アイコン用）: 句動詞/熟語は解答記録、Abceed/MY辞書は進捗から
     const pvAns = loadJSON(LS_ANSWERED, {}), idAns = loadJSON(LS_IDIOM_ANSWERED, {});
     const abProg = loadJSON('abceed_progress', {}), myProg = loadJSON('pv_study_progress', {});
@@ -7048,12 +7048,38 @@ function startWordFocusQuiz(wordText) {
     });
     return items.sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
   }
+  const RANGE_LABEL = { all: '全部まとめ', 'pv-idiom': '句動詞・熟語', 'abceed-all': 'Abceed単語（全部）',
+    'abceed-daily': 'Abceed単語・日常', 'abceed-test': 'Abceed単語・単語テスト', 'abceed-tgp': 'Abceed単語・The good place' };
+  function inRange(it, rangeId) {
+    if (rangeId === 'pv-idiom') return it.kind === 'pv' || it.kind === 'idiom';
+    if (rangeId === 'abceed-all') return it.kind === 'abceed';
+    if (rangeId === 'abceed-daily') return it.kind === 'abceed' && it.labels.includes('日常');
+    if (rangeId === 'abceed-test') return it.kind === 'abceed' && it.labels.includes('単語テスト');
+    if (rangeId === 'abceed-tgp') return it.kind === 'abceed' && it.labels.includes('The good place');
+    return true;
+  }
+  function renderProgress(rangeId, rangeItems) {
+    // 件数は学習トップと同じ集計（復習ボタンは復習条件の抽出数）に揃える
+    const info = window.studyRangeInfo ? window.studyRangeInfo(rangeId) : null;
+    const c = info || { learned: 0, review: 0, new: 0, total: rangeItems.length, reviewPool: 0 };
+    if (!info) rangeItems.forEach(it => { c[it.status]++; if (it.status === 'review') c.reviewPool++; });
+    const pct = n => (c.total ? (n / c.total * 100) : 0) + '%';
+    document.getElementById('dict-seg-learned').style.width = pct(c.learned);
+    document.getElementById('dict-seg-review').style.width = pct(c.review);
+    document.getElementById('dict-seg-new').style.width = pct(c.new);
+    const newBtn = document.getElementById('dict-new-btn'), revBtn = document.getElementById('dict-review-btn');
+    newBtn.textContent = `未学習 ${c.new}問`; newBtn.disabled = c.new === 0;
+    revBtn.textContent = `復習 ${c.reviewPool}問`; revBtn.disabled = c.reviewPool === 0;
+  }
   function render() {
     const q = (document.getElementById('dict-all-search').value || '').trim().toLowerCase();
-    let items = allDictItems();
+    const rangeId = document.getElementById('dict-range-select').value;
+    const rangeItems = allDictItems().filter(it => inRange(it, rangeId));
+    renderProgress(rangeId, rangeItems);
+    let items = rangeItems;
     if (q) items = items.filter(it =>
       it.word.toLowerCase().includes(q) || it.meaning.includes(q) || it.ex.toLowerCase().includes(q));
-    document.getElementById('dict-all-count').textContent = `全部まとめ ${items.length}語`;
+    document.getElementById('dict-all-count').textContent = `${RANGE_LABEL[rangeId]} ${items.length}語`;
     const statusIcon = { learned: '<span class="dict-status dict-status-ok" aria-label="習得済">✓</span>',
       review: '<span class="dict-status dict-status-ng" aria-label="要復習">!</span>',
       new: '<span class="dict-status dict-status-new" aria-label="未学習">✓</span>' };
@@ -7093,6 +7119,13 @@ function startWordFocusQuiz(wordText) {
     });
   }
   window.renderDictAllList = render;
+  document.getElementById('dict-range-select').addEventListener('change', () => { shown = 100; render(); });
+  document.getElementById('dict-new-btn').addEventListener('click', () => {
+    if (window.startStudyQuizByRange) window.startStudyQuizByRange(document.getElementById('dict-range-select').value, 'new');
+  });
+  document.getElementById('dict-review-btn').addEventListener('click', () => {
+    if (window.startStudyQuizByRange) window.startStudyQuizByRange(document.getElementById('dict-range-select').value, 'review');
+  });
   document.getElementById('dict-all-search').addEventListener('input', () => { shown = 100; render(); });
   document.getElementById('dict-all-more-btn').addEventListener('click', () => { shown += 200; render(); });
   render();
@@ -7405,7 +7438,7 @@ function startWordFocusQuiz(wordText) {
     return `<svg class="st-donut" viewBox="0 0 200 200" role="img" aria-label="習得率${pct}%">
       <circle cx="100" cy="100" r="${R}" fill="none" stroke="#e3e3e8" stroke-width="26"/>
       ${seg(c.learned, '#00bfa6', 0)}${seg(c.review, '#e53935', c.learned)}${seg(c.new, '#d8d8de', c.learned + c.review)}
-      <text class="st-donut-pct" x="100" y="118" text-anchor="middle">${pct}%</text></svg>`;
+      <text class="st-donut-pct" x="100" y="113" text-anchor="middle">${pct}<tspan class="st-donut-pct-sign">%</tspan></text></svg>`;
   }
   // ---- 範囲カルーセル（指に追従するスワイプ。両端はクローンでループ） ----
   let carouselPos = rangeIdx + 1; // トラック上の位置（0と末尾はクローン）
@@ -7418,9 +7451,9 @@ function startWordFocusQuiz(wordText) {
       <div class="st-range-name">${escHtml(r.name)} ${c.total}語</div>
       <div class="st-donut-wrap">${donutHtml(c)}</div>
       <div class="st-counts">
-        <div class="st-count"><div class="st-count-num">${c.learned}問</div><div class="st-count-label"><span class="st-dot st-dot-learned"></span>習得済</div></div>
-        <div class="st-count"><div class="st-count-num">${c.review}問</div><div class="st-count-label"><span class="st-dot st-dot-review"></span>要復習</div></div>
-        <div class="st-count"><div class="st-count-num">${c.new}問</div><div class="st-count-label"><span class="st-dot st-dot-new"></span>未学習</div></div>
+        <div class="st-count"><div class="st-count-num">${c.learned}<span class="st-count-unit">問</span></div><div class="st-count-label"><span class="st-dot st-dot-learned"></span>習得済</div></div>
+        <div class="st-count"><div class="st-count-num">${c.review}<span class="st-count-unit">問</span></div><div class="st-count-label"><span class="st-dot st-dot-review"></span>要復習</div></div>
+        <div class="st-count"><div class="st-count-num">${c.new}<span class="st-count-unit">問</span></div><div class="st-count-label"><span class="st-dot st-dot-new"></span>未学習</div></div>
       </div>
       <div class="st-start-row">
         <button type="button" class="st-start-btn" data-start="new" data-range-idx="${idx}" ${c.new === 0 ? 'disabled' : ''}>未学習 ${c.new}問</button>
@@ -7872,6 +7905,20 @@ function startWordFocusQuiz(wordText) {
   $('st-next-set-btn').addEventListener('click', () => startByKind(lastKind === 'list' ? 'list' : lastKind));
 
   window.openStudyTop = open;
+  window.studyRangeInfo = rangeId => {
+    const r = RANGES.find(x => x.id === rangeId) || RANGES[0];
+    const items = r.items();
+    return Object.assign(counts(items), { reviewPool: reviewPoolFor(r, items).length });
+  };
+  window.startStudyQuizByRange = (rangeId, kind) => {
+    const i = RANGES.findIndex(x => x.id === rangeId);
+    if (i >= 0) { rangeIdx = i; carouselPos = i + 1; }
+    placeStreak(true);
+    root.hidden = false;
+    document.body.classList.add('abq-open');
+    startByKind(kind);
+  };
+  if (window.renderDictAllList) window.renderDictAllList();
   // 起動時は学習トップを最初に表示する（×で辞書タブへ）
   open();
 })();

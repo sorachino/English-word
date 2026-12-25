@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '296'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '297'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1849,7 +1849,7 @@ function tryResolveMatch() {
 document.getElementById('match-again-btn').addEventListener('click', startMatchingGame);
 document.getElementById('match-back-btn').addEventListener('click', () => {
   document.getElementById('quiz-match').hidden = true;
-  document.getElementById('quiz-setup').hidden = false;
+  if (window.openStudyTop) window.openStudyTop();
 });
 
 // ===================== UI: クイズ本体 =====================
@@ -2645,8 +2645,8 @@ document.getElementById('dd-backdrop').addEventListener('click', closeDoneDetail
 })();
 document.getElementById('restart-btn').addEventListener('click', () => {
   document.getElementById('quiz-done').hidden = true;
-  document.getElementById('quiz-setup').hidden = false;
   renderDictProgress();
+  if (window.openStudyTop) window.openStudyTop();
 });
 
 // ===================== UI: 単語帳 =====================
@@ -2739,7 +2739,6 @@ function quickStartQuiz(kind) {
 // 句動詞クイズのセッションを開始する（クイック開始・使い分けグループから共用）
 function launchPvQuiz(qs) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelector('.tab[data-tab="quiz"]').classList.add('active');
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-quiz').classList.add('active');
   quizState = { questions: qs, idx: 0, correctCount: 0, results: [], mode: quizMode, sessionId: Date.now() };
@@ -6274,7 +6273,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
 
   document.getElementById('idiom-restart-btn').addEventListener('click', () => {
     document.getElementById('idiom-quiz-done').hidden = true;
-    document.getElementById('quiz-setup').hidden = false;
+    if (window.openStudyTop) window.openStudyTop();
   });
 })();
 
@@ -7296,22 +7295,100 @@ function startWordFocusQuiz(wordText) {
       ${seg(c.learned, '#00bfa6', 0)}${seg(c.review, '#e53935', c.learned)}${seg(c.new, '#d8d8de', c.learned + c.review)}
       <text class="st-donut-pct" x="100" y="118" text-anchor="middle">${pct}%</text></svg>`;
   }
+  // ---- 範囲カルーセル（指に追従するスワイプ。両端はクローンでループ） ----
+  let carouselPos = rangeIdx + 1; // トラック上の位置（0と末尾はクローン）
+  let carouselAnim = false;
+  let suppressClick = false;
+  function pageHtml(r, idx) {
+    const items = r.items(), c = counts(items);
+    const rp = reviewPoolFor(r, items).length;
+    return `<div class="st-page" data-range-idx="${idx}">
+      <div class="st-range-name">${escHtml(r.name)} ${c.total}語</div>
+      <div class="st-donut-wrap">${donutHtml(c)}</div>
+      <div class="st-counts">
+        <div class="st-count"><div class="st-count-num">${c.learned}問</div><div class="st-count-label"><span class="st-dot st-dot-learned"></span>習得済</div></div>
+        <div class="st-count"><div class="st-count-num">${c.review}問</div><div class="st-count-label"><span class="st-dot st-dot-review"></span>要復習</div></div>
+        <div class="st-count"><div class="st-count-num">${c.new}問</div><div class="st-count-label"><span class="st-dot st-dot-new"></span>未学習</div></div>
+      </div>
+      <div class="st-start-row">
+        <button type="button" class="st-start-btn" data-start="new" data-range-idx="${idx}" ${c.new === 0 ? 'disabled' : ''}>未学習 ${c.new}問</button>
+        <button type="button" class="st-start-btn" data-start="review" data-range-idx="${idx}" ${rp === 0 ? 'disabled' : ''}>復習 ${rp}問</button>
+      </div>
+    </div>`;
+  }
+  function reviewPoolFor(r, items) {
+    const s = settings();
+    return items.filter(it =>
+      (s.review.learned && it.status === 'learned') ||
+      (s.review.review && it.status === 'review') ||
+      (s.review.question && isMarked(r.id, it.id)) ||
+      (s.review.wrong && it.wrongEver));
+  }
+  function carouselWidth() {
+    const el = $('st-carousel');
+    return (el && el.clientWidth) || root.clientWidth || window.innerWidth || 375;
+  }
+  function setTrack(dx, animate) {
+    const track = $('st-track');
+    if (!track) return;
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.22,.9,.3,1)' : 'none';
+    track.style.transform = `translateX(${(-carouselPos * carouselWidth() + (dx || 0)).toFixed(1)}px)`;
+  }
+  function renderDots() {
+    $('st-dots').innerHTML = RANGES.map((r, i) =>
+      `<span class="st-dot-page${i === rangeIdx ? ' active' : ''}"></span>`).join('');
+  }
   function renderHome() {
-    const items = range().items(), c = counts(items);
-    $('st-range-name').textContent = `${range().name} ${c.total}語`;
-    $('st-donut').innerHTML = donutHtml(c);
-    $('st-num-learned').textContent = c.learned + '問';
-    $('st-num-review').textContent = c.review + '問';
-    $('st-num-new').textContent = c.new + '問';
-    const nb = $('st-start-new-btn'), rb = $('st-start-review-btn');
-    nb.textContent = `未学習 ${c.new}問`; nb.disabled = c.new === 0;
-    const rp = reviewPool(items).length;
-    rb.textContent = `復習 ${rp}問`; rb.disabled = rp === 0;
+    const pages = [RANGES[RANGES.length - 1], ...RANGES, RANGES[0]];
+    const idxs = [RANGES.length - 1, ...RANGES.map((r, i) => i), 0];
+    $('st-track').innerHTML = pages.map((r, i) => pageHtml(r, idxs[i])).join('');
+    $('st-track').querySelectorAll('[data-start]').forEach(b =>
+      b.addEventListener('click', () => {
+        if (suppressClick) return;
+        rangeIdx = parseInt(b.dataset.rangeIdx, 10);
+        carouselPos = rangeIdx + 1;
+        startByKind(b.dataset.start);
+      }));
+    carouselPos = rangeIdx + 1;
+    setTrack(0, false);
+    renderDots();
+    updateQuickCounts();
+  }
+  function updateQuickCounts() {
+    const content = quizContentVal();
+    const prefix = content === 'mix' ? 'mix' : (content === 'prep' || content === 'other') ? 'idiom-dp' : 'dp';
+    [['kimon', 'kimon-num'], ['weak', 'weak-num'], ['review', 'review-num']].forEach(([kind, suffix]) => {
+      const src = document.getElementById(`${prefix}-${suffix}`);
+      const dst = $(`st-quick-${kind}-num`);
+      if (src && dst) dst.textContent = src.textContent;
+    });
+  }
+  function snapCarousel() {
+    // クローン位置に着いたら、見た目を変えずに本物位置へ戻す
+    if (carouselPos === 0) carouselPos = RANGES.length;
+    else if (carouselPos === RANGES.length + 1) carouselPos = 1;
+    rangeIdx = carouselPos - 1;
+    setTrack(0, false);
+    renderDots();
+  }
+  function goCarousel(pos) {
+    carouselPos = pos;
+    rangeIdx = ((pos - 1) % RANGES.length + RANGES.length) % RANGES.length;
+    listShown = 100;
+    renderDots();
+    carouselAnim = true;
+    setTrack(0, true);
+    clearTimeout(goCarousel._t);
+    goCarousel._t = setTimeout(() => { carouselAnim = false; snapCarousel(); }, 360);
   }
   function moveRange(dir) {
-    rangeIdx = (rangeIdx + dir + RANGES.length) % RANGES.length;
-    listShown = 100;
-    if (screen === 'list') renderList(); else renderHome();
+    if (screen === 'list') {
+      rangeIdx = (rangeIdx + dir + RANGES.length) % RANGES.length;
+      listShown = 100;
+      renderList();
+      return;
+    }
+    goCarousel(carouselPos + dir);
   }
 
   // ---- 一覧 ----
@@ -7575,16 +7652,64 @@ function startWordFocusQuiz(wordText) {
   });
   $('st-prev-btn').addEventListener('click', () => moveRange(-1));
   $('st-next-btn').addEventListener('click', () => moveRange(1));
-  let touchX = null;
-  $('st-home').addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
-  $('st-home').addEventListener('touchend', e => {
-    if (touchX === null) return;
-    const dx = e.changedTouches[0].clientX - touchX;
-    touchX = null;
-    if (Math.abs(dx) >= 50) moveRange(dx < 0 ? 1 : -1);
-  }, { passive: true });
-  $('st-start-new-btn').addEventListener('click', () => startByKind('new'));
-  $('st-start-review-btn').addEventListener('click', () => startByKind('review'));
+  // 指に追従するスワイプ: 横方向が優勢になったらドラッグ開始、離したら近いページへスナップ
+  let drag = null;
+  const dragStart = (x, y) => {
+    if (screen !== 'home') return;
+    drag = { x0: x, y0: y, dx: 0, active: false, t0: Date.now(), lastX: x, lastT: Date.now(), vx: 0 };
+  };
+  const dragMove = (x, y, ev) => {
+    if (!drag) return;
+    const dx = x - drag.x0, dy = y - drag.y0;
+    if (!drag.active) {
+      if (Math.abs(dx) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; } // 縦スクロール優先
+      drag.active = true;
+    }
+    if (ev && ev.cancelable) ev.preventDefault();
+    const now = Date.now();
+    if (now > drag.lastT) drag.vx = (x - drag.lastX) / (now - drag.lastT);
+    drag.lastX = x; drag.lastT = now;
+    drag.dx = dx;
+    setTrack(dx, false);
+  };
+  const dragEnd = () => {
+    if (!drag) return;
+    const { dx, active, vx } = drag;
+    drag = null;
+    if (!active) return;
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 350);
+    const w = carouselWidth();
+    let dir = 0;
+    if (dx <= -w * 0.18 || vx <= -0.35) dir = 1;
+    else if (dx >= w * 0.18 || vx >= 0.35) dir = -1;
+    goCarousel(carouselPos + dir);
+  };
+  const carouselEl = $('st-carousel');
+  carouselEl.addEventListener('touchstart', e => dragStart(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  carouselEl.addEventListener('touchmove', e => dragMove(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+  carouselEl.addEventListener('touchend', dragEnd, { passive: true });
+  carouselEl.addEventListener('touchcancel', dragEnd, { passive: true });
+  let mouseDown = false;
+  carouselEl.addEventListener('mousedown', e => { mouseDown = true; dragStart(e.clientX, e.clientY); });
+  window.addEventListener('mousemove', e => { if (mouseDown) dragMove(e.clientX, e.clientY, e); });
+  window.addEventListener('mouseup', () => { if (mouseDown) { mouseDown = false; dragEnd(); } });
+  $('st-track').addEventListener('transitionend', e => {
+    if (e.propertyName === 'transform' && carouselAnim) { carouselAnim = false; snapCarousel(); }
+  });
+  window.addEventListener('resize', () => { if (screen === 'home') setTrack(0, false); });
+  // おまかせミックス/鬼門/苦手/復習/回数順（旧クイズタブから移設。出題内容設定に応じて既存開始処理へ）
+  function quickStart(kind) {
+    const content = quizContentVal();
+    const prefix = content === 'mix' ? 'mix' : (content === 'prep' || content === 'other') ? 'idiom-dp' : 'dp';
+    const btn = document.getElementById(`${prefix}-start-${kind}`);
+    close();
+    if (btn) btn.click();
+  }
+  $('st-quick-mix').addEventListener('click', () => quickStart('mix'));
+  root.querySelectorAll('[data-quick]').forEach(b =>
+    b.addEventListener('click', () => quickStart(b.dataset.quick)));
   root.querySelectorAll('.st-bottom-btn').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.tab) {
       close();
@@ -7640,6 +7765,7 @@ function startWordFocusQuiz(wordText) {
   });
   $('st-next-set-btn').addEventListener('click', () => startByKind(lastKind === 'list' ? 'list' : lastKind));
 
-  // 起動時は学習トップを最初に表示する（×で従来のタブ画面へ）
+  window.openStudyTop = open;
+  // 起動時は学習トップを最初に表示する（×で辞書タブへ）
   open();
 })();

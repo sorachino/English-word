@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#16233B">
-<meta name="build-version" content="296">
+<meta name="build-version" content="297">
 <title>句動詞ノート — Phrasal Verbs</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -53,17 +53,16 @@
 </header>
 
 <nav class="tabs" id="tabs">
-  <button class="tab active" data-tab="quiz"><span class="tab-idx">01</span>クイズ</button>
-  <button class="tab" data-tab="list"><span class="tab-idx">02</span>辞書</button>
-  <button class="tab" data-tab="nuance"><span class="tab-idx">03</span>使い分け</button>
-  <button class="tab" data-tab="stats"><span class="tab-idx">04</span>記録</button>
-  <button class="tab" data-tab="shadow" hidden><span class="tab-idx">05</span>音読</button>
+  <button class="tab active" data-tab="list"><span class="tab-idx">01</span>辞書</button>
+  <button class="tab" data-tab="nuance"><span class="tab-idx">02</span>使い分け</button>
+  <button class="tab" data-tab="stats"><span class="tab-idx">03</span>記録</button>
+  <button class="tab" data-tab="shadow" hidden><span class="tab-idx">04</span>音読</button>
 </nav>
 
 <main id="views">
 
   <!-- ============ クイズ ============ -->
-  <section class="view active" id="view-quiz">
+  <section class="view" id="view-quiz">
     <div class="quiz-setup card" id="quiz-setup">
       <button type="button" class="btn-primary btn-block study-top-open">📊 学習トップ（範囲を選んで学習）</button>
       <div class="setup-row">
@@ -348,7 +347,7 @@
   </section>
 
   <!-- ============ 単語帳 ============ -->
-  <section class="view" id="view-list">
+  <section class="view active" id="view-list">
     <div id="dict-all-wrap">
       <div class="list-controls">
         <input type="search" id="dict-all-search" placeholder="単語・意味・例文で検索（全部まとめ）">
@@ -917,21 +916,20 @@
   </div>
 
   <div id="st-home">
-    <div class="st-range-row">
-      <button type="button" class="st-arrow" id="st-prev-btn" aria-label="前の範囲">‹</button>
-      <div class="st-range-name" id="st-range-name"></div>
-      <button type="button" class="st-arrow" id="st-next-btn" aria-label="次の範囲">›</button>
+    <button type="button" class="st-arrow st-arrow-prev" id="st-prev-btn" aria-label="前の範囲">‹</button>
+    <button type="button" class="st-arrow st-arrow-next" id="st-next-btn" aria-label="次の範囲">›</button>
+    <div class="st-carousel" id="st-carousel">
+      <div class="st-track" id="st-track"></div>
     </div>
-    <div class="st-swipe-hint">← 左右スワイプで出題範囲を切り替え →</div>
-    <div class="st-donut-wrap" id="st-donut"></div>
-    <div class="st-counts">
-      <div class="st-count"><div class="st-count-num" id="st-num-learned">0問</div><div class="st-count-label"><span class="st-dot st-dot-learned"></span>習得済</div></div>
-      <div class="st-count"><div class="st-count-num" id="st-num-review">0問</div><div class="st-count-label"><span class="st-dot st-dot-review"></span>要復習</div></div>
-      <div class="st-count"><div class="st-count-num" id="st-num-new">0問</div><div class="st-count-label"><span class="st-dot st-dot-new"></span>未学習</div></div>
-    </div>
-    <div class="st-start-row">
-      <button type="button" class="st-start-btn" id="st-start-new-btn">未学習 0問</button>
-      <button type="button" class="st-start-btn" id="st-start-review-btn">復習 0問</button>
+    <div class="st-dots" id="st-dots" aria-hidden="true"></div>
+    <div class="st-quick">
+      <button type="button" class="st-start-btn st-quick-mix" id="st-quick-mix">おまかせミックスで始める</button>
+      <div class="st-quick-row">
+        <button type="button" class="st-quick-btn" data-quick="kimon">鬼門（<span id="st-quick-kimon-num">0</span>）</button>
+        <button type="button" class="st-quick-btn" data-quick="weak">苦手（<span id="st-quick-weak-num">0</span>）</button>
+        <button type="button" class="st-quick-btn" data-quick="review">復習（<span id="st-quick-review-num">0</span>）</button>
+        <button type="button" class="st-quick-btn" data-quick="unlearned">回数順</button>
+      </div>
     </div>
   </div>
 
@@ -1023,13 +1021,12 @@
   </div>
 
   <nav class="st-bottom" id="st-bottom">
-    <button type="button" class="st-bottom-btn active" data-menu="home"><span class="st-bottom-icon">✓✓</span>習得</button>
+    <button type="button" class="st-bottom-btn active" data-menu="home"><span class="st-bottom-icon">✓✓</span>クイズ</button>
     <button type="button" class="st-bottom-btn" data-menu="list"><span class="st-bottom-icon">☰</span>一覧</button>
     <button type="button" class="st-bottom-btn" data-menu="review"><span class="st-bottom-icon">↻</span>総復習</button>
-    <button type="button" class="st-bottom-btn" data-tab="quiz"><span class="st-bottom-icon">01</span>クイズ</button>
-    <button type="button" class="st-bottom-btn" data-tab="list"><span class="st-bottom-icon">02</span>辞書</button>
-    <button type="button" class="st-bottom-btn" data-tab="nuance"><span class="st-bottom-icon">03</span>使い分け</button>
-    <button type="button" class="st-bottom-btn" data-tab="stats"><span class="st-bottom-icon">04</span>記録</button>
+    <button type="button" class="st-bottom-btn" data-tab="list"><span class="st-bottom-icon">01</span>辞書</button>
+    <button type="button" class="st-bottom-btn" data-tab="nuance"><span class="st-bottom-icon">02</span>使い分け</button>
+    <button type="button" class="st-bottom-btn" data-tab="stats"><span class="st-bottom-icon">03</span>記録</button>
   </nav>
 </div>
 
@@ -1050,7 +1047,7 @@
 <script src="pv-chunks.js?v=17"></script>
 <script src="my-chunks.js?v=5"></script>
 <script src="abceed-words.js?v=1"></script>
-<script src="app.js?v=296"></script>
+<script src="app.js?v=297"></script>
 <div class="freq-pop" id="freq-pop" hidden>
   <div class="freq-pop-backdrop"></div>
   <div class="freq-pop-card" role="dialog" aria-modal="true">

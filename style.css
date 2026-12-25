@@ -952,3 +952,31 @@ body.abq-open .app-head, body.abq-open .tabs{display:none;}
 #study-top button,#study-top input,#study-top select,
 #abceed-quiz button,#abceed-done button{font-family:inherit;}
 #study-top .st-count-num,#study-top .st-donut-pct,#study-top .st-count-val span{font-weight:700; letter-spacing:-.01em;}
+
+/* build 297: 範囲カルーセル（指追従スワイプ）＋クイズタブ廃止 */
+#st-home{position:relative;}
+.st-carousel{overflow:hidden; margin:0 -18px; touch-action:pan-y; cursor:grab;}
+.st-carousel:active{cursor:grabbing;}
+.st-track{display:flex; will-change:transform;}
+.st-page{flex:0 0 100%; width:100%; padding:0 18px; box-sizing:border-box;}
+.st-page .st-range-name{padding:8px 44px 0; min-height:2.7em; display:flex; align-items:flex-start; justify-content:center;}
+#st-home .st-arrow{position:absolute; top:6px; z-index:2;}
+.st-arrow-prev{left:-4px;} .st-arrow-next{right:-4px;}
+.st-dots{display:flex; justify-content:center; gap:7px; margin:16px 0 4px;}
+.st-dot-page{width:8px; height:8px; border-radius:50%; background:#d8d8de; transition:background .2s, transform .2s;}
+.st-dot-page.active{background:#1c1c1e; transform:scale(1.25);}
+.st-quick{margin-top:18px;}
+.st-quick-mix{width:100%; flex:none;}
+.st-quick-row{display:flex; gap:10px; margin-top:10px;}
+.st-quick-btn{flex:1; background:#1c1c1e; color:#fff; border:none; border-radius:12px;
+  font-size:16px; font-weight:800; padding:14px 0; cursor:pointer;}
+.st-quick-btn:active{transform:scale(.98);}
+/* 下部メニューは全項目を横スクロールなしで表示（辞書をすぐ押せるように） */
+.st-bottom{width:100%; max-width:520px; overflow:visible; justify-content:space-between;}
+.st-bottom-btn{flex:1 1 0; min-width:0; padding:8px 2px 6px; font-size:12px;}
+.st-bottom-icon{font-size:16px;}
+/* ページ間で高さを揃える（範囲名1行/2行でグラフ・数値・ボタンがずれないように） */
+.st-page .st-range-name{height:2.7em; min-height:2.7em; box-sizing:border-box; overflow:hidden;}
+.st-page .st-donut-wrap{height:min(62vw,280px); margin:18px 0 8px; align-items:center;}
+.st-page .st-counts{height:76px; margin:14px 0 18px; align-items:flex-start;}
+.st-page .st-start-btn{height:62px; padding:0 6px; display:flex; align-items:center; justify-content:center;}

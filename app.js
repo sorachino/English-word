@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '295'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '296'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1559,8 +1559,7 @@ document.querySelectorAll('.tab').forEach(btn => {
     btn.classList.add('active');
     document.getElementById('view-' + btn.dataset.tab).classList.add('active');
     if (btn.dataset.tab === 'quiz') { renderDictProgress(); if (window.refreshIdiomQuickActions) window.refreshIdiomQuickActions(); }
-    if (btn.dataset.tab === 'list') { renderWordList(); renderMyWordList(); renderSharedWordList(); pullGlobalGroupDefs(); }
-    if (btn.dataset.tab === 'mydict') renderMyDictList();
+    if (btn.dataset.tab === 'list') { renderWordList(); renderMyWordList(); renderSharedWordList(); renderMyDictList(); if (window.renderDictAllList) window.renderDictAllList(); pullGlobalGroupDefs(); }
     if (btn.dataset.tab === 'stats') { renderStats(); renderLeaderboard(); updateLbNameDisplay(); renderChampionCalendar(); renderRecentSession(); }
     if (btn.dataset.tab === 'nuance') { pullGlobalGroupDefs(); renderNuanceList(); }
     if (btn.dataset.tab === 'shadow') { renderShadowList(); }
@@ -3700,6 +3699,7 @@ function myDictItemEl(w) {
 }
 
 function renderMyDictList() {
+  if (window.renderDictAllList) window.renderDictAllList();
   const list = myDictWords();
   const el = document.getElementById('mydict-word-list');
   if (!el) return;
@@ -3767,7 +3767,7 @@ function startEditMyDictWord(idx) {
 function cancelEditMyDictWord() {
   editingMyDictIndex = null;
   document.getElementById('mydict-form').reset();
-  document.getElementById('mydict-submit-btn').textContent = 'MY辞書に追加';
+  document.getElementById('mydict-submit-btn').textContent = '辞書に追加';
   document.getElementById('mydict-cancel-edit-btn').hidden = true;
   const statusEl = document.getElementById('mydict-ai-fill-status');
   if (statusEl) { statusEl.hidden = true; statusEl.textContent = ''; }
@@ -3797,7 +3797,7 @@ document.getElementById('mydict-form').addEventListener('submit', e => {
   const wasEdit = isEdit;
   cancelEditMyDictWord();
   document.getElementById('mydict-form-modal').hidden = true;
-  toast(wasEdit ? '更新しました' : 'MY辞書に追加しました');
+  toast(wasEdit ? '更新しました' : '辞書に追加しました');
   renderMyDictList();
 });
 
@@ -4401,8 +4401,8 @@ function pullAndMergeCloud(nickname, verbose) {
       if (statsView && statsView.classList.contains('active')) renderStats();
       const listView = document.getElementById('view-list');
       if (listView && listView.classList.contains('active')) { renderWordList(); renderMyWordList(); }
-      const mydictView = document.getElementById('view-mydict');
-      if (mydictView && mydictView.classList.contains('active')) renderMyDictList();
+      const dictView = document.getElementById('view-list');
+      if (dictView && dictView.classList.contains('active')) renderMyDictList();
       toast('前回までの記録を引き継ぎました');
       maybeShowStreakCelebration();
     } else if (verbose) {

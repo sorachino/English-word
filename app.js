@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '294'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '295'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1601,7 +1601,8 @@ document.getElementById('quiz-stage').addEventListener('change', () => { saveQui
 })();
 
 let quizCount = parseInt(localStorage.getItem('pv_quiz_count'), 10);
-if (![10, 20, 50, 100].includes(quizCount)) quizCount = 20;
+if (!quizCount || quizCount < 1 || quizCount > 100) quizCount = 20;
+window.setPvQuizCount = n => { quizCount = n; saveQuizSettings(); document.querySelectorAll('#quiz-count-group .chip').forEach(c => c.classList.toggle('active', parseInt(c.dataset.count,10)===n)); };
 document.querySelectorAll('#quiz-count-group .chip').forEach(chip => {
   chip.classList.toggle('active', parseInt(chip.dataset.count, 10) === quizCount);
   chip.addEventListener('click', () => {
@@ -5315,7 +5316,8 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
   };
 
   let idiomCount = parseInt(localStorage.getItem('pv_idiom_count'), 10);
-  if (![10, 20, 50, 100].includes(idiomCount)) idiomCount = 20;
+  if (!idiomCount || idiomCount < 1 || idiomCount > 100) idiomCount = 20;
+  window.setIdiomQuizCount = n => { idiomCount = n; localStorage.setItem('pv_idiom_count', String(n)); document.querySelectorAll('#idiom-count-group .chip').forEach(c => c.classList.toggle('active', parseInt(c.dataset.count,10)===n)); };
   document.querySelectorAll('#idiom-count-group .chip').forEach(chip => {
     chip.classList.toggle('active', parseInt(chip.dataset.count, 10) === idiomCount);
     chip.addEventListener('click', () => {
@@ -5463,16 +5465,21 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
   (function() {
     const sw = document.getElementById('list-content-switch');
     const labels = document.querySelectorAll('#list-content-toggle-wrap .content-toggle-label');
-    function setListContent(showIdiom) {
-      sw.classList.toggle('on', showIdiom);
-      sw.setAttribute('aria-checked', showIdiom ? 'true' : 'false');
-      labels.forEach(l => l.classList.toggle('active', (l.dataset.content === 'idiom') === showIdiom));
-      document.getElementById('pv-list-wrap').hidden = showIdiom;
-      document.getElementById('idiom-list-wrap').hidden = !showIdiom;
-      if (showIdiom) renderIdiomList();
+    let listContent = 'pv';
+    function setListContent(content) {
+      listContent = content;
+      sw.classList.toggle('on', content !== 'pv');
+      sw.setAttribute('aria-checked', content !== 'pv' ? 'true' : 'false');
+      labels.forEach(l => l.classList.toggle('active', l.dataset.content === content));
+      document.getElementById('pv-list-wrap').hidden = content !== 'pv';
+      document.getElementById('idiom-list-wrap').hidden = content !== 'idiom';
+      document.getElementById('abceed-dict-wrap').hidden = content !== 'abceed';
+      if (content === 'idiom') renderIdiomList();
+      if (content === 'abceed' && window.renderDictAbceedList) window.renderDictAbceedList();
     }
-    sw.addEventListener('click', () => setListContent(!sw.classList.contains('on')));
-    labels.forEach(l => l.addEventListener('click', () => setListContent(l.dataset.content === 'idiom')));
+    sw.addEventListener('click', () =>
+      setListContent(listContent === 'pv' ? 'idiom' : listContent === 'idiom' ? 'abceed' : 'pv'));
+    labels.forEach(l => l.addEventListener('click', () => setListContent(l.dataset.content)));
   })();
 
   // ---------- 4択クイズ本体（クイズタブから起動） ----------
@@ -6065,6 +6072,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
   // ---------- ミックス（句動詞と熟語を混ぜて出題） ----------
   // 既存の句動詞クイズ・熟語クイズを1問ずつ呼び出して回す。記録（苦手語・SRS・正解数・ランキング）は各クイズの処理がそのまま行う
   let mixCount = parseInt(localStorage.getItem('pv_mix_count'), 10) || 20;
+  window.setMixQuizCount = n => { mixCount = n; localStorage.setItem('pv_mix_count', String(n)); document.querySelectorAll('#mix-count-group .chip').forEach(c => c.classList.toggle('active', parseInt(c.dataset.count,10)===n)); };
   document.querySelectorAll('#mix-count-group .chip').forEach(chip => {
     chip.classList.toggle('active', parseInt(chip.dataset.count, 10) === mixCount);
     chip.addEventListener('click', () => {
@@ -6635,10 +6643,10 @@ function startWordFocusQuiz(wordText) {
   }
 })();
 
-// ===================== ABceed MY単語 =====================
-// ABceedのMY単語帳から取り込んだ単語（abceed-words.js: ABCEED_WORDS）。
+// ===================== Abceed MY単語 =====================
+// AbceedのMY単語帳から取り込んだ単語（abceed-words.js: ABCEED_WORDS）。
 // 既存の句動詞/イディオム/MY辞書とは独立したタブで、進捗も別キーに保存する。
-// クイズはABceedアプリ風の「わかる／わからない」2択で、全画面表示。
+// クイズはAbceedアプリ風の「わかる／わからない」2択で、全画面表示。
 // 4回連続で「わかる」した単語には作文ボタンが出て、既存の自分の例文
 // （ownSentences、キー "abceed:<単語小文字>"）と同じ仕組みで自動判定の対象になる。
 (function initAbceed() {
@@ -6675,7 +6683,7 @@ function startWordFocusQuiz(wordText) {
       else if (s === 'status-ng') weak++;
     });
     $('abceed-stats').textContent =
-      `収録 ${DATA.length}語（ABceed登録1,874件・重複統合）／ 習得 ${learned} ／ 苦手 ${weak} ／ 未学習 ${DATA.length - learned - weak}`;
+      `収録 ${DATA.length}語（Abceed登録1,874件・重複統合）／ 習得 ${learned} ／ 苦手 ${weak} ／ 未学習 ${DATA.length - learned - weak}`;
   }
 
   function renderList() {
@@ -6933,13 +6941,116 @@ function startWordFocusQuiz(wordText) {
   renderList();
 })();
 
-// ===================== 学習トップ（ABceedアプリ風・全画面） =====================
+// ===================== 辞書タブ：全部まとめ =====================
+(function initDictAll() {
+  const listEl = document.getElementById('dict-all-list');
+  if (!listEl) return;
+  let shown = 100;
+  function allDictItems() {
+    const items = [];
+    (typeof PV_DATA !== 'undefined' ? PV_DATA : []).forEach(w => items.push({
+      word: baseForm(w.verb), meaning: w.meaning || '', ex: w.ex1 || '', ja: w.ja1 || '',
+      src: '句動詞', ownKey: wordKey(w) }));
+    (typeof IDIOM_DATA !== 'undefined' && Array.isArray(IDIOM_DATA) ? IDIOM_DATA : []).forEach(it => items.push({
+      word: it.phrase, meaning: it.meaning || '', ex: it.ex || '', ja: it.ja || '',
+      src: it.categoryLabel || '熟語', ownKey: idiomKey(it) }));
+    (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS) ? ABCEED_WORDS : []).forEach(w => items.push({
+      word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja,
+      src: 'Abceed単語・' + w.labels.join(' / '), ownKey: 'abceed:' + w.word.toLowerCase() }));
+    myDictWords().filter(w => w && w.english).forEach(w => items.push({
+      word: w.english, meaning: w.japanese || '', ex: w.example || '', ja: w.exampleJa || '',
+      src: 'MY辞書', ownKey: 'mydict:' + w.english.trim().toLowerCase() }));
+    return items.sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
+  }
+  function render() {
+    const q = (document.getElementById('dict-all-search').value || '').trim().toLowerCase();
+    let items = allDictItems();
+    if (q) items = items.filter(it =>
+      it.word.toLowerCase().includes(q) || it.meaning.includes(q) || it.ex.toLowerCase().includes(q));
+    document.getElementById('dict-all-count').textContent = `全部まとめ ${items.length}語`;
+    listEl.innerHTML = items.slice(0, shown).map(it => `
+      <div class="word-item">
+        <div class="wi-head"><span class="wi-verb">${escHtml(it.word)}<span class="abceed-label-badge">${escHtml(it.src)}</span></span>
+        <button class="speak-btn" type="button" data-text="${escHtml(it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>
+        <div class="wi-meaning">${escHtml(it.meaning)}</div>
+        <div class="wi-detail">
+          ${it.ex ? `<div class="ex">${escHtml(it.ex)} <button class="speak-btn" type="button" data-text="${escHtml(it.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>` : ''}
+          ${it.ja ? `<div class="ja">${escHtml(it.ja)}</div>` : ''}
+          ${ownSentViewHtml(it.ownKey)}
+        </div>
+      </div>`).join('') || '<div class="card"><div class="empty-note">該当する単語がありません</div></div>';
+    document.getElementById('dict-all-more-btn').hidden = items.length <= shown;
+    listEl.querySelectorAll('.word-item').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target.closest('.speak-btn') || e.target.closest('[data-own-judge-key]')) return;
+        el.classList.toggle('open');
+      });
+    });
+  }
+  window.renderDictAllList = render;
+  document.getElementById('dict-all-search').addEventListener('input', () => { shown = 100; render(); });
+  document.getElementById('dict-all-more-btn').addEventListener('click', () => { shown += 200; render(); });
+  render();
+})();
+
+// ===================== 辞書タブ：Abceed単語 =====================
+(function initDictAbceed() {
+  const listEl = document.getElementById('dict-abceed-list');
+  if (!listEl) return;
+  const DATA = (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS)) ? ABCEED_WORDS : [];
+  let label = 'all', shown = 100;
+  function render() {
+    const q = (document.getElementById('dict-abceed-search').value || '').trim().toLowerCase();
+    const prog = loadJSON('abceed_progress', {});
+    let items = label === 'all' ? DATA.slice() : DATA.filter(w => w.labels.includes(label));
+    if (q) items = items.filter(w =>
+      w.word.toLowerCase().includes(q) || w.meaning.includes(q) || w.ex.toLowerCase().includes(q));
+    document.getElementById('dict-abceed-count').textContent =
+      `Abceed単語 ${items.length}語` + (label !== 'all' ? `（${label}）` : '');
+    listEl.innerHTML = items.slice(0, shown).map(w => {
+      const p = prog[w.word.toLowerCase()];
+      const st = !p || (!p.ok && !p.ng) ? '' : (p.ok > p.ng ? 'status-ok' : 'status-ng');
+      const badges = '<span class="abceed-label-badge">Abceed</span>' +
+        w.labels.map(l => `<span class="abceed-label-badge">${escHtml(l)}</span>`).join('') +
+        (w.count > 1 ? `<span class="abceed-label-badge">×${w.count}登録</span>` : '');
+      return `<div class="word-item ${st}">
+        <div class="wi-head"><span class="wi-verb">${escHtml(w.word)}${badges}</span>
+        <button class="speak-btn" type="button" data-text="${escHtml(w.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>
+        <div class="wi-meaning">${escHtml(w.meaning)}</div>
+        <div class="wi-detail">
+          <div class="ex">${escHtml(w.ex)} <button class="speak-btn" type="button" data-text="${escHtml(w.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>
+          <div class="ja">${escHtml(w.ja)}</div>
+          ${ownSentViewHtml('abceed:' + w.word.toLowerCase())}
+        </div>
+      </div>`;
+    }).join('') || '<div class="card"><div class="empty-note">該当する単語がありません</div></div>';
+    document.getElementById('dict-abceed-more-btn').hidden = items.length <= shown;
+    listEl.querySelectorAll('.word-item').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target.closest('.speak-btn') || e.target.closest('[data-own-judge-key]')) return;
+        el.classList.toggle('open');
+      });
+    });
+  }
+  window.renderDictAbceedList = render;
+  document.getElementById('dict-abceed-search').addEventListener('input', () => { shown = 100; render(); });
+  document.querySelectorAll('#dict-abceed-label-group .chip').forEach(chip =>
+    chip.addEventListener('click', () => {
+      label = chip.dataset.label; shown = 100;
+      document.querySelectorAll('#dict-abceed-label-group .chip')
+        .forEach(c => c.classList.toggle('active', c === chip));
+      render();
+    }));
+  document.getElementById('dict-abceed-more-btn').addEventListener('click', () => { shown += 200; render(); });
+})();
+
+// ===================== 学習トップ（Abceedアプリ風・全画面） =====================
 // 出題範囲を左右スワイプで切り替え、習得済/要復習/未学習のドーナツグラフと
 // 「未学習」「復習」ボタン、下部タブ（習得/一覧/総復習）、右上3点メニューの学習設定を持つ。
-// 範囲: 句動詞 / 熟語・イディオム / ABceed単語（全部・ラベル別）/ MY辞書。
+// 範囲: 句動詞 / 熟語・イディオム / Abceed単語（全部・ラベル別）/ MY辞書。
 // 判定基準:
 //   未学習 = 解答記録が無い語
-//   習得済 = 記録があり、直近が正解側（句動詞/熟語: 連続誤答0、ABceed/MY辞書: 正解数>誤答数）
+//   習得済 = 記録があり、直近が正解側（句動詞/熟語: 連続誤答0、Abceed/MY辞書: 正解数>誤答数）
 //   要復習 = 記録はあるが習得済でない語
 // 進捗は既存ストア（pv_answered/pv_srs、pv_idiom_*、abceed_progress）を流用し、
 // MY辞書だけ pv_study_progress に {englishLower:{ok,ng,streak}} で記録する。
@@ -6967,6 +7078,52 @@ function startWordFocusQuiz(wordText) {
     };
   }
   function saveSettings(s) { saveJSON(LS_SETTINGS, s); }
+  // ---- 従来クイズの詳細設定（出題内容/使用頻度/パーティクル/出題モード/問題数）との同期 ----
+  // 保存先は従来のlocalStorageキーをそのまま使い、隠したクイズタブ側コントロールも合わせて更新する
+  const quizContentVal = () => localStorage.getItem('pv_quiz_content') || 'pv';
+  const quizFreqVal = () => localStorage.getItem('pv_quiz_freq') || 'all';
+  const quizParticleVal = () => localStorage.getItem('pv_quiz_particle') || 'all';
+  const quizModeVal = () => localStorage.getItem('pv_quiz_mode') || 'normal';
+  function clickChip(sel) { const el = document.querySelector(sel); if (el) el.click(); }
+  function setSelect(id, val) {
+    const el = document.getElementById(id);
+    if (el && [...el.options].some(o => o.value === val)) {
+      el.value = val; el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+  function applyQuizContent(v) {
+    clickChip(`#quiz-content-group .chip[data-content="${v}"]`);
+    localStorage.setItem('pv_quiz_content', v);
+    const idx = { pv: 0, prep: 0, other: 0, mix: 0 }[v];
+    if (idx !== undefined) rangeIdx = idx;
+  }
+  function applyQuizFreq(v) {
+    ['quiz-freq', 'idiom-quiz-freq', 'mix-quiz-freq'].forEach(id => setSelect(id, v));
+    localStorage.setItem('pv_quiz_freq', v);
+    localStorage.setItem('pv_idiom_freq', v);
+    localStorage.setItem('pv_mix_freq', v);
+  }
+  function applyQuizParticle(v) {
+    setSelect('quiz-particle', v);
+    localStorage.setItem('pv_quiz_particle', v);
+  }
+  function applyQuizMode(v) {
+    if (['normal', 'listening', 'reverse', 'matching'].includes(v))
+      clickChip(`#quiz-mode-group .chip[data-mode="${v}"]`);
+    if (['normal', 'reverse', 'order'].includes(v))
+      clickChip(`#idiom-mode-group .chip[data-mode="${v}"]`);
+    if (['normal', 'reverse', 'random'].includes(v))
+      clickChip(`#mix-dir-group .chip[data-dir="${v}"]`);
+    localStorage.setItem('pv_quiz_mode', v);
+  }
+  function applyQuizCount(n) {
+    if (window.setPvQuizCount) window.setPvQuizCount(n);
+    if (window.setIdiomQuizCount) window.setIdiomQuizCount(n);
+    if (window.setMixQuizCount) window.setMixQuizCount(n);
+    localStorage.setItem('pv_quiz_count', String(n));
+    localStorage.setItem('pv_idiom_count', String(n));
+    localStorage.setItem('pv_mix_count', String(n));
+  }
   function marks() { return loadJSON(LS_MARKS, {}); }
   function markKey(rangeId, itemId) { return rangeId + ':' + itemId; }
   function isMarked(rangeId, itemId) { return !!marks()[markKey(rangeId, itemId)]; }
@@ -6981,7 +7138,8 @@ function startWordFocusQuiz(wordText) {
   // item: {id, word, meaning, ex, ja, sub, ownKey, streak, status(), wrongEver(), record(ok)}
   function pvItems() {
     const answered = loadJSON(LS_ANSWERED, {}), srs = loadSrs();
-    return allWords().map(w => {
+    const fq = quizFreqVal(), pt = quizParticleVal();
+    return allWords().filter(w => (fq === 'all' || w.freq === fq) && (pt === 'all' || particleOf(w) === pt)).map(w => {
       const key = wordKey(w), rec = answered[key];
       return {
         id: key, word: baseForm(w.verb), meaning: w.meaning || '', ex: w.ex1 || '', ja: w.ja1 || '',
@@ -7001,7 +7159,10 @@ function startWordFocusQuiz(wordText) {
   function idiomItems() {
     const data = (typeof IDIOM_DATA !== 'undefined' && Array.isArray(IDIOM_DATA)) ? IDIOM_DATA : [];
     const answered = loadJSON(LS_IDIOM_ANSWERED, {}), srs = loadJSON(LS_IDIOM_SRS, {});
-    return data.map(it => {
+    const fq = quizFreqVal(), content = quizContentVal();
+    return data.filter(it => (fq === 'all' || it.freq === fq) &&
+      (content !== 'prep' || ['prep-2word', 'prep-3word'].includes(it.category)) &&
+      (content !== 'other' || !['prep-2word', 'prep-3word'].includes(it.category))).map(it => {
       const key = idiomKey(it), rec = answered[key];
       return {
         id: key, word: it.phrase, meaning: it.meaning || '', ex: it.ex || '', ja: it.ja || '',
@@ -7057,16 +7218,20 @@ function startWordFocusQuiz(wordText) {
       };
     });
   }
+  // 範囲は大きくまとめる: 全部（句動詞・熟語・Abceed単語・MY辞書）／Abceed単語（全部・ラベル別）
+  function allItems() {
+    const tag = (src, items) => items.map(it => Object.assign({}, it, { id: src + ':' + it.id }));
+    return tag('pv', pvItems()).concat(tag('idiom', idiomItems()),
+      tag('abceed', abceedItems(null)), tag('mydict', myDictItems()));
+  }
   const RANGES = [
-    { id: 'pv', name: '句動詞', items: pvItems },
-    { id: 'idiom', name: '熟語・イディオム', items: idiomItems },
-    { id: 'abceed-all', name: 'ABceed単語（全部）', items: () => abceedItems(null) },
-    { id: 'abceed-daily', name: 'ABceed単語・日常', items: () => abceedItems('日常') },
-    { id: 'abceed-test', name: 'ABceed単語・単語テスト', items: () => abceedItems('単語テスト') },
-    { id: 'abceed-tgp', name: 'ABceed単語・The good place', items: () => abceedItems('The good place') },
-    { id: 'mydict', name: 'MY辞書', items: myDictItems },
+    { id: 'all', name: '全部', items: allItems },
+    { id: 'abceed-all', name: 'Abceed単語（全部）', items: () => abceedItems(null) },
+    { id: 'abceed-daily', name: 'Abceed単語・日常', items: () => abceedItems('日常') },
+    { id: 'abceed-test', name: 'Abceed単語・単語テスト', items: () => abceedItems('単語テスト') },
+    { id: 'abceed-tgp', name: 'Abceed単語・The good place', items: () => abceedItems('The good place') },
   ];
-  let rangeIdx = 2; // 最初はABceed単語（全部）
+  let rangeIdx = 0; // 最初は全部
   let screen = 'home'; // home | list | settings | quiz | done
   let mode = 'ex';
   let quiz = null; // {items, idx, score, results, kind, method, phase}
@@ -7195,8 +7360,32 @@ function startWordFocusQuiz(wordText) {
     ['wrong', '間違えた問題', '過去に間違えたことのある問題を抽出します。', '#e53935'],
   ];
   const METHODS = [['sort-quiz', '仕分け + クイズ'], ['quiz', 'クイズのみ']];
+  const QUIZ_CONTENTS = [['pv', '句動詞'], ['prep', '群前置詞'], ['other', 'それ以外'], ['mix', 'ミックス']];
+  const QUIZ_FREQS = [['all', 'すべて'], ['high', 'A1〜A2（高）'], ['mid', 'B1〜B2（中）'], ['low', 'C1〜C2（低）']];
+  const QUIZ_MODES = [['normal', '通常'], ['reverse', '逆方向'], ['random', 'ランダム'],
+    ['listening', 'リスニング'], ['matching', 'マッチング'], ['order', '並び替え']];
+  function radioList(elId, options, current, onPick) {
+    $(elId).innerHTML = options.map(([v, name]) => `
+      <div class="st-cond-row" data-val="${v}">
+        <div class="st-cond-main"><div class="st-cond-name">${name}</div></div>
+        <span class="st-radio${current === v ? ' on' : ''}">${current === v ? '✓' : ''}</span>
+      </div>`).join('');
+    $(elId).querySelectorAll('[data-val]').forEach(el =>
+      el.addEventListener('click', () => { onPick(el.dataset.val); renderSettings(); }));
+  }
   function renderSettings() {
     const s = settings();
+    radioList('st-quiz-content', QUIZ_CONTENTS, quizContentVal(), applyQuizContent);
+    radioList('st-quiz-freq', QUIZ_FREQS, quizFreqVal(), applyQuizFreq);
+    radioList('st-quiz-mode', QUIZ_MODES, quizModeVal(), applyQuizMode);
+    const psel = $('st-quiz-particle'), src = document.getElementById('quiz-particle');
+    if (psel && src) {
+      if (psel.options.length !== src.options.length)
+        psel.innerHTML = [...src.options].map(o =>
+          `<option value="${escHtml(o.value)}">${o.value === 'all' ? 'すべて' : escHtml(o.textContent)}</option>`).join('');
+      psel.value = quizParticleVal();
+      psel.onchange = () => { applyQuizParticle(psel.value); };
+    }
     $('st-review-conds').innerHTML = CONDS.map(([k, name, desc, color]) => `
       <div class="st-cond-row" data-cond="${k}">
         <div class="st-cond-main">
@@ -7250,6 +7439,10 @@ function startWordFocusQuiz(wordText) {
     if (!items.length) { toast('出題できる問題がありません'); return; }
     sessionId = 'study-' + Date.now();
     quiz = { items, idx: 0, score: 0, results: [], kind, method, phase: phase || 'main' };
+    const qm = quizModeVal();
+    mode = qm === 'reverse' ? 'meaning' : qm === 'random' ? (Math.random() < 0.5 ? 'meaning' : 'ex') : 'ex';
+    $('st-mode-group').querySelectorAll('.abq-mode').forEach(x =>
+      x.classList.toggle('active', x.dataset.mode === mode));
     show('quiz');
     renderQuestion();
   }
@@ -7368,12 +7561,17 @@ function startWordFocusQuiz(wordText) {
   });
   $('st-menu-btn').addEventListener('click', () => { renderSettings(); show('settings'); });
   $('st-settings-done-btn').addEventListener('click', () => { renderHome(); show('home'); });
-  $('st-reset-btn').addEventListener('click', () => { saveSettings(JSON.parse(JSON.stringify(DEFAULT_SETTINGS))); renderSettings(); });
+  $('st-reset-btn').addEventListener('click', () => {
+    saveSettings(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)));
+    applyQuizContent('pv'); applyQuizFreq('all'); applyQuizParticle('all');
+    applyQuizMode('normal'); applyQuizCount(DEFAULT_SETTINGS.count);
+    renderSettings();
+  });
   $('st-count-minus').addEventListener('click', () => {
-    const s = settings(); s.count = Math.max(1, s.count - 1); saveSettings(s); renderSettings();
+    const s = settings(); s.count = Math.max(1, s.count - 1); saveSettings(s); applyQuizCount(s.count); renderSettings();
   });
   $('st-count-plus').addEventListener('click', () => {
-    const s = settings(); s.count = Math.min(100, s.count + 1); saveSettings(s); renderSettings();
+    const s = settings(); s.count = Math.min(100, s.count + 1); saveSettings(s); applyQuizCount(s.count); renderSettings();
   });
   $('st-prev-btn').addEventListener('click', () => moveRange(-1));
   $('st-next-btn').addEventListener('click', () => moveRange(1));
@@ -7388,7 +7586,12 @@ function startWordFocusQuiz(wordText) {
   $('st-start-new-btn').addEventListener('click', () => startByKind('new'));
   $('st-start-review-btn').addEventListener('click', () => startByKind('review'));
   root.querySelectorAll('.st-bottom-btn').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.menu === 'home') { renderHome(); show('home'); }
+    if (b.dataset.tab) {
+      close();
+      const tabBtn = document.querySelector(`.tab[data-tab="${b.dataset.tab}"]`);
+      if (tabBtn) tabBtn.click();
+    }
+    else if (b.dataset.menu === 'home') { renderHome(); show('home'); }
     else if (b.dataset.menu === 'list') { listShown = 100; renderList(); show('list'); }
     else startByKind('review'); // 総復習
   }));
@@ -7436,4 +7639,7 @@ function startWordFocusQuiz(wordText) {
     startQuiz(shuffle(ng.length ? ng : lastResults.map(r => r.it)), lastKind, 'quiz', 'check');
   });
   $('st-next-set-btn').addEventListener('click', () => startByKind(lastKind === 'list' ? 'list' : lastKind));
+
+  // 起動時は学習トップを最初に表示する（×で従来のタブ画面へ）
+  open();
 })();

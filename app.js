@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '299'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '300'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7229,8 +7229,13 @@ function startWordFocusQuiz(wordText) {
     return tag('pv', pvItems()).concat(tag('idiom', idiomItems()),
       tag('abceed', abceedItems(null)), tag('mydict', myDictItems()));
   }
+  function pvIdiomItems() {
+    const tag = (src, items) => items.map(it => Object.assign({}, it, { id: src + ':' + it.id }));
+    return tag('pv', pvItems()).concat(tag('idiom', idiomItems()));
+  }
   const RANGES = [
     { id: 'all', name: '全部', items: allItems },
+    { id: 'pv-idiom', name: '句動詞・熟語', items: pvIdiomItems },
     { id: 'abceed-all', name: 'Abceed単語（全部）', items: () => abceedItems(null) },
     { id: 'abceed-daily', name: 'Abceed単語・日常', items: () => abceedItems('日常') },
     { id: 'abceed-test', name: 'Abceed単語・単語テスト', items: () => abceedItems('単語テスト') },

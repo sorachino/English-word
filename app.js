@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '306'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '307'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7226,7 +7226,7 @@ function startWordFocusQuiz(wordText) {
 
 // ===================== 学習トップ（Abceedアプリ風・全画面） =====================
 // 出題範囲を左右スワイプで切り替え、習得済/要復習/未学習のドーナツグラフと
-// 「未学習」「復習」ボタン、下部タブ（習得/一覧/総復習）、右上3点メニューの学習設定を持つ。
+// 「未学習」「復習」ボタン、下部メニュー（クイズ/一覧/使い分け/判定）、右上3点メニューの学習設定を持つ。
 // 範囲: 句動詞 / 熟語・イディオム / Abceed単語（全部・ラベル別）/ MY辞書。
 // 判定基準:
 //   未学習 = 解答記録が無い語
@@ -7900,7 +7900,6 @@ function startWordFocusQuiz(wordText) {
     }
     else if (b.dataset.menu === 'home') { open(); }
     else if (b.dataset.menu === 'list') { open(); listShown = 100; renderList(); show('list'); }
-    else { open(); startByKind('review'); } // 総復習
   }));
   $('st-search').addEventListener('input', () => { listShown = 100; renderList(); });
   $('st-list-more-btn').addEventListener('click', () => { listShown += 200; renderList(); });

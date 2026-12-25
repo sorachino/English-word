@@ -656,12 +656,12 @@ select{
 
 /* 群前置詞クイズ：チャンク表示 */
 .idiom-chunk{font-family:"JetBrains Mono",monospace; font-size:1.25em; font-weight:600; line-height:1.6; color:var(--navy);}
-.idiom-chunk .hl{color:var(--hanko); border-bottom:3px solid var(--gold); padding-bottom:1px;}
+.idiom-chunk .hl{color:#f28c00;}
 .idiom-chunk-hint{margin-top:6px; font-size:12.5px; font-weight:400; font-family:inherit; color:var(--ink-soft);}
 
 /* 句動詞クイズ：チャンク表示 */
 .question-text .pv-chunk{font-family:"JetBrains Mono",monospace;}
-.question-text b.hl{color:var(--hanko); border-bottom:3px solid var(--gold); padding-bottom:1px;}
+.question-text b.hl{color:#f28c00;}
 
 /* 句動詞クイズ：4択を基本にした表示（群前置詞のクイズと同じ縦並び） */
 #choice-grid.choice-group{display:flex; flex-direction:column; gap:10px; margin:14px 0 4px;}
@@ -1304,3 +1304,7 @@ button .ic{display:block; margin:0 auto;}
 .wd-mark-btn{padding:9px 16px; min-height:40px;}
 .st-status-dot,.st-dot{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);}
 .abr-word,.wi-verb,.abr-meaning,.wi-meaning,.wd-meaning,.wd-ex,.wd-def,.wd-text{overflow-wrap:anywhere;}
+
+/* build 315: クイズ上部の4チップ（例文/単語/例文訳/単語訳）を画面幅いっぱいに等分し、右の余白をなくす */
+.abq-modes{flex-wrap:nowrap; width:100%; box-sizing:border-box;}
+.abq-mode{flex:1 1 0; min-width:0; padding:0 4px; justify-content:center; text-align:center; white-space:nowrap;}

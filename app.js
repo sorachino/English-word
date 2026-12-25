@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '314'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '316'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -128,6 +128,7 @@ const IRREGULAR = {
   sweep:'swept sweeping', take:'took taken taking', teach:'taught teaching',
   tell:'told telling', think:'thought thinking', throw:'threw thrown throwing',
   try:'tried tries trying',
+  mistake:'mistook mistaken mistaking',
   wear:'wore worn wearing', win:'won winning', wind:'wound winding',
   write:'wrote written writing',
   // 過去形・過去分詞が語幹と大きく違う動詞（マイ単語の例文が torn などの形でも空欄化できるようにする）
@@ -260,6 +261,82 @@ function highlightVerbInChunk(chunk, verb) {
   if (middle) inner = '<b class="hl">' + escHtml(m[1]) + '</b> ' + escHtml(middle) + ' <b class="hl">' + escHtml(m[3]) + '</b>';
   else inner = '<b class="hl">' + escHtml(m[0]) + '</b>';
   return escHtml(chunk.slice(0, start)) + inner + escHtml(chunk.slice(end));
+}
+
+// 例文中の対象語（単語・句動詞・熟語。活用形や分離型 turn it on 含む）を
+// Abceed単語クイズと同じオレンジ（.abq-hl）で強調して返す。見つからなければそのまま。
+function highlightExampleHtml(word, ex) {
+  if (!ex) return '';
+  const raw = baseForm(String(word || '')).trim();
+  if (!raw) return escHtml(ex);
+  // (have) got to のような括弧付きは、括弧あり／なし両方を試す
+  const variants = [raw];
+  const noParen = raw.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  if (noParen && noParen !== raw) variants.push(noParen);
+  for (const v of variants) {
+    const html = matchTargetPhrase(v, ex);
+    if (html) return html;
+  }
+  return escHtml(ex);
+}
+function verbFormsOf(base) {
+  const forms = new Set([base, ...(IRREGULAR[base] || '').split(' ').filter(Boolean)]);
+  forms.add(base + 's'); forms.add(base + 'es'); forms.add(base + 'd');
+  forms.add(base + 'ed'); forms.add(base + 'ing');
+  if (base.endsWith('e')) forms.add(base.slice(0, -1) + 'ing');
+  if (base.endsWith('y')) { forms.add(base.slice(0, -1) + 'ies'); forms.add(base.slice(0, -1) + 'ied'); }
+  // drop→dropped / stop→stopped のような子音重ね
+  if (/[^aeiou][aeiou][^aeiouwxy]$/.test(base)) {
+    const doubled = base + base.slice(-1);
+    forms.add(doubled + 'ed'); forms.add(doubled + 'ing');
+  }
+  return [...forms].sort((a, b) => b.length - a.length);
+}
+function matchTargetPhrase(phrase, ex) {
+  const isPlaceholder = p =>
+    /^(A|B|~|〜|someone|something|one's|oneself|\.\.\.|…)$/i.test(p) || /[^\x00-\x7F]/.test(p);
+  const tokens = phrase.split(/\s+/).filter(Boolean);
+  const real = tokens.filter(p => !isPlaceholder(p));
+  if (!real.length) return null;
+  if (real.length === 1 && tokens.length === 1) {
+    // 単語1つ（Abceed単語など）: 活用形を含めて探す
+    const base = real[0].toLowerCase();
+    if (!/^[a-z][a-z'-]*$/.test(base)) return null;
+    const re = new RegExp('\\b(' + verbFormsOf(base).map(esc).join('|') + ')\\b', 'i');
+    const m = ex.match(re);
+    if (!m) return null;
+    return escHtml(ex.slice(0, m.index)) + '<span class="abq-hl">' + escHtml(m[0]) + '</span>' +
+      escHtml(ex.slice(m.index + m[0].length));
+  }
+  // 句動詞・熟語: 先頭語は活用形対応、残りはそのまま。A/B/（人）等の
+  // プレースホルダは任意の語として読み飛ばす。まず密着形（turn on）、
+  // 次に分離形（turn it on）の順に探す。
+  const head = real[0].toLowerCase();
+  const headPat = /^[a-z][a-z'-]*$/.test(head)
+    ? '(?:' + verbFormsOf(head).map(esc).join('|') +
+      (head === 'be' ? "|[A-Za-z]+'(?:s|m|re)" : '') + ')'
+    : esc(real[0]);
+  const partPats = real.map((p, i) => '(' + (i === 0 ? headPat : esc(p)) + ')');
+  for (const gap of ['\\s+', "(?:\\s+[\\w']+){0,5}?\\s+"]) {
+    const re = new RegExp('\\b' + partPats.join(gap) + '\\b', 'i');
+    const m = ex.match(re);
+    if (!m) continue;
+    // 捕捉した各部分だけをオレンジにし、間の語（目的語など）はそのまま
+    let html = escHtml(ex.slice(0, m.index));
+    let pos = m.index;
+    const whole = m[0];
+    let searchFrom = 0;
+    for (let i = 1; i < m.length; i++) {
+      const at = whole.toLowerCase().indexOf(m[i].toLowerCase(), searchFrom);
+      if (at < 0) continue;
+      html += escHtml(whole.slice(searchFrom, at)) +
+        '<span class="abq-hl">' + escHtml(whole.slice(at, at + m[i].length)) + '</span>';
+      searchFrom = at + m[i].length;
+    }
+    html += escHtml(whole.slice(searchFrom)) + escHtml(ex.slice(pos + whole.length));
+    return html;
+  }
+  return null;
 }
 
 // ===================== クイズエンジン =====================
@@ -688,7 +765,7 @@ function wordDetailHtml(d) {
     d.src ? `<span class="wd-badge">${escHtml(d.src)}</span>` : '',
     d.count > 1 ? `<span class="wd-badge">Abceedに${d.count}回登録</span>` : '',
   ].join('');
-  const exHtml = (ex, ja) => ex ? `<div class="wd-ex-box"><div class="wd-ex">${escHtml(ex)}${speak(ex)}</div>${ja ? `<div class="wd-ja">${escHtml(ja)}</div>` : ''}</div>` : '';
+  const exHtml = (ex, ja) => ex ? `<div class="wd-ex-box"><div class="wd-ex">${highlightExampleHtml(d.word, ex)}${speak(ex)}</div>${ja ? `<div class="wd-ja">${escHtml(ja)}</div>` : ''}</div>` : '';
   const canOwn = st.streak >= OWN_SENT_MIN_REPS || ownSentFor(d.ownKey);
   const ownHtml = ownSentViewHtml(d.ownKey)
     + (canOwn && d.ownId ? `<div class="abr-own" id="${escAttr(d.ownId)}"></div>` : '')
@@ -5175,6 +5252,9 @@ function appVersionDetail() {
   const mismatch = b.html && b.js && b.html !== b.js;
   label.textContent = mismatch ? `build ${b.html}≠${b.js}` : `build ${b.js || '?'}`;
   label.classList.toggle('mismatch', !!mismatch);
+  // 学習設定「アカウント・同期」のバージョン表示もbuild番号に連動させる
+  const setLabel = document.getElementById('st-app-build');
+  if (setLabel) setLabel.textContent = label.textContent;
   const show = () => toast(appVersionDetail(), 5000);
   box.addEventListener('click', show);
   box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
@@ -6841,22 +6921,7 @@ function startWordFocusQuiz(wordText) {
   }
 
   // 例文中の対象単語（活用形含む）をオレンジで強調する
-  function highlightEx(w) {
-    const word = w.word.trim();
-    const forms = [word];
-    if (/^[A-Za-z][A-Za-z' -]*$/.test(word)) {
-      const base = word.toLowerCase();
-      forms.push(base + 's', base + 'es', base + 'd', base + 'ed', base + 'ing');
-      if (base.endsWith('e')) forms.push(base.slice(0, -1) + 'ing');
-      if (base.endsWith('y')) forms.push(base.slice(0, -1) + 'ies', base.slice(0, -1) + 'ied');
-    }
-    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp('\\b(' + forms.sort((x, y) => y.length - x.length).map(esc).join('|') + ')\\b', 'i');
-    const m = w.ex.match(re);
-    if (!m) return escHtml(w.ex);
-    const i = m.index;
-    return escHtml(w.ex.slice(0, i)) + '<span class="abq-hl">' + escHtml(m[0]) + '</span>' + escHtml(w.ex.slice(i + m[0].length));
-  }
+  function highlightEx(w) { return highlightExampleHtml(w.word, w.ex); }
 
   function current() { return quiz && quiz.items[quiz.idx]; }
 
@@ -7696,23 +7761,7 @@ function startWordFocusQuiz(wordText) {
   }
 
   // ---- 2択クイズ ----
-  function highlightEx(it) {
-    const word = it.word.trim();
-    if (!it.ex) return '';
-    const forms = [word];
-    if (/^[A-Za-z][A-Za-z' -]*$/.test(word)) {
-      const base = word.toLowerCase();
-      forms.push(base + 's', base + 'es', base + 'd', base + 'ed', base + 'ing');
-      if (base.endsWith('e')) forms.push(base.slice(0, -1) + 'ing');
-      if (base.endsWith('y')) forms.push(base.slice(0, -1) + 'ies', base.slice(0, -1) + 'ied');
-    }
-    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp('\\b(' + forms.sort((x, y) => y.length - x.length).map(esc).join('|') + ')\\b', 'i');
-    const m = it.ex.match(re);
-    if (!m) return escHtml(it.ex);
-    return escHtml(it.ex.slice(0, m.index)) + '<span class="abq-hl">' + escHtml(m[0]) + '</span>' +
-      escHtml(it.ex.slice(m.index + m[0].length));
-  }
+  function highlightEx(it) { return highlightExampleHtml(it.word, it.ex); }
   function pick(pool, n) { return shuffle(pool.slice()).slice(0, Math.min(n, pool.length)); }
   function startQuiz(items, kind, method, phase) {
     if (!items.length) { toast('出題できる問題がありません'); return; }

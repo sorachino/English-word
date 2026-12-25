@@ -1098,3 +1098,102 @@ select{border:1px solid #d8d8de; border-radius:10px; color:#1c1c1e; background:#
 .wd-note{font-size:14px; color:#8a8a93; margin-top:10px; line-height:1.5;}
 .wd-stats{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:15px; font-weight:700; color:#33333a;}
 .wd .etym-box{margin-top:14px;}
+
+/* build 302: Abceed「金のフレーズ」実測仕様（Web版・幅393px相当）に寸法を合わせる。配色は不変 */
+body,#study-top,#abceed-quiz,#abceed-done,#own-judge-list-pop{
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;}
+/* 基本余白16px・ヘッダー約56px */
+main{padding:14px 16px 10px;}
+.app-topbar{padding-left:16px; padding-right:16px; min-height:calc(env(safe-area-inset-top, 0px) + 56px); box-sizing:border-box;}
+#study-top,#abceed-quiz,#abceed-done,#own-judge-list-pop{padding-left:16px; padding-right:16px;}
+.st-carousel{margin:0 -16px;}
+.st-page{padding:0 16px;}
+.abq-explain-head{margin:0 -16px; padding:10px 16px;}
+.st-top,.abq-top{min-height:56px; margin-bottom:6px;}
+/* 見出し 約20px/700、設定タイトル約18px/700 */
+.app-top-title,.abq-title,.abr-heading,.section-label,.my-words-head,.form-title,
+.st-set-title,.nuance-label,.st-page .st-range-name{font-size:20px; font-weight:700;}
+#own-judge-list-pop .freq-pop-title{font-size:18px; font-weight:700;}
+/* 本文・設定項目名 約17px/400、補足 約15px/400 */
+main{font-size:17px;}
+.st-cond-name,.st-set-label{font-size:17px; font-weight:400;}
+.st-cond-desc,.wd-ja,.wd-note,.dict-src,.own-judge-meaning{font-size:15px; font-weight:400;}
+.wd{font-size:17px;}
+.wd-def,.wd-text,.nuance-note,.own-judge-text{font-size:17px;}
+.wd-meaning{font-size:20px;}
+.wd-ex{font-size:19px; font-weight:400; line-height:1.4;}
+.wd-title{font-size:15px;}
+/* 学習トップ数値: 数字36px/400・問20px・ラベル20px/400 */
+.st-count-num{font-size:36px; font-weight:400;}
+.st-count-unit{font-size:20px;}
+.st-count-label{font-size:20px; font-weight:400;}
+.st-page .st-counts{height:88px;}
+/* ドーナツ: 外径約260px・リング約28px相当・中央% 46px/700・%記号約26px */
+.st-donut{width:min(68vw,268px); height:min(68vw,268px);}
+.st-page .st-donut-wrap{height:min(68vw,268px);}
+.st-donut-pct{font-size:35px; font-weight:700;}
+.st-donut-pct-sign{font-size:20px;}
+/* 未学習/復習ボタン: 高さ46px・角丸8px・間隔19px */
+.st-start-row{gap:19px;}
+.st-page .st-start-btn,.st-start-btn{height:46px; border-radius:8px; font-size:18px; font-weight:700; padding:0 6px;}
+/* クイズ: 出題大表示30px/700・例文19px/400 行間1.4・進捗18px/400 */
+.abq-main{font-size:clamp(26px,7.6vw,30px); font-weight:700; line-height:1.4;}
+.abq-main-word{font-size:clamp(30px,8.6vw,34px);}
+.abq-progress{font-size:18px; font-weight:400;}
+.abq-explain-word{font-size:30px;}
+.abq-explain-meaning{font-size:20px;}
+.abq-explain-ex{font-size:19px; font-weight:400; line-height:1.4;}
+.abq-explain-ja{font-size:15px;}
+.question-text{font-size:19px; line-height:1.4;}
+/* 表示モードチップ: 高さ34px・角丸6px・文字16px */
+.abq-modes{gap:8px;}
+.abq-mode{height:34px; padding:0 16px; border-radius:6px; font-size:16px; font-weight:700;
+  display:inline-flex; align-items:center;}
+/* 2択ボタン: 高さ53px・角丸6px・間隔15px・文字19px/700 */
+.abq-answers{gap:15px;}
+.abq-ng,.abq-ok{height:53px; padding:0; border-radius:6px; font-size:19px; font-weight:700;}
+/* 全幅ボタン: 高さ45px・角丸8px・文字17px/700 */
+.btn-primary{min-height:45px; border-radius:8px; font-size:17px; font-weight:700; padding:10px 16px;}
+.abr-actions{gap:15px;}
+.abr-btn{height:45px; padding:0; border-radius:8px; font-size:17px; font-weight:700;}
+/* 一覧・辞書: 単語20px/400・サブ17px/400・1行約70px・丸アイコン24px */
+.word-item{min-height:70px; padding:12px 2px; box-sizing:border-box;}
+.wi-verb{font-size:20px; font-weight:400;}
+.wi-meaning{font-size:17px; font-weight:400;}
+.dict-status{width:24px; height:24px; font-size:13px;}
+.abr-row{min-height:70px; padding:12px 16px; box-sizing:border-box;}
+.abr-word{font-size:20px; font-weight:400;}
+.abr-meaning{font-size:17px;}
+.abr-mark{font-size:24px;}
+.abr-help{font-size:24px;}
+.own-judge-list-phrase{font-size:20px; font-weight:400;}
+/* 設定: ラジオ/チェック24px・項目行64px */
+.st-cond-row{min-height:64px; padding:10px 2px; box-sizing:border-box;}
+.st-set-row{min-height:64px; padding:12px 2px; box-sizing:border-box;}
+.st-check,.st-radio{width:24px; height:24px; font-size:14px;}
+.st-select{font-size:17px;}
+/* 下部メニュー（据え置き）: 高さ約62px・アイコン約28px・文字12px */
+.st-bottom{height:62px; padding:4px; box-sizing:border-box; align-items:stretch;}
+.st-bottom-btn{font-size:12px; padding:2px 1px; justify-content:center; gap:0;}
+.st-bottom-icon{font-size:28px; line-height:1;}
+
+/* build 302追加: 辞書上部の習得度合い（学習範囲プルダウン＋横棒バー＋未学習/復習ボタン） */
+.dict-progress{margin:4px 0 18px;}
+.dict-progress-head{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.dict-progress-title{font-size:20px; font-weight:700; color:#1c1c1e;}
+.dict-range-select{border:none; background:none; font-size:17px; font-weight:700; color:#1c1c1e;
+  text-align:right; max-width:65%; padding:6px 0; cursor:pointer;}
+.dict-progress-legend{display:flex; justify-content:space-around; margin:18px 0 14px;
+  font-size:17px; color:#8a8a93;}
+.dict-progress-bar{display:flex; height:13px; border-radius:999px; overflow:hidden; background:#d8d8de;}
+.dict-progress-seg{height:100%; transition:width .3s;}
+.dict-progress-seg-learned{background:#00bfa6;}
+.dict-progress-seg-review{background:#e53935;}
+.dict-progress-seg-new{background:#d8d8de;}
+.dict-progress-scale{position:relative; height:22px; margin-top:4px;}
+.dict-progress-scale span{position:absolute; transform:translateX(-50%); font-size:15px; color:#8a8a93;}
+.dict-progress-actions{display:flex; gap:19px; margin-top:14px;}
+.dict-progress-btn{flex:1; height:46px; border-radius:8px; background:#fff; color:#1c1c1e;
+  border:1.5px solid #1c1c1e; font-size:17px; font-weight:700; cursor:pointer; padding:0 6px;}
+.dict-progress-btn:disabled{border-color:#d8d8de; color:#b9b9c2; cursor:default;}
+.dict-progress-btn:active{transform:scale(.98);}

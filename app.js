@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '298'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '299'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -626,10 +626,10 @@ function updateOwnJudgeBadge() {
   const n = ownSentUnapprovedCount();
   el.hidden = !n;
   el.textContent = n ? String(n) : '';
-  const btn = document.getElementById('notify-btn');
+  const btn = document.querySelector('.st-bottom-btn[data-menu="judge"]');
   if (btn) {
     btn.title = n ? `自分の例文の未承認が${n}件あります` : '判定の振り返り';
-    btn.setAttribute('aria-label', n ? `判定の通知（未承認${n}件）` : '判定の通知');
+    btn.setAttribute('aria-label', n ? `判定（未承認${n}件）` : '判定');
   }
 }
 function ownSentJudgeBadgeHtml(key, o) {
@@ -985,10 +985,13 @@ function openOwnJudgeList() {
   ownJudgeListShowAll = false; // 開くたび未承認のみから（承認済みは非表示）
   renderOwnJudgeList(); // 一覧を開いて振り返っても消えない（直した文を採用して承認済みになるまで残る）
   document.getElementById('own-judge-list-pop').hidden = false;
+  document.querySelectorAll('.st-bottom-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.menu === 'judge'));
   refreshOwnSentViews();
 }
 function closeOwnJudgeList() {
   document.getElementById('own-judge-list-pop').hidden = true;
+  if (window.syncBottomMenuActive) window.syncBottomMenuActive();
 }
 // ---------- 判定のリアルタイム取り込み（判定が終わったらすぐ反映する） ----------
 // 判定待ち／再判定中の文がある間だけ、ownSentences ノードを Firebase のリアルタイム購読
@@ -1109,8 +1112,6 @@ document.addEventListener('click', e => {
     closeOwnJudgePopup();
     toast('直した文を採用して承認済みにしました');
   });
-  const notifyBtn = document.getElementById('notify-btn');
-  if (notifyBtn) notifyBtn.addEventListener('click', openOwnJudgeList);
   document.getElementById('own-judge-list-close').addEventListener('click', closeOwnJudgeList);
   document.getElementById('own-judge-list-backdrop').addEventListener('click', closeOwnJudgeList);
   document.getElementById('own-judge-body').addEventListener('click', e => {
@@ -6959,6 +6960,16 @@ function startWordFocusQuiz(wordText) {
     myDictWords().filter(w => w && w.english).forEach(w => items.push({
       word: w.english, meaning: w.japanese || '', ex: w.example || '', ja: w.exampleJa || '',
       src: 'MY辞書', ownKey: 'mydict:' + w.english.trim().toLowerCase() }));
+    // 習得状態（右側アイコン用）: 句動詞/熟語は解答記録、Abceed/MY辞書は進捗から
+    const pvAns = loadJSON(LS_ANSWERED, {}), idAns = loadJSON(LS_IDIOM_ANSWERED, {});
+    const abProg = loadJSON('abceed_progress', {}), myProg = loadJSON('pv_study_progress', {});
+    items.forEach(it => {
+      let rec = null;
+      if (it.ownKey.startsWith('abceed:')) rec = abProg[it.ownKey.slice(7)];
+      else if (it.ownKey.startsWith('mydict:')) rec = myProg[it.ownKey.slice(7)];
+      else rec = pvAns[it.ownKey] || idAns[it.ownKey];
+      it.status = !rec || (!rec.ok && !rec.ng) ? 'new' : (rec.ok > rec.ng || rec.ng === 0 ? 'learned' : 'review');
+    });
     return items.sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
   }
   function render() {
@@ -6967,17 +6978,24 @@ function startWordFocusQuiz(wordText) {
     if (q) items = items.filter(it =>
       it.word.toLowerCase().includes(q) || it.meaning.includes(q) || it.ex.toLowerCase().includes(q));
     document.getElementById('dict-all-count').textContent = `全部まとめ ${items.length}語`;
-    listEl.innerHTML = items.slice(0, shown).map(it => `
-      <div class="word-item">
-        <div class="wi-head"><span class="wi-verb">${escHtml(it.word)}<span class="abceed-label-badge">${escHtml(it.src)}</span></span>
-        <button class="speak-btn" type="button" data-text="${escHtml(it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>
-        <div class="wi-meaning">${escHtml(it.meaning)}</div>
+    const statusIcon = { learned: '<span class="dict-status dict-status-ok" aria-label="習得済">✓</span>',
+      review: '<span class="dict-status dict-status-ng" aria-label="要復習">!</span>',
+      new: '<span class="dict-status dict-status-new" aria-label="未学習">✓</span>' };
+    listEl.innerHTML = items.slice(0, shown).map((it, i) => `
+      <div class="word-item dict-row">
+        <div class="dict-row-main">
+          <div class="wi-verb"><span class="dict-no">${i + 1}.</span> ${escHtml(it.word)}</div>
+          <div class="wi-meaning">${escHtml(it.meaning)}</div>
+          <div class="dict-src">${escHtml(it.src)}</div>
+        </div>
+        ${statusIcon[it.status]}
+        <button class="speak-btn" type="button" data-text="${escHtml(it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button>
         <div class="wi-detail">
           ${it.ex ? `<div class="ex">${escHtml(it.ex)} <button class="speak-btn" type="button" data-text="${escHtml(it.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>` : ''}
           ${it.ja ? `<div class="ja">${escHtml(it.ja)}</div>` : ''}
           ${ownSentViewHtml(it.ownKey)}
         </div>
-      </div>`).join('') || '<div class="card"><div class="empty-note">該当する単語がありません</div></div>';
+      </div>`).join('') || '<div class="empty-note">該当する単語がありません</div>';
     document.getElementById('dict-all-more-btn').hidden = items.length <= shown;
     listEl.querySelectorAll('.word-item').forEach(el => {
       el.addEventListener('click', e => {
@@ -7250,20 +7268,28 @@ function startWordFocusQuiz(wordText) {
     $('st-quiz').hidden = name !== 'quiz';
     $('st-done').hidden = name !== 'done';
     $('st-bottom').hidden = name === 'quiz' || name === 'done' || name === 'settings';
+    $('app-topbar').hidden = true;
     $('st-title').textContent =
       name === 'settings' ? '学習設定' : name === 'done' ? '学習結果' :
       name === 'quiz' ? '単語' : '学習トップ';
-    root.querySelectorAll('.st-bottom-btn').forEach(b =>
+    document.querySelectorAll('.st-bottom-btn').forEach(b =>
       b.classList.toggle('active', b.dataset.menu === name || (name === 'home' && b.dataset.menu === 'home')));
     root.scrollTop = 0;
   }
+  function placeStreak(inStudyTop) {
+    const pill = document.getElementById('streak-pill');
+    const dest = document.getElementById(inStudyTop ? 'st-head-right' : 'app-head-right');
+    if (pill && dest && pill.parentNode !== dest) dest.appendChild(pill);
+  }
   function open() {
+    placeStreak(true);
     root.hidden = false;
     document.body.classList.add('abq-open');
     renderHome();
     show('home');
   }
   function close() {
+    placeStreak(false);
     root.hidden = true;
     document.body.classList.remove('abq-open');
     quiz = null;
@@ -7595,7 +7621,15 @@ function startWordFocusQuiz(wordText) {
   $('st-close-btn').addEventListener('click', () => {
     if (screen === 'settings') { renderHome(); show('home'); }
     else if (screen === 'quiz' || screen === 'done') { quiz = null; renderHome(); show('home'); }
-    else close();
+    else {
+      close();
+      $('app-top-title').textContent = '辞書';
+      $('app-topbar').hidden = false;
+      $('st-bottom').hidden = false;
+      const tabBtn = document.querySelector('.tab[data-tab="list"]');
+      if (tabBtn) tabBtn.click();
+      syncBottomMenuActive();
+    }
   });
   $('st-menu-btn').addEventListener('click', () => { renderSettings(); show('settings'); });
   $('st-settings-done-btn').addEventListener('click', () => { renderHome(); show('home'); });
@@ -7660,15 +7694,33 @@ function startWordFocusQuiz(wordText) {
     if (e.propertyName === 'transform' && carouselAnim) { carouselAnim = false; snapCarousel(); }
   });
   window.addEventListener('resize', () => { if (screen === 'home') setTrack(0, false); });
-  root.querySelectorAll('.st-bottom-btn').forEach(b => b.addEventListener('click', () => {
+  const TAB_TITLES = { list: '辞書', nuance: '使い分け', stats: '記録' };
+  function syncBottomMenuActive() {
+    const judgeOpen = !document.getElementById('own-judge-list-pop').hidden;
+    document.querySelectorAll('.st-bottom-btn').forEach(b => {
+      if (judgeOpen) b.classList.toggle('active', b.dataset.menu === 'judge');
+      else if (!root.hidden) b.classList.toggle('active', b.dataset.menu === screen);
+      else b.classList.toggle('active', !!b.dataset.tab &&
+        document.getElementById('view-' + b.dataset.tab).classList.contains('active'));
+    });
+  }
+  window.syncBottomMenuActive = syncBottomMenuActive;
+  document.querySelectorAll('.st-bottom-btn').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.menu === 'judge') { openOwnJudgeList(); return; }
+    closeOwnJudgeList();
     if (b.dataset.tab) {
       close();
+      $('app-top-title').textContent = TAB_TITLES[b.dataset.tab] || '';
+      $('app-topbar').hidden = false;
+      $('st-bottom').hidden = false;
       const tabBtn = document.querySelector(`.tab[data-tab="${b.dataset.tab}"]`);
       if (tabBtn) tabBtn.click();
+      syncBottomMenuActive();
+      window.scrollTo(0, 0);
     }
-    else if (b.dataset.menu === 'home') { renderHome(); show('home'); }
-    else if (b.dataset.menu === 'list') { listShown = 100; renderList(); show('list'); }
-    else startByKind('review'); // 総復習
+    else if (b.dataset.menu === 'home') { open(); }
+    else if (b.dataset.menu === 'list') { open(); listShown = 100; renderList(); show('list'); }
+    else { open(); startByKind('review'); } // 総復習
   }));
   $('st-search').addEventListener('input', () => { listShown = 100; renderList(); });
   $('st-list-more-btn').addEventListener('click', () => { listShown += 200; renderList(); });

@@ -1197,3 +1197,39 @@ main{font-size:17px;}
   border:1.5px solid #1c1c1e; font-size:17px; font-weight:700; cursor:pointer; padding:0 6px;}
 .dict-progress-btn:disabled{border-color:#d8d8de; color:#b9b9c2; cursor:default;}
 .dict-progress-btn:active{transform:scale(.98);}
+
+/* build 303: 辞書・一覧・結果の解説展開を見やすく（成績＝マルバツ等を上部に大きく） */
+.wd{padding-top:2px;}
+.wd-head{margin-bottom:2px;}
+.wd-word{font-size:27px; font-weight:800; line-height:1.25; word-break:break-word;}
+.wd-badges{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px;}
+.wd-score{margin:12px 0 4px; padding:12px 14px 14px; background:#f7f7f9;
+  border:1px solid #ececf1; border-radius:14px;}
+.wd-score-top{display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; margin-bottom:10px;}
+.wd-status-pill{display:inline-flex; align-items:center; font-size:15px; font-weight:800; color:#1c1c1e;}
+.wd-score-meta{font-size:13px; color:#8a8a93;}
+.wd-score-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+.wd-score-cell{text-align:center; padding:8px 2px 6px; background:#fff;
+  border:1px solid #ececf1; border-radius:12px;}
+.wd-score-num{font-size:26px; font-weight:800; line-height:1.15; color:#1c1c1e;
+  font-variant-numeric:tabular-nums;}
+.wd-score-mark{margin-right:3px;}
+.wd-score-cell.ok .wd-score-mark{color:#00bfa6;}
+.wd-score-cell.ng .wd-score-mark{color:#e53935;}
+.wd-score-unit{font-size:14px; font-weight:700; color:#8a8a93; margin-left:1px;}
+.wd-score-label{margin-top:2px; font-size:13px; font-weight:700; color:#8a8a93;}
+.wd-sec{margin-top:0; padding:14px 0 2px; border-top:1px solid #f0f0f3;}
+.wd-score + .wd-sec{border-top:none; padding-top:12px;}
+.wd-title{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800;
+  color:#8a8a93; letter-spacing:.08em; margin-bottom:7px;}
+.wd-title::before{content:""; width:4px; height:15px; border-radius:2px; background:#1c1c1e;}
+.wd-meaning{font-size:20px; font-weight:700; line-height:1.45;}
+.wd-def{margin-top:4px; color:#55555e; line-height:1.55;}
+.wd-nuance{padding:12px 14px; background:#fffaf0; border:1px solid #f3e8cf;
+  border-radius:12px; line-height:1.6;}
+.wd-ex-box{padding:12px 14px; background:#f7f7f9; border:1px solid #ececf1;
+  border-radius:12px; margin-bottom:8px;}
+.wd-ex-box .wd-ex{margin-top:0;}
+.wd-ex-box .wd-ja{margin:5px 0 0;}
+.wd .own-sent-view{margin-top:0; font-size:15px;}
+.wd .abr-own{margin-top:8px;}

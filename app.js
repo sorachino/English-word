@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '304'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '305'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -6937,6 +6937,10 @@ function startWordFocusQuiz(wordText) {
 
   function startQuiz(items) {
     if (!items.length) { toast('出題できる単語がありません'); return; }
+    // デフォルトの出題形態は例文（前回チップで切り替えた形態は引き継がない）
+    mode = 'ex';
+    $('abceed-mode-group').querySelectorAll('.abq-mode').forEach(x =>
+      x.classList.toggle('active', x.dataset.mode === mode));
     quiz = { items, idx: 0, score: 0, results: [] };
     $('abceed-done').hidden = true;
     $('abceed-quiz').hidden = false;
@@ -7656,8 +7660,9 @@ function startWordFocusQuiz(wordText) {
     if (!items.length) { toast('出題できる問題がありません'); return; }
     sessionId = 'study-' + Date.now();
     quiz = { items, idx: 0, score: 0, results: [], kind, method, phase: phase || 'main' };
-    const qm = quizModeVal();
-    mode = qm === 'reverse' ? 'meaning' : qm === 'random' ? (Math.random() < 0.5 ? 'meaning' : 'ex') : 'ex';
+    // デフォルトの出題形態は例文。出題モード設定（逆方向/ランダム等）より例文を優先し、
+    // 形態を変えたい時はクイズ中のチップで切り替える。確認クイズ（続き）では今の形態を保つ。
+    if (quiz.phase !== 'check') mode = 'ex';
     $('st-mode-group').querySelectorAll('.abq-mode').forEach(x =>
       x.classList.toggle('active', x.dataset.mode === mode));
     show('quiz');

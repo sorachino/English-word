@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '313'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '314'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7053,6 +7053,7 @@ function startWordFocusQuiz(wordText) {
   const listEl = document.getElementById('dict-all-list');
   if (!listEl) return;
   let shown = 100;
+  let statusFilter = null; // 習得状態フィルタ（凡例タップ）: learned/review/new/null=すべて
   function allDictItems() {
     const items = [];
     (typeof PV_DATA !== 'undefined' ? PV_DATA : []).forEach(w => items.push({
@@ -7111,6 +7112,12 @@ function startWordFocusQuiz(wordText) {
     const newBtn = document.getElementById('dict-new-btn'), revBtn = document.getElementById('dict-review-btn');
     newBtn.textContent = `未学習 ${c.new}問`; newBtn.disabled = c.new === 0;
     revBtn.textContent = c.reviewLabel || `復習 ${c.reviewPool}問`; revBtn.disabled = c.reviewPool === 0;
+    document.querySelectorAll('#dict-status-filter [data-status-filter]').forEach(b => {
+      const on = b.dataset.statusFilter === statusFilter;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    document.getElementById('dict-status-filter').classList.toggle('has-filter', !!statusFilter);
   }
   function render() {
     const q = (document.getElementById('dict-all-search').value || '').trim().toLowerCase();
@@ -7118,9 +7125,10 @@ function startWordFocusQuiz(wordText) {
     const rangeItems = allDictItems().filter(it => inRange(it, rangeId));
     renderProgress(rangeId, rangeItems);
     let items = rangeItems;
+    if (statusFilter) items = items.filter(it => it.status === statusFilter);
     if (q) items = items.filter(it =>
       it.word.toLowerCase().includes(q) || it.meaning.includes(q) || it.ex.toLowerCase().includes(q));
-    document.getElementById('dict-all-count').textContent = `${RANGE_LABEL[rangeId]} ${items.length}語`;
+    document.getElementById('dict-all-count').textContent = `${RANGE_LABEL[rangeId]}${statusFilter ? '・' + { learned: '習得済', review: '要復習', new: '未学習' }[statusFilter] : ''} ${items.length}語`;
     // 項番は出さず、習得状態を単語左の色ドットで示す（習得済=緑／要復習=赤／未実施=グレー）
     const statusDot = { learned: ['#00bfa6', '習得済'], review: ['#e53935', '要復習'], new: ['#d8d8de', '未実施'] };
     listEl.innerHTML = items.slice(0, shown).map((it, i) => `
@@ -7178,8 +7186,11 @@ function startWordFocusQuiz(wordText) {
   document.getElementById('dict-review-btn').addEventListener('click', () => {
     if (window.startStudyQuizByRange) window.startStudyQuizByRange(document.getElementById('dict-range-select').value, 'review');
   });
-  document.getElementById('dict-start-btn').addEventListener('click', () => {
-    if (window.startStudyQuizByRange) window.startStudyQuizByRange(document.getElementById('dict-range-select').value, 'list');
+  document.querySelectorAll('#dict-status-filter [data-status-filter]').forEach(b => {
+    b.addEventListener('click', () => {
+      statusFilter = statusFilter === b.dataset.statusFilter ? null : b.dataset.statusFilter;
+      shown = 100; render();
+    });
   });
   document.getElementById('dict-all-search').addEventListener('input', () => { shown = 100; render(); });
   document.getElementById('dict-all-more-btn').addEventListener('click', () => { shown += 200; render(); });

@@ -1424,3 +1424,13 @@ button .ic{display:block; margin:0 auto;}
 /* build 324追加: 全画面ヘッダー統一（右側は…ボタンの左・炎ピルが右端で位置固定） */
 .app-topbar .head-right,.st-top .head-right{gap:8px;}
 .app-settings-btn{width:46px; height:46px; border:1px solid #e3e3e8; background:#fff;}
+
+/* build 327追加: クイズ終了後のスコア画面（ドーナツ→次へ→学習結果） */
+.score-screen{display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:calc(100dvh - 220px); padding:24px 16px 32px; box-sizing:border-box;}
+.score-donut{display:flex; justify-content:center; margin:auto 0;}
+.score-donut-svg{width:min(72vw,300px); height:min(72vw,300px);}
+.score-donut-num{font-size:34px; font-weight:700; fill:#1c1c1e;}
+.score-next-btn{width:100%; max-width:520px; height:56px; margin-top:auto; border:none; border-radius:12px;
+  background:#e53935; color:#fff; font-size:18px; font-weight:700; cursor:pointer;}
+.score-next-btn:active{opacity:.85;}

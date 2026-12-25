@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '326'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '327'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -67,6 +67,16 @@
 
 // ===================== SVGアイコン（絵文字ボタンの置き換え） =====================
 // index.html冒頭のスプライト（#ic-*）を参照する。色はcurrentColorで配色は従来どおり。
+// スコア画面のドーナツ（正解数 / 問題数）
+function scoreDonutHtml(score, total) {
+  const R = 84, C = 2 * Math.PI * R;
+  const frac = total ? score / total : 0;
+  return `<svg class="score-donut-svg" viewBox="0 0 200 200" role="img" aria-label="${score} / ${total}">
+    <circle cx="100" cy="100" r="${R}" fill="none" stroke="#e3e3e8" stroke-width="22"/>
+    ${score > 0 ? `<circle cx="100" cy="100" r="${R}" fill="none" stroke="#00bfa6" stroke-width="22"
+      stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/>` : ''}
+    <text class="score-donut-num" x="100" y="112" text-anchor="middle">${score} / ${total}</text></svg>`;
+}
 const icon = (name, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#ic-${name}"></use></svg>`;
 const speakBtnHtml = (text, cls) => `<button class="speak-btn${cls ? ' ' + cls : ''}" type="button" data-text="${escAttr(text)}" aria-label="読み上げ">${icon('speaker')}</button>`;
 
@@ -6757,6 +6767,8 @@ function startWordFocusQuiz(wordText) {
   const DATA = (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS)) ? ABCEED_WORDS : [];
   if (!DATA.length) return;
   const $ = id => document.getElementById(id);
+
+
   const LS_KEY = 'abceed_progress'; // { wordLower: {ok:N, ng:N, streak:N} }
   let label = 'all', count = 20, mode = 'ex';
   let quiz = null; // {items:[w], idx, score, results:[{w,ok}]}
@@ -6894,7 +6906,10 @@ function startWordFocusQuiz(wordText) {
     $('abceed-quiz').hidden = true;
     // 結果画面も全画面のまま（上のタブは消えたまま、×で戻る）
     document.body.classList.add('abq-open');
-    $('abceed-done').hidden = false;
+    // まずスコア画面（ドーナツ）→「次へ」で学習結果（問題一覧）
+    $('abceed-done').hidden = true;
+    $('abceed-score-donut').innerHTML = scoreDonutHtml(quiz.score, quiz.items.length);
+    $('abceed-score').hidden = false;
     $('abceed-done-score').textContent = quiz.score;
     $('abceed-done-total').textContent = quiz.items.length;
     lastResults = quiz.results.slice();
@@ -6948,6 +6963,7 @@ function startWordFocusQuiz(wordText) {
     $('abceed-mode-group').querySelectorAll('.abq-mode').forEach(x =>
       x.classList.toggle('active', x.dataset.mode === mode));
     quiz = { items, idx: 0, score: 0, results: [], sessionId: Date.now() };
+    $('abceed-score').hidden = true;
     $('abceed-done').hidden = true;
     $('abceed-quiz').hidden = false;
     document.body.classList.add('abq-open');
@@ -7003,6 +7019,11 @@ function startWordFocusQuiz(wordText) {
       }, Math.max(streakOf(w), OWN_SENT_MIN_REPS), w.meaning);
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
+  });
+  $('abceed-score-next-btn').addEventListener('click', () => {
+    $('abceed-score').hidden = true;
+    $('abceed-done').hidden = false;
+    $('abceed-done-list').scrollTop = 0;
   });
   $('abceed-done-close-btn').addEventListener('click', () => {
     $('abceed-done').hidden = true;
@@ -7418,7 +7439,7 @@ function startWordFocusQuiz(wordText) {
   let screen = 'home'; // home | list | settings | quiz | done
   let mode = 'ex';
   let quiz = null; // {items, idx, score, results, kind, method, phase}
-  let lastResults = [], lastKind = 'review';
+  let lastResults = [], lastKind = 'review', lastScore = 0, lastTotal = 0, pendingMain = null;
   let listShown = 100;
   let sessionId = 'study-' + Date.now();
 
@@ -7445,18 +7466,19 @@ function startWordFocusQuiz(wordText) {
     $('st-settings').hidden = name !== 'settings';
     $('st-quiz').hidden = name !== 'quiz';
     $('st-done').hidden = name !== 'done';
-    $('st-bottom').hidden = name === 'quiz' || name === 'done' || name === 'settings';
+    $('st-score').hidden = name !== 'score';
+    $('st-bottom').hidden = name === 'quiz' || name === 'done' || name === 'score' || name === 'settings';
     // 左上の×ボタンは学習結果から学習トップへ戻る時だけ出す（ホーム・クイズ中・設定・一覧では出さない）
     $('st-close-btn').style.display = name === 'done' ? '' : 'none';
     // 右上の3点メニュー（学習設定）はクイズ出題中は消す（炎ピルの位置がずれないよう場所は残す）。
     // 学習設定画面では同じ位置を×にして、押すと戻れるようにする
-    $('st-menu-btn').style.visibility = name === 'quiz' ? 'hidden' : '';
+    $('st-menu-btn').style.visibility = (name === 'quiz' || name === 'score') ? 'hidden' : '';
     const menuIcon = document.getElementById('st-menu-icon');
     if (menuIcon) menuIcon.setAttribute('href', name === 'settings' ? '#ic-close' : '#ic-dots');
     $('st-menu-btn').setAttribute('aria-label', name === 'settings' ? '戻る' : '学習設定');
     $('app-topbar').hidden = true;
     $('st-title').textContent =
-      name === 'settings' ? '学習設定' : name === 'done' ? '学習結果' :
+      name === 'settings' ? '学習設定' : name === 'done' ? '学習結果' : name === 'score' ? '' :
       name === 'quiz' ? '単語' : '学習トップ';
     document.querySelectorAll('.st-bottom-btn').forEach(b =>
       b.classList.toggle('active', b.dataset.menu === name || (name === 'home' && b.dataset.menu === 'home')));
@@ -7785,6 +7807,7 @@ function startWordFocusQuiz(wordText) {
     const ng = quiz.results.filter(r => !r.ok);
     // 仕分け+クイズ: わからなかった分を確認クイズでもう一度出す
     if (quiz.method === 'sort-quiz' && quiz.phase === 'main' && ng.length) {
+      pendingMain = { results: quiz.results.slice(), score: quiz.score, total: quiz.items.length };
       const kind = quiz.kind, method = quiz.method;
       toast('確認クイズ：わからなかった' + ng.length + '問');
       startQuiz(shuffle(ng.map(r => r.it)), kind, method, 'check');
@@ -7792,10 +7815,20 @@ function startWordFocusQuiz(wordText) {
     }
     lastResults = quiz.results.slice();
     lastKind = quiz.kind;
-    const score = quiz.score, total = quiz.items.length;
+    let score = quiz.score, total = quiz.items.length;
+    if (pendingMain && quiz.phase === 'check') {
+      // 確認クイズ分を本編に統合して、スコア・問題一覧は決めた問題数分で出す
+      const byIt = new Map(lastResults.map(r => [r.it, r.ok]));
+      lastResults = pendingMain.results.map(r => ({ it: r.it, ok: byIt.has(r.it) ? byIt.get(r.it) : r.ok }));
+      total = pendingMain.total;
+      score = lastResults.filter(r => r.ok).length;
+    }
+    pendingMain = null;
+    lastScore = score; lastTotal = total;
     quiz = null;
-    show('done');
-    $('st-title').textContent = `学習結果 ${score} / ${total}`;
+    // まずスコア画面（ドーナツ）→「次へ」で学習結果（問題一覧）
+    $('st-score-donut').innerHTML = scoreDonutHtml(score, total);
+    show('score');
     $('st-done-list').innerHTML = lastResults.map((r, i) => {
       const canOwn = r.it.streak >= OWN_SENT_MIN_REPS || ownSentFor(r.it.ownKey);
       return `<div class="abr-row" data-i="${i}">
@@ -7838,7 +7871,7 @@ function startWordFocusQuiz(wordText) {
   document.querySelectorAll('.study-top-open').forEach(b => b.addEventListener('click', open));
   $('st-close-btn').addEventListener('click', () => {
     if (screen === 'settings') { renderHome(); show('home'); }
-    else if (screen === 'quiz' || screen === 'done') { quiz = null; renderHome(); show('home'); }
+    else if (screen === 'quiz' || screen === 'done' || screen === 'score') { quiz = null; renderHome(); show('home'); }
     else {
       close();
       $('app-top-title').textContent = '一覧';
@@ -7994,6 +8027,11 @@ function startWordFocusQuiz(wordText) {
         Math.max(it.streak, OWN_SENT_MIN_REPS), it.meaning);
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
+  });
+  $('st-score-next-btn').addEventListener('click', () => {
+    show('done');
+    $('st-title').textContent = `学習結果 ${lastScore} / ${lastTotal}`;
+    $('st-done-list').scrollTop = 0;
   });
   $('st-again-btn').addEventListener('click', () =>
     startQuiz(shuffle(lastResults.map(r => r.it)), lastKind, 'quiz'));

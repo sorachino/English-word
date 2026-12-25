@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '302'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '303'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -683,28 +683,38 @@ function wordDetailHtml(d) {
     d.src ? `<span class="wd-badge">${escHtml(d.src)}</span>` : '',
     d.count > 1 ? `<span class="wd-badge">Abceedに${d.count}回登録</span>` : '',
   ].join('');
-  const exHtml = (ex, ja) => ex ? `<div class="wd-ex">${escHtml(ex)}${speak(ex)}</div>${ja ? `<div class="wd-ja">${escHtml(ja)}</div>` : ''}` : '';
+  const exHtml = (ex, ja) => ex ? `<div class="wd-ex-box"><div class="wd-ex">${escHtml(ex)}${speak(ex)}</div>${ja ? `<div class="wd-ja">${escHtml(ja)}</div>` : ''}</div>` : '';
   const canOwn = st.streak >= OWN_SENT_MIN_REPS || ownSentFor(d.ownKey);
   const ownHtml = ownSentViewHtml(d.ownKey)
     + (canOwn && d.ownId ? `<div class="abr-own" id="${escAttr(d.ownId)}"></div>` : '')
     + (!canOwn ? `<div class="wd-note">作文は${OWN_SENT_MIN_REPS}回連続正解で解放されます（いま${st.streak}回連続・あと${OWN_SENT_MIN_REPS - st.streak}回）</div>` : '');
-  const statsBody = `<div class="wd-stats">
-      <span class="wd-stat"><span class="st-status-dot" style="background:${{ learned: '#00bfa6', review: '#e53935', new: '#d8d8de' }[st.status]}"></span>${statusLabel}</span>
-      <span class="wd-stat">○ ${st.ok}回</span><span class="wd-stat">× ${st.ng}回</span>
-      ${rate !== null ? `<span class="wd-stat">正答率 ${rate}%</span>` : ''}
-      <span class="wd-stat">${st.streak}回連続正解</span>
-      ${lastStr ? `<span class="wd-stat">最後に解いた日 ${lastStr}</span>` : ''}
-      ${st.dueDate ? `<span class="wd-stat">次の復習 ${escHtml(st.dueDate.replace(/-/g, '/'))}</span>` : ''}
+  // 成績（マルバツ等）は展開のいちばん上に大きく出す
+  const statusColor = { learned: '#00bfa6', review: '#e53935', new: '#d8d8de' }[st.status];
+  const scoreCell = (mark, num, label, cls) =>
+    `<div class="wd-score-cell ${cls}"><div class="wd-score-num"><span class="wd-score-mark">${mark}</span>${num}</div><div class="wd-score-label">${label}</div></div>`;
+  const statsBody = `<div class="wd-score">
+      <div class="wd-score-top">
+        <span class="wd-status-pill"><span class="st-status-dot" style="background:${statusColor}"></span>${statusLabel}</span>
+        ${lastStr ? `<span class="wd-score-meta">最後に解いた日 ${lastStr}</span>` : ''}
+        ${st.dueDate ? `<span class="wd-score-meta">次の復習 ${escHtml(st.dueDate.replace(/-/g, '/'))}</span>` : ''}
+      </div>
+      <div class="wd-score-grid">
+        ${scoreCell('○', st.ok + '<span class="wd-score-unit">回</span>', '正解', 'ok')}
+        ${scoreCell('×', st.ng + '<span class="wd-score-unit">回</span>', '誤答', 'ng')}
+        ${scoreCell('', st.streak + '<span class="wd-score-unit">回</span>', '連続正解', 'streak')}
+        ${scoreCell('', rate !== null ? rate + '<span class="wd-score-unit">%</span>' : '–', '正答率', 'rate')}
+      </div>
     </div>`;
   return `<div class="wd">
-    <div class="wd-head"><span class="wd-word">${escHtml(d.word)}</span>${speak(d.word)}${badges}${d.markBtnHtml || ''}</div>
+    <div class="wd-head"><span class="wd-word">${escHtml(d.word)}</span>${speak(d.word)}${d.markBtnHtml || ''}</div>
+    ${badges ? `<div class="wd-badges">${badges}</div>` : ''}
+    ${statsBody}
     ${sec('意味', `<div class="wd-meaning">${escHtml(d.meaning || '')}</div>` + (d.def ? `<div class="wd-def">${escHtml(d.def)}</div>` : ''))}
-    ${d.nuance ? sec('ニュアンス', `<div class="wd-text">💡 ${escHtml(d.nuance)}${d.alt ? `<div class="nuance-alt">🔁 ${escHtml(d.alt)}</div>` : ''}</div>`) : ''}
+    ${d.nuance ? sec('ニュアンス', `<div class="wd-text wd-nuance">💡 ${escHtml(d.nuance)}${d.alt ? `<div class="nuance-alt">🔁 ${escHtml(d.alt)}</div>` : ''}</div>`) : ''}
     ${sec('例文', exHtml(d.ex, d.ja) + exHtml(d.ex2, d.ja2))}
     ${(typeof structureHtml === 'function' && structureHtml(d.word, d.ex, d.ex2)) ? sec('構文', `<div class="wd-text">${structureHtml(d.word, d.ex, d.ex2)}</div>`) : ''}
     ${(typeof noteHtml === 'function' && d.noteRaw) ? noteHtml(d.noteRaw, 'wd-note') : ''}
     ${d.etymology ? `<div class="etym-box">${etymHtml(d.etymology, d.illustration)}</div>` : ''}
-    ${sec('あなたの成績', statsBody)}
     ${sec('作文', ownHtml)}
   </div>`;
 }

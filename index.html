@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#16233B">
-<meta name="build-version" content="291">
+<meta name="build-version" content="292">
 <title>句動詞ノート — Phrasal Verbs</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="句動詞ノート">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=107">
+<link rel="stylesheet" href="style.css?v=108">
 <style>
   .done-mix-summary { margin: 6px 0 10px; font-size: 13.5px; line-height: 1.7; text-align: center; }
   .nuance-verb-chip .nv-counts { font-size: 10.5px; opacity: .7; }
@@ -716,14 +716,6 @@
         </div>
       </div>
       <div class="setup-row">
-        <label>出題方向</label>
-        <div class="chip-group" id="abceed-dir-group">
-          <button class="chip active" data-dir="en-ja">英→日</button>
-          <button class="chip" data-dir="ja-en">日→英</button>
-          <button class="chip" data-dir="random">ランダム</button>
-        </div>
-      </div>
-      <div class="setup-row">
         <label>問題数</label>
         <div class="chip-group" id="abceed-count-group">
           <button class="chip" data-count="10">10</button>
@@ -732,29 +724,47 @@
           <button class="chip" data-count="100">100</button>
         </div>
       </div>
-      <button type="button" class="btn-primary btn-block" id="abceed-start-btn">4択クイズを始める</button>
+      <button type="button" class="btn-primary btn-block" id="abceed-start-btn">わかる／わからないクイズを始める</button>
       <div class="abceed-stats" id="abceed-stats"></div>
     </div>
 
-    <div class="card" id="abceed-quiz" hidden>
-      <div class="progress-row">
-        <div class="progress-track"><div class="progress-fill" id="abceed-progress-fill"></div></div>
-        <div class="progress-label"><span id="abceed-q-idx">1</span> / <span id="abceed-q-total">20</span></div>
+    <div id="abceed-quiz" hidden>
+      <div class="abq-top">
+        <button type="button" class="abq-close" id="abceed-quit-btn" aria-label="やめる">✕</button>
+        <div class="abq-title">単語</div>
+        <div class="abq-progress"><span id="abceed-q-idx">1</span> / <span id="abceed-q-total">20</span></div>
       </div>
-      <div class="abceed-question" id="abceed-question"></div>
-      <div class="abceed-q-sub" id="abceed-q-sub"></div>
-      <div class="choice-grid" id="abceed-choices"></div>
-      <div class="abceed-reveal" id="abceed-reveal" hidden>
-        <div class="abceed-reveal-head"><span id="abceed-reveal-word"></span><button class="speak-btn" id="abceed-reveal-speak" type="button" aria-label="読み上げ">🔊</button></div>
-        <div class="reveal-meaning" id="abceed-reveal-meaning"></div>
+      <div class="abq-modes" id="abceed-mode-group">
+        <button type="button" class="abq-mode active" data-mode="ex">例文</button>
+        <button type="button" class="abq-mode" data-mode="word">単語</button>
+        <button type="button" class="abq-mode" data-mode="ja">例文訳</button>
+        <button type="button" class="abq-mode" data-mode="meaning">単語訳</button>
+      </div>
+      <div class="abq-main" id="abceed-question"></div>
+      <div class="abq-sub" id="abceed-q-sub"></div>
+      <div class="abq-explain" id="abceed-explain" hidden>
+        <div class="abq-explain-head">
+          <span class="abq-explain-word" id="abceed-reveal-word"></span>
+          <button class="speak-btn" id="abceed-reveal-speak" type="button" aria-label="読み上げ">🔊</button>
+        </div>
+        <div class="abq-explain-meaning" id="abceed-reveal-meaning"></div>
         <div class="reveal-sentence-row">
-          <div class="reveal-sentence" id="abceed-reveal-ex"></div>
+          <div class="abq-explain-ex" id="abceed-reveal-ex"></div>
           <button class="speak-btn" id="abceed-reveal-ex-speak" type="button" aria-label="読み上げ">🔊</button>
         </div>
-        <div class="reveal-ja" id="abceed-reveal-ja"></div>
-        <button class="btn-primary" id="abceed-next-btn" type="button">次の問題 →</button>
+        <div class="abq-explain-ja" id="abceed-reveal-ja"></div>
+        <div id="abceed-own-view"></div>
       </div>
-      <button class="btn-ghost" id="abceed-quit-btn" type="button">やめる</button>
+      <div class="abq-own" id="abceed-own" hidden></div>
+      <div class="abq-rounds">
+        <button type="button" class="abq-round" id="abceed-own-btn" hidden>作文</button>
+        <button type="button" class="abq-round" id="abceed-explain-btn">解説</button>
+        <button type="button" class="abq-round abq-play speak-btn" id="abceed-play-btn" aria-label="読み上げ">▶</button>
+      </div>
+      <div class="abq-answers">
+        <button type="button" class="abq-ng" id="abceed-ng-btn">わからない</button>
+        <button type="button" class="abq-ok" id="abceed-ok-btn">わかる</button>
+      </div>
     </div>
 
     <div class="card" id="abceed-done" hidden>
@@ -881,7 +891,7 @@
 <script src="pv-chunks.js?v=17"></script>
 <script src="my-chunks.js?v=5"></script>
 <script src="abceed-words.js?v=1"></script>
-<script src="app.js?v=291"></script>
+<script src="app.js?v=292"></script>
 <div class="freq-pop" id="freq-pop" hidden>
   <div class="freq-pop-backdrop"></div>
   <div class="freq-pop-card" role="dialog" aria-modal="true">

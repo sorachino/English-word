@@ -796,12 +796,47 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px !imp
 /* ---------- ABceed MY単語 ---------- */
 .abceed-chip-wrap{flex-wrap:wrap; justify-content:flex-end;}
 .abceed-chip-wrap .chip{font-size:11.5px; padding:5px 9px;}
-#abceed-dir-group .chip, #abceed-count-group .chip{font-size:12px; padding:6px 10px;}
+#abceed-count-group .chip{font-size:12px; padding:6px 10px;}
 .abceed-stats{font-size:12px; color:var(--ink-soft); margin-top:10px; text-align:center;}
-.abceed-question{font-size:26px; font-weight:800; color:var(--navy); text-align:center; margin:14px 0 4px; word-break:break-word;}
-.abceed-q-sub{text-align:center; font-size:11.5px; color:var(--ink-soft); margin-bottom:14px; min-height:16px;}
-.abceed-reveal{margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);}
-.abceed-reveal-head{display:flex; align-items:center; gap:8px; font-size:19px; font-weight:800; color:var(--navy);}
 .abceed-list-count{font-size:12px; color:var(--ink-soft); margin-bottom:8px;}
 .abceed-label-badge{display:inline-block; font-size:10px; background:var(--gold-soft); color:#8A6A1E; padding:1px 6px; border-radius:4px; margin-left:6px; font-weight:700; vertical-align:middle;}
-#abceed-quit-btn{margin-top:10px;}
+
+/* ABceed風 全画面2択クイズ */
+body.abq-open{overflow:hidden;}
+body.abq-open .app-head, body.abq-open .tabs{display:none;}
+#abceed-quiz{position:fixed; inset:0; z-index:200; background:#fff; display:flex; flex-direction:column;
+  padding:calc(env(safe-area-inset-top, 0px) + 10px) 18px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  overflow-y:auto; box-sizing:border-box;}
+#abceed-quiz[hidden]{display:none;}
+.abq-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+.abq-close{width:46px; height:46px; border-radius:50%; border:1px solid #ddd; background:#fff; font-size:19px; cursor:pointer;}
+.abq-title{font-size:19px; font-weight:800; color:#111;}
+.abq-progress{font-size:16px; font-weight:700; color:#333; min-width:46px; text-align:right;}
+.abq-modes{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;}
+.abq-mode{border:none; background:#ececf1; color:#222; font-size:16px; font-weight:700;
+  padding:11px 22px; border-radius:999px; cursor:pointer;}
+.abq-mode.active{background:#1c1c1e; color:#fff;}
+.abq-main{font-size:clamp(28px, 7.5vw, 40px); font-weight:800; line-height:1.35; color:#1c1c1e;
+  word-break:break-word; margin:6px 0 10px;}
+.abq-main-word{font-size:clamp(38px, 11vw, 56px);}
+.abq-hl{color:#f28c00;}
+.abq-sub{font-size:13px; color:#888; margin-bottom:8px;}
+.abq-explain{margin-top:16px; border-top:3px dashed #d8d8de; padding-top:14px;
+  animation:abq-slide .25s ease-out;}
+@keyframes abq-slide{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+.abq-explain-head{display:flex; align-items:center; gap:8px; background:#fdeed3; margin:0 -18px; padding:10px 18px;}
+.abq-explain-word{font-size:30px; font-weight:800; color:#f28c00;}
+.abq-explain-meaning{font-size:21px; font-weight:700; color:#1c1c1e; margin:12px 0;}
+.abq-explain-ex{font-size:19px; font-weight:700; color:#1c1c1e; line-height:1.45;}
+.abq-explain-ja{font-size:16px; color:#444; margin-top:6px;}
+.abq-own{margin-top:16px;}
+.abq-rounds{display:flex; gap:12px; justify-content:flex-end; align-items:center; margin-top:auto; padding-top:22px;}
+.abq-round{width:62px; height:62px; border-radius:50%; border:1.5px solid #1c1c1e; background:#fff;
+  font-size:16px; font-weight:800; color:#1c1c1e; cursor:pointer; box-shadow:0 3px 10px rgba(0,0,0,.12);}
+.abq-round.active{background:#fdeed3; border-color:#f28c00; color:#c56f00;}
+.abq-play{background:#1c1c1e; color:#fff; font-size:20px; border-color:#1c1c1e;}
+.abq-answers{display:flex; gap:12px; margin-top:14px;}
+.abq-ng,.abq-ok{flex:1; font-size:21px; font-weight:800; padding:19px 0; border-radius:999px; cursor:pointer;}
+.abq-ng{background:#fff; color:#1c1c1e; border:1.5px solid #1c1c1e;}
+.abq-ok{background:#1c1c1e; color:#fff; border:1.5px solid #1c1c1e;}
+.abq-ng:active,.abq-ok:active{transform:scale(.98);}

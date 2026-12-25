@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '290'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '291'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -6633,4 +6633,197 @@ function startWordFocusQuiz(wordText) {
     toast('「' + p + '」のドリルを開始します');
     launchPvQuiz(qs);
   }
+})();
+
+// ===================== ABceed MY単語 =====================
+// ABceedのMY単語帳から取り込んだ単語（abceed-words.js: ABCEED_WORDS）。
+// 既存の句動詞/イディオム/MY辞書とは独立したタブで、進捗も別キーに保存する。
+(function initAbceed() {
+  const DATA = (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS)) ? ABCEED_WORDS : [];
+  if (!DATA.length) return;
+  const $ = id => document.getElementById(id);
+  const LS_KEY = 'abceed_progress'; // { wordLower: {ok:N, ng:N} }
+  let label = 'all', dir = 'en-ja', count = 20;
+  let quiz = null; // {items:[{w,dir,choices,answerIdx}], idx, score, results:[]}
+  let listShown = 100;
+
+  function progress() { return loadJSON(LS_KEY, {}); }
+  function pool() {
+    return label === 'all' ? DATA.slice() : DATA.filter(w => w.labels.includes(label));
+  }
+  function statusOf(w, prog) {
+    const p = prog[w.word.toLowerCase()];
+    if (!p || (!p.ok && !p.ng)) return '';
+    return p.ok > p.ng ? 'status-ok' : 'status-ng';
+  }
+
+  function renderStats() {
+    const prog = progress();
+    let learned = 0, weak = 0;
+    DATA.forEach(w => {
+      const s = statusOf(w, prog);
+      if (s === 'status-ok') learned++;
+      else if (s === 'status-ng') weak++;
+    });
+    $('abceed-stats').textContent =
+      `収録 ${DATA.length}語（ABceed登録1,874件・重複統合）／ 習得 ${learned} ／ 苦手 ${weak} ／ 未学習 ${DATA.length - learned - weak}`;
+  }
+
+  function renderList() {
+    const q = ($('abceed-search').value || '').trim().toLowerCase();
+    const prog = progress();
+    let items = pool();
+    if (q) items = items.filter(w =>
+      w.word.toLowerCase().includes(q) || w.meaning.includes(q) || w.ex.toLowerCase().includes(q));
+    $('abceed-list-count').textContent = `${items.length}語` + (label !== 'all' ? `（${label}）` : '');
+    const shown = items.slice(0, listShown);
+    $('abceed-word-list').innerHTML = shown.map(w => {
+      const badges = w.labels.map(l => `<span class="abceed-label-badge">${escHtml(l)}</span>`).join('');
+      const dup = w.count > 1 ? `<span class="abceed-label-badge">×${w.count}登録</span>` : '';
+      return `<div class="word-item ${statusOf(w, prog)}">
+        <div class="wi-head"><span class="wi-verb">${escHtml(w.word)}${badges}${dup}</span>
+        <button class="speak-btn" type="button" data-text="${escHtml(w.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>
+        <div class="wi-meaning">${escHtml(w.meaning)}</div>
+        <div class="wi-detail">
+          <div class="ex">${escHtml(w.ex)} <button class="speak-btn" type="button" data-text="${escHtml(w.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>
+          <div class="ja">${escHtml(w.ja)}</div>
+        </div>
+      </div>`;
+    }).join('') || '<div class="card"><div class="empty-note">該当する単語がありません</div></div>';
+    $('abceed-more-btn').hidden = items.length <= listShown;
+    $('abceed-word-list').querySelectorAll('.word-item').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target.closest('.speak-btn')) return;
+        el.classList.toggle('open');
+      });
+    });
+  }
+
+  function pickQuestions() {
+    const prog = progress();
+    const items = pool().map(w => {
+      const s = statusOf(w, prog);
+      const weight = s === 'status-ng' ? 3 : (s === '' ? 2 : 1);
+      return { w, key: Math.random() ** (1 / weight) };
+    }).sort((a, b) => b.key - a.key).slice(0, Math.min(count, pool().length)).map(x => x.w);
+    return items.map(w => {
+      const qDir = dir === 'random' ? (Math.random() < 0.5 ? 'en-ja' : 'ja-en') : dir;
+      const answer = qDir === 'en-ja' ? w.meaning : w.word;
+      const sameLabel = DATA.filter(x => x !== w && x.labels.some(l => w.labels.includes(l)));
+      const others = shuffle((sameLabel.length >= 30 ? sameLabel : DATA.filter(x => x !== w)).slice());
+      const choices = [answer];
+      for (const o of others) {
+        if (choices.length >= 4) break;
+        const c = qDir === 'en-ja' ? o.meaning : o.word;
+        if (!choices.includes(c)) choices.push(c);
+      }
+      shuffle(choices);
+      return { w, dir: qDir, choices, answerIdx: choices.indexOf(answer) };
+    });
+  }
+
+  function showQuestion() {
+    const item = quiz.items[quiz.idx];
+    $('abceed-q-idx').textContent = quiz.idx + 1;
+    $('abceed-q-total').textContent = quiz.items.length;
+    $('abceed-progress-fill').style.width = (quiz.idx / quiz.items.length * 100) + '%';
+    $('abceed-question').textContent = item.dir === 'en-ja' ? item.w.word : item.w.meaning;
+    $('abceed-q-sub').textContent = item.w.labels.join(' / ') +
+      (item.dir === 'en-ja' ? ' ・ 意味は？' : ' ・ 英語は？');
+    $('abceed-reveal').hidden = true;
+    const grid = $('abceed-choices');
+    grid.innerHTML = '';
+    item.choices.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice-btn';
+      b.textContent = c;
+      b.addEventListener('click', () => answer(i));
+      grid.appendChild(b);
+    });
+  }
+
+  function answer(i) {
+    const item = quiz.items[quiz.idx];
+    const ok = i === item.answerIdx;
+    if (ok) quiz.score++;
+    quiz.results.push({ w: item.w, ok });
+    const prog = progress();
+    const k = item.w.word.toLowerCase();
+    prog[k] = prog[k] || { ok: 0, ng: 0 };
+    if (ok) prog[k].ok++; else prog[k].ng++;
+    saveJSON(LS_KEY, prog);
+    [...$('abceed-choices').children].forEach((b, j) => {
+      b.disabled = true;
+      if (j === item.answerIdx) b.classList.add('correct');
+      else if (j === i) b.classList.add('wrong');
+    });
+    $('abceed-reveal-word').textContent = (ok ? '○ ' : '× ') + item.w.word;
+    $('abceed-reveal-speak').dataset.text = item.w.word;
+    $('abceed-reveal-meaning').textContent = item.w.meaning;
+    $('abceed-reveal-ex').textContent = item.w.ex;
+    $('abceed-reveal-ex-speak').dataset.text = item.w.ex;
+    $('abceed-reveal-ja').textContent = item.w.ja;
+    $('abceed-next-btn').textContent = quiz.idx + 1 >= quiz.items.length ? '結果を見る' : '次の問題 →';
+    $('abceed-reveal').hidden = false;
+  }
+
+  function finishQuiz() {
+    $('abceed-quiz').hidden = true;
+    $('abceed-done').hidden = false;
+    $('abceed-done-score').textContent = quiz.score;
+    $('abceed-done-total').textContent = quiz.items.length;
+    $('abceed-done-list').innerHTML = quiz.results.map(r =>
+      `<div class="word-item ${r.ok ? 'status-ok' : 'status-ng'}">
+        <div class="wi-head"><span class="wi-verb">${r.ok ? '○' : '×'} ${escHtml(r.w.word)}</span></div>
+        <div class="wi-meaning">${escHtml(r.w.meaning)}</div>
+        <div class="wi-detail"><div class="ex">${escHtml(r.w.ex)}</div><div class="ja">${escHtml(r.w.ja)}</div></div>
+      </div>`).join('');
+    $('abceed-done-list').querySelectorAll('.word-item').forEach(el =>
+      el.addEventListener('click', () => el.classList.toggle('open')));
+    quiz = null;
+    renderStats();
+    renderList();
+  }
+
+  function chipGroup(id, attr, fn) {
+    $(id).querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+      $(id).querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      fn(b.dataset[attr]);
+    }));
+  }
+  chipGroup('abceed-label-group', 'label', v => { label = v; listShown = 100; renderList(); });
+  chipGroup('abceed-dir-group', 'dir', v => { dir = v; });
+  chipGroup('abceed-count-group', 'count', v => { count = parseInt(v, 10) || 20; });
+
+  $('abceed-start-btn').addEventListener('click', () => {
+    const items = pickQuestions();
+    if (!items.length) { toast('出題できる単語がありません'); return; }
+    quiz = { items, idx: 0, score: 0, results: [] };
+    $('abceed-done').hidden = true;
+    $('abceed-quiz').hidden = false;
+    showQuestion();
+    $('abceed-quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('abceed-next-btn').addEventListener('click', () => {
+    if (!quiz) return;
+    quiz.idx++;
+    if (quiz.idx >= quiz.items.length) finishQuiz();
+    else showQuestion();
+  });
+  $('abceed-quit-btn').addEventListener('click', () => {
+    quiz = null;
+    $('abceed-quiz').hidden = true;
+    renderStats();
+    renderList();
+  });
+  $('abceed-done-back-btn').addEventListener('click', () => { $('abceed-done').hidden = true; });
+  $('abceed-search').addEventListener('input', () => { listShown = 100; renderList(); });
+  $('abceed-more-btn').addEventListener('click', () => { listShown += 200; renderList(); });
+
+  const tabBtn = document.querySelector('.tab[data-tab="abceed"]');
+  if (tabBtn) tabBtn.addEventListener('click', () => { renderStats(); renderList(); });
+  renderStats();
+  renderList();
 })();

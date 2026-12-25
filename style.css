@@ -1457,3 +1457,36 @@ button .ic{display:block; margin:0 auto;}
   background:#fff; font-size:17px; font-weight:600; color:#1c1c1e; cursor:pointer; text-align:left;}
 .check-choice.correct{border-color:#00bfa6; background:#e0f7f3;}
 .check-choice.wrong{border-color:#e53935; background:#fdecea;}
+
+/* build 329追加: 判定の振り返りを他画面（白基調・abceed風）と揃える */
+#own-judge-list-pop{padding-left:16px; padding-right:16px;}
+.judge-head{display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding-bottom:12px; border-bottom:1px solid #ececf1; margin-bottom:14px;}
+#own-judge-list-pop .freq-pop-title{font-size:20px; font-weight:700; text-align:left; margin:0;}
+.own-judge-list-toggle{margin:0; min-height:40px;}
+.own-judge-list-body{margin-bottom:0;}
+.own-judge-list-item{border:1px solid #ececf1; border-radius:16px; background:#fff;
+  padding:16px; margin-bottom:12px;}
+.own-judge-list-item:first-child{padding-top:16px;}
+.own-judge-list-phrase{font-size:20px; font-weight:700;}
+.own-judge-meaning{font-size:15px; color:#8a8a93;}
+.own-judge-list-new{background:#e53935; border-radius:999px; padding:3px 10px; font-size:12px;}
+.own-judge-list-done{background:#eef7f4; color:#00876f; border-radius:999px; padding:3px 10px; font-size:12px;}
+.own-judge-label{font-size:13px; font-weight:700; color:#8a8a93; margin:14px 0 4px;}
+.own-judge-text{font-size:17px; line-height:1.55;}
+.own-judge-fixed{padding:12px 14px; border-radius:12px;}
+.own-judge-result{font-size:16px; font-weight:800; margin-top:14px;}
+.own-judge-result.ok{color:#00876f;}
+.own-judge-result.fix{color:#e53935;}
+.own-judge-comment{font-size:15px; line-height:1.65; color:#55555e; margin-top:10px;}
+.own-judge-list-adopt,.own-judge-adopt{min-height:52px; border-radius:12px; font-size:17px; margin-top:14px;}
+.own-judge-rejudge{margin-top:14px;}
+.own-judge-rejudge-input{padding:12px; border-radius:12px; background:#f7f7f9;}
+.own-judge-rejudge-btn{min-height:44px; padding:8px 18px; font-size:15px; margin-top:10px;}
+.own-judge-list-empty{font-size:15px; color:#8a8a93; text-align:center; padding:32px 0;}
+/* 個別の判定ポップアップも同じトーンに */
+.own-judge-pop .freq-pop-card{background:#fff; border-radius:20px; padding:20px 16px;
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;}
+.own-judge-pop .freq-pop-title{font-size:20px; font-weight:700; color:#1c1c1e; text-align:left;}
+.own-judge-pop .freq-pop-close{width:100%; min-height:52px; border-radius:12px;
+  background:#333338; color:#fff; font-size:17px; font-weight:700;}

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#16233B">
-<meta name="build-version" content="292">
+<meta name="build-version" content="293">
 <title>句動詞ノート — Phrasal Verbs</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -767,10 +767,19 @@
       </div>
     </div>
 
-    <div class="card" id="abceed-done" hidden>
-      <div class="done-score"><span id="abceed-done-score">0</span> / <span id="abceed-done-total">20</span> 正解</div>
-      <div class="done-list" id="abceed-done-list"></div>
-      <button class="btn-primary btn-block" id="abceed-done-back-btn" type="button">設定に戻る</button>
+    <div id="abceed-done" hidden>
+      <div class="abq-top">
+        <button type="button" class="abq-close" id="abceed-done-close-btn" aria-label="閉じる">✕</button>
+        <div class="abq-title">学習結果</div>
+        <div class="abq-progress"><span id="abceed-done-score">0</span> / <span id="abceed-done-total">20</span></div>
+      </div>
+      <div class="abr-heading">問題一覧</div>
+      <div class="abr-list" id="abceed-done-list"></div>
+      <div class="abr-actions">
+        <button type="button" class="abr-btn" id="abceed-again-btn">もう一度</button>
+        <button type="button" class="abr-btn abr-btn-check" id="abceed-check-btn">確認テスト</button>
+        <button type="button" class="abr-btn" id="abceed-next-btn">次へ</button>
+      </div>
     </div>
 
     <div class="list-controls">

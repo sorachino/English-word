@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '292'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '293'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -6648,6 +6648,7 @@ function startWordFocusQuiz(wordText) {
   const LS_KEY = 'abceed_progress'; // { wordLower: {ok:N, ng:N, streak:N} }
   let label = 'all', count = 20, mode = 'ex';
   let quiz = null; // {items:[w], idx, score, results:[{w,ok}]}
+  let lastResults = []; // 直近の学習結果（もう一度／確認テスト用）
   let listShown = 100;
 
   function progress() { return loadJSON(LS_KEY, {}); }
@@ -6786,25 +6787,76 @@ function startWordFocusQuiz(wordText) {
 
   function finishQuiz() {
     $('abceed-quiz').hidden = true;
-    document.body.classList.remove('abq-open');
+    // 結果画面も全画面のまま（上のタブは消えたまま、×で戻る）
+    document.body.classList.add('abq-open');
     $('abceed-done').hidden = false;
     $('abceed-done-score').textContent = quiz.score;
     $('abceed-done-total').textContent = quiz.items.length;
-    $('abceed-done-list').innerHTML = quiz.results.map(r =>
-      `<div class="word-item ${r.ok ? 'status-ok' : 'status-ng'}">
-        <div class="wi-head"><span class="wi-verb">${r.ok ? '○' : '×'} ${escHtml(r.w.word)}</span></div>
-        <div class="wi-meaning">${escHtml(r.w.meaning)}</div>
-        <div class="wi-detail"><div class="ex">${escHtml(r.w.ex)}</div><div class="ja">${escHtml(r.w.ja)}</div>${ownSentViewHtml(ownKey(r.w))}</div>
-      </div>`).join('');
-    $('abceed-done-list').querySelectorAll('.word-item').forEach(el =>
+    lastResults = quiz.results.slice();
+    const prog = progress();
+    $('abceed-done-list').innerHTML = lastResults.map((r, i) => {
+      const canOwn = streakOf(r.w, prog) >= OWN_SENT_MIN_REPS || ownSentFor(ownKey(r.w));
+      return `<div class="abr-row" data-i="${i}">
+        <div class="abr-row-main">
+          <div class="abr-word">${escHtml(r.w.word)}</div>
+          <div class="abr-meaning">${escHtml(r.w.meaning)}</div>
+        </div>
+        <div class="abr-mark ${r.ok ? 'abr-mark-ok' : 'abr-mark-ng'}">${r.ok ? '○' : '×'}</div>
+        <button type="button" class="abr-help" data-help="${i}" aria-label="解説">?</button>
+        <div class="abr-detail" hidden>
+          <div class="abq-explain-ex">${highlightEx(r.w)} <button class="speak-btn" type="button" data-text="${escHtml(r.w.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>
+          <div class="abq-explain-ja">${escHtml(r.w.ja)}</div>
+          ${ownSentViewHtml(ownKey(r.w))}
+          ${canOwn ? `<div class="abr-own" id="abceed-done-own-${i}"></div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    $('abceed-done-list').querySelectorAll('.abr-row').forEach(el => {
+      const i = parseInt(el.dataset.i, 10);
+      const r = lastResults[i];
+      const toggle = () => {
+        const detail = el.querySelector('.abr-detail');
+        detail.hidden = !detail.hidden;
+        el.classList.toggle('open', !detail.hidden);
+        if (!detail.hidden) {
+          const ownEl = el.querySelector('.abr-own');
+          if (ownEl && !ownEl.dataset.rendered) {
+            ownEl.dataset.rendered = '1';
+            renderOwnSentence(ownEl.id, ownKey(r.w), r.w.word, text =>
+              text.toLowerCase().includes(r.w.word.toLowerCase().split(' ')[0])
+                ? '' : `「${r.w.word}」を使った文にしてください`,
+              Math.max(streakOf(r.w), OWN_SENT_MIN_REPS), r.w.meaning);
+          }
+          detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      };
       el.addEventListener('click', e => {
-        if (e.target.closest('[data-own-judge-key]')) return;
-        el.classList.toggle('open');
-      }));
+        if (e.target.closest('.speak-btn') || e.target.closest('[data-own-judge-key]') ||
+            e.target.closest('.abr-own')) return;
+        toggle();
+      });
+    });
+    $('abceed-done-list').scrollTop = 0;
     quiz = null;
     renderStats();
     renderList();
-    $('abceed-done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function startQuiz(items) {
+    if (!items.length) { toast('出題できる単語がありません'); return; }
+    quiz = { items, idx: 0, score: 0, results: [] };
+    $('abceed-done').hidden = true;
+    $('abceed-quiz').hidden = false;
+    document.body.classList.add('abq-open');
+    renderQuestion();
+  }
+  function shuffled(items) {
+    const a = items.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
   }
 
   function chipGroup(id, attr, fn) {
@@ -6823,15 +6875,7 @@ function startWordFocusQuiz(wordText) {
     renderQuestion();
   }));
 
-  $('abceed-start-btn').addEventListener('click', () => {
-    const items = pickQuestions();
-    if (!items.length) { toast('出題できる単語がありません'); return; }
-    quiz = { items, idx: 0, score: 0, results: [] };
-    $('abceed-done').hidden = true;
-    $('abceed-quiz').hidden = false;
-    document.body.classList.add('abq-open');
-    renderQuestion();
-  });
+  $('abceed-start-btn').addEventListener('click', () => startQuiz(pickQuestions()));
   $('abceed-ok-btn').addEventListener('click', () => answer(true));
   $('abceed-ng-btn').addEventListener('click', () => answer(false));
   $('abceed-explain-btn').addEventListener('click', () => {
@@ -6864,7 +6908,22 @@ function startWordFocusQuiz(wordText) {
     renderStats();
     renderList();
   });
-  $('abceed-done-back-btn').addEventListener('click', () => { $('abceed-done').hidden = true; });
+  $('abceed-done-close-btn').addEventListener('click', () => {
+    $('abceed-done').hidden = true;
+    document.body.classList.remove('abq-open');
+    renderStats();
+    renderList();
+  });
+  // もう一度: 同じ問題セットを再出題
+  $('abceed-again-btn').addEventListener('click', () =>
+    startQuiz(shuffled(lastResults.map(r => r.w))));
+  // 確認テスト: わからなかった単語だけ（全問わかるなら全問）
+  $('abceed-check-btn').addEventListener('click', () => {
+    const ng = lastResults.filter(r => !r.ok).map(r => r.w);
+    startQuiz(shuffled(ng.length ? ng : lastResults.map(r => r.w)));
+  });
+  // 次へ: 新しい問題セットで次のクイズ
+  $('abceed-next-btn').addEventListener('click', () => startQuiz(pickQuestions()));
   $('abceed-search').addEventListener('input', () => { listShown = 100; renderList(); });
   $('abceed-more-btn').addEventListener('click', () => { listShown += 200; renderList(); });
 

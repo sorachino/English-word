@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '312'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '313'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7324,14 +7324,13 @@ function startWordFocusQuiz(wordText) {
   // item: {id, word, meaning, ex, ja, sub, ownKey, streak, status(), wrongEver(), record(ok)}
   function pvItems() {
     const answered = loadJSON(LS_ANSWERED, {}), srs = loadSrs();
-    const fq = quizFreqVal(), pt = quizParticleVal();
-    return allWords().filter(w => (fq === 'all' || w.freq === fq) && (pt === 'all' || particleOf(w) === pt)).map(w => {
+    return allWords().map(w => {
       const key = wordKey(w), rec = answered[key];
       return {
         id: key, word: baseForm(w.verb), meaning: w.meaning || '', ex: w.ex1 || '', ja: w.ja1 || '',
         ex2: w.ex2 || '', ja2: w.ja2 || '', def: w.def || '', nuance: w.nuance || '', alt: w.alt || '',
         noteRaw: w, etymology: w.etymology || '', illustration: w.illustration,
-        freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr,
+        freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr, particle: particleOf(w),
         sub: '句動詞', ownKey: key, streak: (srs[key] && srs[key].reps) || 0,
         status: !rec && !srs[key] ? 'new' : (rec && rec.ng > 0 ? 'review' : 'learned'),
         wrongEver: !!(rec && (rec.totalNg || 0) > 0),
@@ -7348,8 +7347,7 @@ function startWordFocusQuiz(wordText) {
   function idiomItems() {
     const data = (typeof IDIOM_DATA !== 'undefined' && Array.isArray(IDIOM_DATA)) ? IDIOM_DATA : [];
     const answered = loadJSON(LS_IDIOM_ANSWERED, {}), srs = loadJSON(LS_IDIOM_SRS, {});
-    const fq = quizFreqVal();
-    return data.filter(it => fq === 'all' || it.freq === fq).map(it => {
+    return data.map(it => {
       const key = idiomKey(it), rec = answered[key];
       return {
         id: key, word: it.phrase, meaning: it.meaning || '', ex: it.ex || '', ja: it.ja || '',
@@ -7719,11 +7717,20 @@ function startWordFocusQuiz(wordText) {
   }
   function startByKind(kind) {
     const s = settings(), items = range().items();
-    if (kind === 'new') startQuiz(pick(items.filter(it => it.status === 'new'), s.count), kind, 'sort-quiz');
-    else if (kind === 'list') {
-      const pool = reviewPool(items);
-      startQuiz(pick(pool.length ? pool : items, s.count), kind, 'sort-quiz');
-    } else startQuiz(pick(reviewPool(items), s.count), kind, 'sort-quiz');
+    const newPool = items.filter(it => it.status === 'new');
+    const revPool = reviewPool(items);
+    // 未学習/復習が尽きても「次へ」等で止まらないよう、もう一方→全体へフォールバック
+    let pool = kind === 'new' ? (newPool.length ? newPool : revPool)
+      : kind === 'list' ? (revPool.length ? revPool : items)
+      : (revPool.length ? revPool : newPool);
+    if (!pool.length) pool = items;
+    // 使用頻度・パーティクルの詳細設定は出題プールにだけ効かせる（件数表示は範囲全体）。
+    // 絞り込みで空になる場合は絞り込みなしで出題する
+    const fq = quizFreqVal(), pt = quizParticleVal();
+    const filtered = pool.filter(it =>
+      (fq === 'all' || !it.freq || it.freq === fq) &&
+      (pt === 'all' || !it.particle || it.particle === pt));
+    startQuiz(pick(filtered.length ? filtered : pool, s.count), kind, 'sort-quiz');
   }
   const current = () => quiz && quiz.items[quiz.idx];
   function renderQuestion() {

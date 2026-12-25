@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '305'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '306'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -3768,23 +3768,42 @@ refreshNuanceModeUI();
 // ===================== MY辞書（日本語→英語、句動詞とは別データ） =====================
 function myDictWords() { return loadJSON(LS.MY_DICT, []); }
 
-function myDictItemEl(w, no) {
+function myDictItemEl(w) {
   const div = document.createElement('div');
   div.className = 'word-item abr-row dict-row';
+  // 項番は出さず、習得状態を単語左の色ドットで示す（習得済=緑／要復習=赤／未実施=グレー）
+  const rec = loadJSON('pv_study_progress', {})[(w.english || '').trim().toLowerCase()];
+  const st = !rec || (!rec.ok && !rec.ng) ? ['#d8d8de', '未実施']
+    : (rec.ok > rec.ng || rec.ng === 0 ? ['#00bfa6', '習得済'] : ['#e53935', '要復習']);
+  const markKey = 'all:mydict:' + (w.english || '').trim().toLowerCase();
+  const marked = !!loadJSON('pv_study_question_marks', {})[markKey];
   div.innerHTML = `
     <div class="abr-row-main">
-      <div class="abr-word"><span class="dict-no">${no ? no + '.' : ''}</span> ${escHtml(w.japanese)}</div>
+      <div class="abr-word"><span class="st-status-dot" style="background:${st[0]}" role="img" aria-label="${st[1]}" title="${st[1]}"></span>${escHtml(w.japanese)}</div>
       <div class="abr-meaning">${escHtml(w.english || '')}</div>
       <div class="dict-src">MY辞書</div>
     </div>
     <button class="speak-btn" type="button" data-text="${escAttr(w.english || '')}" aria-label="読み上げ">${icon('speaker')}</button>
+    <button type="button" class="st-mark-btn mydict-mark-btn${marked ? ' on' : ''}" aria-label="?をつける" aria-pressed="${marked}">${icon('help')}</button>
     <div class="wi-detail abr-detail" hidden>
       ${w.example ? `<div class="ex">${escHtml(w.example)} <button class="speak-btn" data-text="${escAttr(w.example)}">${icon('speaker')}</button></div><div class="ja">${escHtml(w.exampleJa || '')}</div>` : ''}
       ${noteHtml(w, 'def')}
       <button type="button" class="btn-ghost btn-block mydict-edit-btn">編集する</button>
       <button type="button" class="btn-ghost btn-block mydict-delete-btn">削除</button>
     </div>`;
-  div.addEventListener('click', (e) => { if (e.target.closest('.speak-btn, .wi-mark, .wi-edit-btn, .wi-del-btn, .own-sent-view')) return; div.classList.toggle('open'); });
+  div.addEventListener('click', (e) => {
+    const markBtn = e.target.closest('.mydict-mark-btn');
+    if (markBtn) {
+      const m = loadJSON('pv_study_question_marks', {});
+      if (m[markKey]) delete m[markKey]; else m[markKey] = true;
+      saveJSON('pv_study_question_marks', m);
+      markBtn.classList.toggle('on', !!m[markKey]);
+      markBtn.setAttribute('aria-pressed', String(!!m[markKey]));
+      return;
+    }
+    if (e.target.closest('.speak-btn, .wi-mark, .wi-edit-btn, .wi-del-btn, .own-sent-view')) return;
+    div.classList.toggle('open');
+  });
   return div;
 }
 
@@ -3800,8 +3819,8 @@ function renderMyDictList() {
     .filter(({ w }) => !q || (w.japanese || '').toLowerCase().includes(q) || (w.english || '').toLowerCase().includes(q))
     .reverse();
   if (!filtered.length) { el.innerHTML = '<div class="empty-note">まだ追加した単語はありません</div>'; return; }
-  filtered.forEach(({ w, i }, n) => {
-    const item = myDictItemEl(w, n + 1);
+  filtered.forEach(({ w, i }) => {
+    const item = myDictItemEl(w);
     item.querySelector('.mydict-edit-btn').addEventListener('click', ev => {
       ev.stopPropagation();
       startEditMyDictWord(i);
@@ -7093,18 +7112,17 @@ function startWordFocusQuiz(wordText) {
     if (q) items = items.filter(it =>
       it.word.toLowerCase().includes(q) || it.meaning.includes(q) || it.ex.toLowerCase().includes(q));
     document.getElementById('dict-all-count').textContent = `${RANGE_LABEL[rangeId]} ${items.length}語`;
-    const statusIcon = { learned: '<span class="dict-status dict-status-ok" aria-label="習得済">✓</span>',
-      review: '<span class="dict-status dict-status-ng" aria-label="要復習">!</span>',
-      new: '<span class="dict-status dict-status-new" aria-label="未学習">✓</span>' };
+    // 項番は出さず、習得状態を単語左の色ドットで示す（習得済=緑／要復習=赤／未実施=グレー）
+    const statusDot = { learned: ['#00bfa6', '習得済'], review: ['#e53935', '要復習'], new: ['#d8d8de', '未実施'] };
     listEl.innerHTML = items.slice(0, shown).map((it, i) => `
       <div class="word-item abr-row dict-row">
         <div class="abr-row-main">
-          <div class="abr-word"><span class="dict-no">${i + 1}.</span> ${escHtml(it.word)}</div>
+          <div class="abr-word"><span class="st-status-dot" style="background:${statusDot[it.status][0]}" role="img" aria-label="${statusDot[it.status][1]}" title="${statusDot[it.status][1]}"></span>${escHtml(it.word)}</div>
           <div class="abr-meaning">${escHtml(it.meaning)}</div>
           <div class="dict-src">${escHtml(it.src)}</div>
         </div>
-        ${statusIcon[it.status]}
         <button class="speak-btn" type="button" data-text="${escHtml(it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button>
+        <button type="button" class="st-mark-btn${loadJSON('pv_study_question_marks', {})['all:' + it.markId] ? ' on' : ''}" data-dict-mark="${i}" aria-label="?をつける" aria-pressed="${!!loadJSON('pv_study_question_marks', {})['all:' + it.markId]}">${icon('help')}</button>
         <div class="wi-detail abr-detail" hidden>
           ${wordDetailHtml(Object.assign({}, it, { ownId: 'dict-own-' + i,
             markBtnHtml: `<button type="button" class="wd-mark-btn${loadJSON('pv_study_question_marks', {})['all:' + it.markId] ? ' on' : ''}" data-dict-mark="${i}" aria-label="?をつける">${icon('help','ic-sm')}${loadJSON('pv_study_question_marks', {})['all:' + it.markId] ? '?付き' : '?をつける'}</button>` }))}
@@ -7119,11 +7137,27 @@ function startWordFocusQuiz(wordText) {
             e.target.closest('.note-sense')) return;
         const markBtn = e.target.closest('[data-dict-mark]');
         if (markBtn) {
+          // どのステータスでも?を付けられる。復習条件「?をつけた問題」で
+          // どの出題範囲からでも抽出できるよう、関係する範囲のキー全部に反映する
           const m = loadJSON('pv_study_question_marks', {}), k = 'all:' + it.markId;
-          if (m[k]) delete m[k]; else m[k] = true;
+          const keys = [k];
+          if (it.kind === 'pv' || it.kind === 'idiom') keys.push('pv-idiom:' + it.markId);
+          if (it.kind === 'abceed') {
+            const w = it.word.toLowerCase();
+            keys.push('abceed-all:' + w);
+            if (it.labels.includes('日常')) keys.push('abceed-daily:' + w);
+            if (it.labels.includes('単語テスト')) keys.push('abceed-test:' + w);
+            if (it.labels.includes('The good place')) keys.push('abceed-tgp:' + w);
+          }
+          const on = !m[k];
+          keys.forEach(key => { if (on) m[key] = true; else delete m[key]; });
           saveJSON('pv_study_question_marks', m);
-          markBtn.classList.toggle('on', !!m[k]);
-          markBtn.innerHTML = icon('help', 'ic-sm') + (m[k] ? '?付き' : '?をつける');
+          el.querySelectorAll('[data-dict-mark]').forEach(b => {
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-pressed', String(on));
+            if (b.classList.contains('wd-mark-btn'))
+              b.innerHTML = icon('help', 'ic-sm') + (on ? '?付き' : '?をつける');
+          });
           return;
         }
         el.classList.toggle('open');

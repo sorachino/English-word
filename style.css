@@ -1018,21 +1018,15 @@ select{border:1px solid #d8d8de; border-radius:10px; color:#1c1c1e; background:#
 .my-words-head{font-size:17px; font-weight:800; color:#1c1c1e; margin:22px 0 10px;}
 .abceed-list-count{font-size:13px; color:#8a8a93; margin:10px 2px;}
 .empty-note{color:#8a8a93;}
-/* 辞書: 一覧風リスト（番号・単語・意味/出典グレー・習得状態） */
+/* 一覧: 習得状態の色ドット（緑=習得済／赤=要復習／グレー=未実施）・単語・意味/出典グレー */
 .word-list{display:flex; flex-direction:column;}
 .word-item{background:#fff; border:none; border-bottom:1px solid #ececf1; border-radius:0;
   padding:15px 2px; margin:0; box-shadow:none; cursor:pointer;}
 .dict-row{display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px;}
 .dict-row-main{flex:1; min-width:0;}
-.dict-no{color:#8a8a93; font-weight:600;}
 .wi-verb{font-size:20px; font-weight:700; color:#1c1c1e;}
 .wi-meaning{font-size:15px; color:#8a8a93; margin-top:3px; line-height:1.45;}
 .dict-src{font-size:13px; color:#b9b9c2; margin-top:2px;}
-.dict-status{width:30px; height:30px; border-radius:50%; flex:none; display:flex;
-  align-items:center; justify-content:center; font-size:16px; font-weight:800; color:#fff;}
-.dict-status-ok{background:#00bfa6;}
-.dict-status-ng{background:#e53935;}
-.dict-status-new{background:#d8d8de;}
 .word-item .wi-detail{flex-basis:100%; display:none; margin-top:10px; padding-top:12px;
   border-top:1px dashed #d8d8de; font-size:15px; line-height:1.6; color:#1c1c1e;}
 .word-item.open .wi-detail{display:block;}
@@ -1160,7 +1154,7 @@ main{font-size:17px;}
 .word-item{min-height:70px; padding:12px 2px; box-sizing:border-box;}
 .wi-verb{font-size:20px; font-weight:400;}
 .wi-meaning{font-size:17px; font-weight:400;}
-.dict-status{width:24px; height:24px; font-size:13px;}
+.dict-row .st-status-dot{width:14px; height:14px;}
 .abr-row{min-height:70px; padding:12px 16px; box-sizing:border-box;}
 .abr-word{font-size:20px; font-weight:400;}
 .abr-meaning{font-size:17px;}

@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '311'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '312'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7457,6 +7457,8 @@ function startWordFocusQuiz(wordText) {
     $('st-bottom').hidden = name === 'quiz' || name === 'done' || name === 'settings';
     // 左上の×ボタンは学習結果から学習トップへ戻る時だけ出す（ホーム・クイズ中・設定・一覧では出さない）
     $('st-close-btn').style.visibility = name === 'done' ? '' : 'hidden';
+    // 右上の3点メニュー（学習設定）はクイズ出題中は消す（学習トップでは今までどおり表示）
+    $('st-menu-btn').style.visibility = name === 'quiz' ? 'hidden' : '';
     $('app-topbar').hidden = true;
     $('st-title').textContent =
       name === 'settings' ? '学習設定' : name === 'done' ? '学習結果' :

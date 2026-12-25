@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '324'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '325'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1641,10 +1641,16 @@ function logToday(correct) {
 }
 // 個別の問題履歴（いつ・どのモードで・どの語を・正解したか）を記録する
 function recordAnswerLog(mode, word, ok, sessionId) {
+  recordGenericAnswerLog(mode, baseForm(word.verb), wordKey(word), ok, sessionId);
+}
+// Abceed単語・MY辞書など、句動詞以外の回答も同じ回答ログに入れる。
+// これが無いと dailyCounts（その日の回答数）に数えられず、途中でやめた分どころか
+// 解き切った分もカウントされなかった。押すたびに1件記録してクラウドへ送る。
+function recordGenericAnswerLog(mode, verb, key, ok, sessionId) {
   const log = loadJSON(LS.ANSWER_LOG, {});
   const dateKey = todayKey();
   if (!log[dateKey]) log[dateKey] = [];
-  log[dateKey].push({ m: mode, v: baseForm(word.verb), k: wordKey(word), ok: !!ok, s: sessionId });
+  log[dateKey].push({ m: mode, v: verb, k: key, ok: !!ok, s: sessionId });
   saveJSON(LS.ANSWER_LOG, log);
   pushAnswerLogToCloud(dateKey, log[dateKey]);
 }
@@ -6859,6 +6865,8 @@ function startWordFocusQuiz(wordText) {
     if (ok) { prog[k].ok++; prog[k].streak = (prog[k].streak || 0) + 1; }
     else { prog[k].ng++; prog[k].streak = 0; }
     saveJSON(LS_KEY, prog);
+    logToday(ok);
+    recordGenericAnswerLog('abceed', w.word, 'abceed:' + k, ok, 'abceed-' + (quiz.sessionId || ''));
     quiz.idx++;
     if (quiz.idx >= quiz.items.length) finishQuiz();
     else renderQuestion();
@@ -6921,7 +6929,7 @@ function startWordFocusQuiz(wordText) {
     mode = 'ex';
     $('abceed-mode-group').querySelectorAll('.abq-mode').forEach(x =>
       x.classList.toggle('active', x.dataset.mode === mode));
-    quiz = { items, idx: 0, score: 0, results: [] };
+    quiz = { items, idx: 0, score: 0, results: [], sessionId: Date.now() };
     $('abceed-done').hidden = true;
     $('abceed-quiz').hidden = false;
     document.body.classList.add('abq-open');
@@ -7345,6 +7353,8 @@ function startWordFocusQuiz(wordText) {
           if (ok) { all[k].ok++; all[k].streak = (all[k].streak || 0) + 1; }
           else { all[k].ng++; all[k].streak = 0; }
           saveJSON('abceed_progress', all);
+          logToday(ok);
+          recordGenericAnswerLog('abceed', w.word, 'abceed:' + k, ok, sessionId);
         },
       };
     });
@@ -7364,6 +7374,8 @@ function startWordFocusQuiz(wordText) {
           if (ok) { all[k].ok++; all[k].streak = (all[k].streak || 0) + 1; }
           else { all[k].ng++; all[k].streak = 0; }
           saveJSON(LS_MYDICT_PROG, all);
+          logToday(ok);
+          recordGenericAnswerLog('mydict', w.english, 'mydict:' + k, ok, sessionId);
         },
       };
     });

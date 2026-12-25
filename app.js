@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '325'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '326'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -311,15 +311,15 @@ function highlightVerbInChunk(chunk, verb) {
 }
 
 // 例文中の対象語（単語・句動詞・熟語。活用形や分離型 turn it on 含む）を
-// Abceed単語クイズと同じオレンジ（.abq-hl）で強調して返す。見つからなければそのまま。
+// abceed単語クイズと同じオレンジ（.abq-hl）で強調して返す。見つからなければそのまま。
 function highlightExampleHtml(word, ex) {
   if (!ex) return '';
   const raw = baseForm(String(word || '')).trim();
   if (!raw) return escHtml(ex);
-  // (have) got to のような括弧付きは、括弧あり／なし両方を試す
-  const variants = [raw];
-  const noParen = raw.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
-  if (noParen && noParen !== raw) variants.push(noParen);
+  // (have) got to のような括弧付きは、括弧の中身あり／なし両方を試す
+  const variants = [raw.replace(/[()（）]/g, ' ').replace(/\s+/g, ' ').trim(), raw];
+  const noParen = raw.replace(/[(（][^)）]*[)）]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (noParen && !variants.includes(noParen)) variants.push(noParen);
   for (const v of variants) {
     const html = matchTargetPhrase(v, ex);
     if (html) return html;
@@ -340,17 +340,35 @@ function verbFormsOf(base) {
   return [...forms].sort((a, b) => b.length - a.length);
 }
 function matchTargetPhrase(phrase, ex) {
-  const isPlaceholder = p =>
-    /^(A|B|~|〜|someone|something|one's|oneself|\.\.\.|…)$/i.test(p) || /[^\x00-\x7F]/.test(p);
-  const tokens = phrase.split(/\s+/).filter(Boolean);
-  const real = tokens.filter(p => !isPlaceholder(p));
+  const tokens = phrase.split(/[\s,]+/)
+    .map(p => p.replace(/^[~〜]+|[~〜]+$/g, '').replace(/[.?!;:+\u2026]+$/, '').replace(/SV$/, ''))
+    .filter(Boolean);
+  // A/Bは大文字のときだけプレースホルダ（小文字 a は冠詞なので対象語の一部。
+  // 例: pay a visit to の a までオレンジにする）。文頭の A でも、次が動詞でなければ
+  // 冠詞（A great majority of など）として扱う。
+  const isPlaceholder = (p, i) => {
+    if (/^[AB](?:['’]s)?$/.test(p)) {
+      if (p === 'A' && i === 0) {
+        const next = (tokens[1] || '').toLowerCase();
+        if (!/^(be|is|are|was|were|has|have|had|do|does|did|fell|go|goes|come|comes|get|gets|make|makes|take|takes)$/.test(next)) return false;
+      }
+      return true;
+    }
+    // 熟語末尾の do/doing/ing は動詞のプレースホルダ（cannot help doing など）
+    if (i > 0 && /^(do|doing|ing)$/i.test(p)) return true;
+    // 日本語のプレースホルダ（（人）など）だけ読み飛ばす。I’m のような ’ は対象語の一部
+    return /^(~|〜|someone|something|one['’]s|oneself|SV|V|\.\.\.|…)$/i.test(p) || /[぀-ヿ一-鿿]/.test(p);
+  };
+  const real = tokens.filter((p, i) => !isPlaceholder(p, i));
   if (!real.length) return null;
   if (real.length === 1 && tokens.length === 1) {
-    // 単語1つ（Abceed単語など）: 活用形を含めて探す
+    // 単語1つ（abceed単語など）: 活用形を含めて探す
     const base = real[0].toLowerCase();
     if (!/^[a-z][a-z'-]*$/.test(base)) return null;
     const re = new RegExp('\\b(' + verbFormsOf(base).map(esc).join('|') + ')\\b', 'i');
-    const m = ex.match(re);
+    // 登録が途中で切れた語（dedicat / interrup など）は語幹で拾う
+    const m = ex.match(re) || (base.length >= 4 &&
+      ex.match(new RegExp('\\b(' + esc(base.slice(0, -1)) + "[a-z']*)\\b", 'i')));
     if (!m) return null;
     return escHtml(ex.slice(0, m.index)) + '<span class="abq-hl">' + escHtml(m[0]) + '</span>' +
       escHtml(ex.slice(m.index + m[0].length));
@@ -363,23 +381,40 @@ function matchTargetPhrase(phrase, ex) {
     ? '(?:' + verbFormsOf(head).map(esc).join('|') +
       (head === 'be' ? "|[A-Za-z]+'(?:s|m|re)" : '') + ')'
     : esc(real[0]);
-  const partPats = real.map((p, i) => '(' + (i === 0 ? headPat : esc(p)) + ')');
-  for (const gap of ['\\s+', "(?:\\s+[\\w']+){0,5}?\\s+"]) {
+  // 途中の動詞も活用形対応（I never know that → knew）。機能語はそのまま
+  const FUNC = /^(a|an|the|to|of|in|on|for|with|as|at|by|from|into|over|under|after|before|than|that|this|it|its|is|are|was|were|be|been|not|no|so|such|what|when|where|which|who|how|all|any|one|two)$/i;
+  const partPats = real.map((p, i) => {
+    if (i === 0) return '(' + headPat + ')';
+    const low = p.toLowerCase();
+    return '(' + (/^[a-z][a-z'-]*$/.test(low) && !FUNC.test(low)
+      ? '(?:' + verbFormsOf(low).map(esc).join('|') + ')' : esc(p)) + ')';
+  });
+  for (const gap of ['[\\s,]+', "(?:[\\s,]+[\\w'.]+){0,5}?[\\s,]+"]) {
     const re = new RegExp('\\b' + partPats.join(gap) + '\\b', 'i');
     const m = ex.match(re);
     if (!m) continue;
-    // 捕捉した各部分だけをオレンジにし、間の語（目的語など）はそのまま
+    // 捕捉した各部分をオレンジにし、間の語（目的語など）はそのまま。
+    // 部分同士が空白だけでつながっている所は、空白も含めて連続したオレンジにする
     let html = escHtml(ex.slice(0, m.index));
     let pos = m.index;
     const whole = m[0];
     let searchFrom = 0;
+    let hlOpen = false;
     for (let i = 1; i < m.length; i++) {
       const at = whole.toLowerCase().indexOf(m[i].toLowerCase(), searchFrom);
       if (at < 0) continue;
-      html += escHtml(whole.slice(searchFrom, at)) +
-        '<span class="abq-hl">' + escHtml(whole.slice(at, at + m[i].length)) + '</span>';
+      const between = whole.slice(searchFrom, at);
+      if (hlOpen && /^[\s,]+$/.test(between)) {
+        html += escHtml(between) + escHtml(whole.slice(at, at + m[i].length));
+      } else {
+        if (hlOpen) html += '</span>';
+        html += escHtml(between) +
+          '<span class="abq-hl">' + escHtml(whole.slice(at, at + m[i].length));
+        hlOpen = true;
+      }
       searchFrom = at + m[i].length;
     }
+    if (hlOpen) html += '</span>';
     html += escHtml(whole.slice(searchFrom)) + escHtml(ex.slice(pos + whole.length));
     return html;
   }
@@ -797,49 +832,32 @@ function wordStatsOf(ownKey) {
 }
 
 // 品詞バッジ: 意味の左に四角枠で1文字（名・代・動・形・副・前・接・間・助）。
-// 品詞データが無いので、単語の形と意味の語尾から推定する。複数あれば複数出す。
+// 品詞は pos-data.js（Princeton WordNet 3.1で全語句を照合したデータ）を使う。
+// データに無い語（MY辞書など）だけ、確信が持てる単一品詞を推定する（複数は付けない）。
 function posBadgesHtml(word, meaning, hint) {
-  const w = String(word || '').trim().toLowerCase().replace(/[〜~()（）]/g, ' ').replace(/\s+/g, ' ').trim();
+  const key = String(word || '').trim().toLowerCase().replace(/\*\d+.*$/, '')
+    .replace(/[〜~]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[.?!,,]+$/, '');
+  const badge = list => list.map(p => `<span class="pos-badge" title="品詞">${p}</span>`).join('');
+  if (typeof POS_DATA !== 'undefined' && POS_DATA[key]) return badge([...POS_DATA[key]]);
+  if (hint === 'pv' || hint === '句動詞') return badge(['動']);
+  const w = key.replace(/[()（）]/g, ' ').replace(/\s+/g, ' ').trim();
   const first = w.split(' ')[0];
-  const PREP = ['about','above','across','after','against','along','among','around','at','before','behind','below','beneath','beside','between','beyond','by','despite','down','during','except','for','from','in','inside','into','like','near','of','off','on','onto','out','outside','over','past','per','plus','regarding','round','since','through','throughout','to','toward','towards','under','until','upon','via','within','without'];
-  const CONJ = ['and','but','or','nor','so','yet','although','because','if','unless','whereas','while','whether','both','either','neither','not only'];
-  const PRON = ['i','you','he','she','it','we','they','me','him','her','us','them','my','your','his','its','our','their','mine','yours','hers','ours','theirs','myself','yourself','himself','herself','itself','ourselves','themselves','this','that','these','those','who','whom','whose','which','what','someone','something','anyone','anything','everyone','everything','nobody','nothing','somebody','anybody','everybody','one','ones','another','other','others','each','every','all','any','some','none','both','few','many','much','several'];
+  const PREP = ['about','above','across','after','against','along','among','around','at','before','behind','below','beneath','beside','between','beyond','by','despite','down','during','except','for','from','in','inside','into','like','near','of','off','on','onto','out','outside','over','past','per','plus','regarding','round','since','through','throughout','to','toward','towards','under','until','upon','via','within','without','amid','whereby'];
+  const CONJ = ['and','but','or','nor','so','yet','although','because','if','unless','whereas','while','whether'];
+  const PRON = ['i','you','he','she','it','we','they','me','him','her','us','them','my','your','his','its','our','their','mine','yours','hers','ours','theirs','myself','yourself','himself','herself','itself','ourselves','themselves','this','that','these','those','who','whom','whose','which','what','someone','something','anyone','anything','everyone','everything','nobody','nothing','somebody','anybody','everybody','one','ones','another','other','others'];
   const AUX = ['can','could','may','might','must','shall','should','will','would','ought','need','dare','used to','have to','be able to'];
-  const INTERJ = ['oh','wow','hello','hi','hey','thanks','please','yes','no','well','indeed','actually'];
-  const ADV_WORDS = ['very','quite','rather','too','also','just','even','still','already','yet','always','often','sometimes','usually','never','ever','now','then','here','there','today','yesterday','tomorrow','soon','recently','finally','especially','probably','perhaps','maybe','almost','nearly','exactly','really','truly','actually','basically','generally','particularly','especially','however','therefore','moreover','furthermore','nevertheless','otherwise','instead','meanwhile','besides','anyway','almost'];
-  const LY_NOUN = ['family','assembly','reply','supply','apply','imply','multiply','butterfly','july','italy','ally','belly','jelly','rally','folly','holly','silly','ugly','likely','lonely','lively','lovely','friendly','daily','weekly','monthly','yearly','early','only','really'];
-  const LY_ADJ = ['likely','lonely','lively','lovely','friendly','daily','weekly','monthly','yearly','early','silly','ugly','costly','deadly','elderly','orderly'];
-  const out = [];
-  const add = p => { if (p && !out.includes(p) && out.length < 3) out.push(p); };
-  const segPos = seg => {
-    const s = seg.replace(/[（(].*?[）)]/g, '').trim();
-    if (!s) return null;
-    if (/(する|される|させる|できる|になる|にする|である|てある|ている|ていく|てくる)$/.test(s)) return '動';
-    if (/[うくぐすつぬぶむる]$/.test(s) && !/(こと|もの|ところ|ため|はず|わけ|つもり)$/.test(s)) return '動';
-    if (/(的な|な)$/.test(s)) return '形';
-    if (/い$/.test(s) && !/(ない|たい|らしい|みたい|くらい|ぐらい)$/.test(s)) return '形';
-    if (/(に|く|と|て|で)$/.test(s)) return '副';
-    return '名';
-  };
-  if (hint === 'pv' || hint === '句動詞') add('動');
-  else if (PREP.includes(w)) add('前');
-  else if (CONJ.includes(w)) add('接');
-  else if (PRON.includes(w)) add('代');
-  else if (AUX.includes(w)) add('助');
-  else if (INTERJ.includes(w)) add('間');
-  else if (ADV_WORDS.includes(w)) add('副');
-  else if (/ly$/.test(first) && !LY_NOUN.includes(first)) add('副');
-  else if (LY_ADJ.includes(first)) add('形');
-  // 意味の各語義からも判定して足す（例: notice「気づく、通知」→ 動・名）。
-  // 前置詞・接続詞など閉じた品詞は意味の語尾で増やさない
-  if (!out.some(p => '前接代助間'.includes(p)))
-    String(meaning || '').split(/[、・/／]/).forEach(seg => add(segPos(seg)));
-  if (!out.length) {
-    if (/(tion|sion|ness|ment|ity|ance|ence|ship|dom|hood|ism|ist|er|or|age|ure|th)$/.test(first)) add('名');
-    else if (/(ous|ive|ful|less|able|ible|al|ic|ical|ary|ory|ent|ant)$/.test(first)) add('形');
-    else if (/(ize|ise|ify|en|ate)$/.test(first)) add('動');
-  }
-  return out.map(p => `<span class="pos-badge" title="品詞">${p}</span>`).join('');
+  const LY_ADJ = ['likely','lonely','lively','lovely','friendly','daily','weekly','monthly','yearly','early','silly','ugly','costly','deadly','elderly','orderly','timely','chilly','leisurely'];
+  const LY_NOT_ADV = ['family','assembly','reply','supply','apply','imply','multiply','butterfly','july','italy','ally','belly','jelly','rally','folly','holly','only','comply'];
+  if (PREP.includes(w)) return badge(['前']);
+  if (CONJ.includes(w)) return badge(['接']);
+  if (PRON.includes(w)) return badge(['代']);
+  if (AUX.includes(w)) return badge(['助']);
+  if (LY_ADJ.includes(first)) return badge(['形']);
+  if (/ly$/.test(first) && !LY_NOT_ADV.includes(first)) return badge(['副']);
+  if (/(tion|sion|ness|ment|ity|ance|ence|ship|dom|hood|ism)$/.test(first)) return badge(['名']);
+  if (/(ous|ive|ful|less|able|ible|ical)$/.test(first)) return badge(['形']);
+  if (/(ize|ise|ify)$/.test(first)) return badge(['動']);
+  return '';
 }
 function meaningWithPosHtml(word, meaning, hint) {
   return posBadgesHtml(word, meaning, hint) + escHtml(meaning || '');
@@ -859,7 +877,7 @@ function wordDetailHtml(d) {
   const badges = [
     (typeof freqBadgeHtml === 'function' && d.freq) ? freqBadgeHtml(d.freq, d.freqKind, d.freqNo, d.cefr) : '',
     d.cefr && d.freqKind !== 'pv' ? `<span class="wd-badge">CEFR ${escHtml(d.cefr)}</span>` : '',
-    d.count > 1 ? `<span class="wd-badge">Abceedに${d.count}回登録</span>` : '',
+    d.count > 1 ? `<span class="wd-badge">abceedに${d.count}回登録</span>` : '',
   ].join('');
   const exHtml = (ex, ja) => ex ? `<div class="wd-ex-box"><div class="wd-ex">${highlightExampleHtml(d.word, ex)}${speak(ex)}</div>${ja ? `<div class="wd-ja">${escHtml(ja)}</div>` : ''}</div>` : '';
   const canOwn = st.streak >= OWN_SENT_MIN_REPS || ownSentFor(d.ownKey);
@@ -1643,7 +1661,7 @@ function logToday(correct) {
 function recordAnswerLog(mode, word, ok, sessionId) {
   recordGenericAnswerLog(mode, baseForm(word.verb), wordKey(word), ok, sessionId);
 }
-// Abceed単語・MY辞書など、句動詞以外の回答も同じ回答ログに入れる。
+// abceed単語・MY辞書など、句動詞以外の回答も同じ回答ログに入れる。
 // これが無いと dailyCounts（その日の回答数）に数えられず、途中でやめた分どころか
 // 解き切った分もカウントされなかった。押すたびに1件記録してクラウドへ送る。
 function recordGenericAnswerLog(mode, verb, key, ok, sessionId) {
@@ -6769,7 +6787,7 @@ function startWordFocusQuiz(wordText) {
       else if (s === 'status-ng') weak++;
     });
     $('abceed-stats').textContent =
-      `収録 ${DATA.length}語（Abceed登録1,874件・重複統合）／ 習得 ${learned} ／ 苦手 ${weak} ／ 未学習 ${DATA.length - learned - weak}`;
+      `収録 ${DATA.length}語（abceed登録1,874件・重複統合）／ 習得 ${learned} ／ 苦手 ${weak} ／ 未学習 ${DATA.length - learned - weak}`;
   }
 
   function renderList() {
@@ -6887,14 +6905,14 @@ function startWordFocusQuiz(wordText) {
         <div class="abr-row-main">
           <div class="abr-word">${escHtml(r.w.word)}</div>
           <div class="abr-meaning">${escHtml(r.w.meaning)}</div>
-          <div class="dict-src">${escHtml('Abceed単語・' + r.w.labels.join(' / '))}</div>
+          <div class="dict-src">${escHtml('abceed単語・' + r.w.labels.join(' / '))}</div>
         </div>
         <div class="abr-mark ${r.ok ? 'abr-mark-ok' : 'abr-mark-ng'}">${r.ok ? '○' : '×'}</div>
         <button class="speak-btn" type="button" data-text="${escHtml(r.w.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button>
         <button type="button" class="abr-help" data-help="${i}" aria-label="解説">${icon('help')}</button>
         <div class="abr-detail" hidden>
           ${wordDetailHtml({ word: r.w.word, meaning: r.w.meaning, ex: r.w.ex, ja: r.w.ja,
-            count: r.w.count, src: 'Abceed単語・' + r.w.labels.join(' / '), ownKey: ownKey(r.w),
+            count: r.w.count, src: 'abceed単語・' + r.w.labels.join(' / '), ownKey: ownKey(r.w),
             ownId: canOwn ? 'abceed-done-own-' + i : '' })}
         </div>
       </div>`;
@@ -7033,7 +7051,7 @@ function startWordFocusQuiz(wordText) {
     (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS) ? ABCEED_WORDS : []).forEach(w => items.push({
       word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
       markId: 'abceed:' + w.word.toLowerCase(),
-      src: 'Abceed単語・' + w.labels.join(' / '), kind: 'abceed', labels: w.labels, ownKey: 'abceed:' + w.word.toLowerCase() }));
+      src: 'abceed単語・' + w.labels.join(' / '), kind: 'abceed', labels: w.labels, ownKey: 'abceed:' + w.word.toLowerCase() }));
     myDictWords().filter(w => w && w.english).forEach(w => items.push({
       word: w.english, meaning: w.japanese || '', ex: w.example || '', ja: w.exampleJa || '',
       markId: 'mydict:' + w.english.trim().toLowerCase(),
@@ -7057,7 +7075,7 @@ function startWordFocusQuiz(wordText) {
     });
     return items.sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
   }
-  const RANGE_LABEL = { all: '全部まとめ', 'pv-idiom': '句動詞・熟語', 'abceed-all': 'Abceed単語' };
+  const RANGE_LABEL = { all: '全部まとめ', 'pv-idiom': '句動詞・熟語', 'abceed-all': 'abceed単語' };
   function inRange(it, rangeId) {
     if (rangeId === 'pv-idiom') return it.kind === 'pv' || it.kind === 'idiom';
     if (rangeId === 'abceed-all') return it.kind === 'abceed';
@@ -7157,7 +7175,7 @@ function startWordFocusQuiz(wordText) {
   render();
 })();
 
-// ===================== 辞書タブ：Abceed単語 =====================
+// ===================== 辞書タブ：abceed単語 =====================
 (function initDictAbceed() {
   const listEl = document.getElementById('dict-abceed-list');
   if (!listEl) return;
@@ -7170,11 +7188,11 @@ function startWordFocusQuiz(wordText) {
     if (q) items = items.filter(w =>
       w.word.toLowerCase().includes(q) || w.meaning.includes(q) || w.ex.toLowerCase().includes(q));
     document.getElementById('dict-abceed-count').textContent =
-      `Abceed単語 ${items.length}語` + (label !== 'all' ? `（${label}）` : '');
+      `abceed単語 ${items.length}語` + (label !== 'all' ? `（${label}）` : '');
     listEl.innerHTML = items.slice(0, shown).map(w => {
       const p = prog[w.word.toLowerCase()];
       const st = !p || (!p.ok && !p.ng) ? '' : (p.ok > p.ng ? 'status-ok' : 'status-ng');
-      const badges = '<span class="abceed-label-badge">Abceed</span>' +
+      const badges = '<span class="abceed-label-badge">abceed</span>' +
         w.labels.map(l => `<span class="abceed-label-badge">${escHtml(l)}</span>`).join('') +
         (w.count > 1 ? `<span class="abceed-label-badge">×${w.count}登録</span>` : '');
       return `<div class="word-item ${st}">
@@ -7211,7 +7229,7 @@ function startWordFocusQuiz(wordText) {
 // ===================== 学習トップ（Abceedアプリ風・全画面） =====================
 // 出題範囲を左右スワイプで切り替え、習得済/要復習/未学習のドーナツグラフと
 // 「未学習」「復習」ボタン、下部メニュー（クイズ/一覧/使い分け/判定）、右上3点メニューの学習設定を持つ。
-// 範囲: 句動詞 / 熟語・イディオム / Abceed単語（全部・ラベル別）/ MY辞書。
+// 範囲: 句動詞 / 熟語・イディオム / abceed単語（全部・ラベル別）/ MY辞書。
 // 判定基準:
 //   未学習 = 解答記録が無い語
 //   習得済 = 記録があり、直近が正解側（句動詞/熟語: 連続誤答0、Abceed/MY辞書: 正解数>誤答数）
@@ -7344,7 +7362,7 @@ function startWordFocusQuiz(wordText) {
       const k = w.word.toLowerCase(), p = prog[k];
       return {
         id: k, word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
-        sub: 'Abceed単語・' + w.labels.join(' / '), ownKey: 'abceed:' + k, streak: (p && p.streak) || 0,
+        sub: 'abceed単語・' + w.labels.join(' / '), ownKey: 'abceed:' + k, streak: (p && p.streak) || 0,
         status: !p || (!p.ok && !p.ng) ? 'new' : (p.ok > p.ng ? 'learned' : 'review'),
         wrongEver: !!(p && p.ng > 0),
         record(ok) {
@@ -7380,7 +7398,7 @@ function startWordFocusQuiz(wordText) {
       };
     });
   }
-  // 範囲は大きくまとめる: 全部（句動詞・熟語・Abceed単語・MY辞書）／Abceed単語（全部・ラベル別）
+  // 範囲は大きくまとめる: 全部（句動詞・熟語・abceed単語・MY辞書）／abceed単語（全部・ラベル別）
   function allItems() {
     const tag = (src, items) => items.map(it => Object.assign({}, it, { id: src + ':' + it.id }));
     return tag('pv', pvItems()).concat(tag('idiom', idiomItems()),
@@ -7390,11 +7408,11 @@ function startWordFocusQuiz(wordText) {
     const tag = (src, items) => items.map(it => Object.assign({}, it, { id: src + ':' + it.id }));
     return tag('pv', pvItems()).concat(tag('idiom', idiomItems()));
   }
-  // 出題範囲は3つだけ: 全部／句動詞・熟語／Abceed単語（ラベル別カテゴリーは出さない）
+  // 出題範囲は3つだけ: 全部／句動詞・熟語／abceed単語（ラベル別カテゴリーは出さない）
   const RANGES = [
     { id: 'all', name: '全部', items: allItems },
     { id: 'pv-idiom', name: '句動詞・熟語', items: pvIdiomItems },
-    { id: 'abceed-all', name: 'Abceed単語', items: () => abceedItems(null) },
+    { id: 'abceed-all', name: 'abceed単語', items: () => abceedItems(null) },
   ];
   let rangeIdx = 0; // 最初は全部
   let screen = 'home'; // home | list | settings | quiz | done
@@ -7728,7 +7746,10 @@ function startWordFocusQuiz(wordText) {
     else if (mode === 'word') q.textContent = it.word;
     else if (mode === 'ja') q.textContent = it.ja || it.meaning;
     else q.textContent = it.meaning;
-    $('st-q-sub').textContent = `${range().name}／${it.sub}`;
+    // 範囲名と出典が重なる時（abceed単語／abceed単語・日常 など）は出典だけ出す
+    { const rn = range().name;
+      $('st-q-sub').textContent =
+        (it.sub === rn || it.sub.startsWith(rn + '・')) ? it.sub : `${rn}／${it.sub}`; }
     { const n = wordStatsOf(it.ownKey).streak;
       $('st-q-streak').textContent = `連続正解 ${n}回` +
         (n >= OWN_SENT_MIN_REPS ? '・作文解放済み' : `・あと${OWN_SENT_MIN_REPS - n}回で作文解放`); }

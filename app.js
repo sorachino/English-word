@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '310'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '311'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -2427,6 +2427,9 @@ function speakWeb(text, forceName, onEnd) {
 }
 function speak(text, onEnd) {
   if (!text) { if (onEnd) onEnd(); return; }
+  // 前の読み上げ（Web/クラウドとも）を止めてから流す。出題ごとの自動読み上げで重ならないように
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (currentAudio) { try { currentAudio.pause(); } catch (e) {} currentAudio = null; }
   if (ttsConfigured()) {
     const cloudSel = localStorage.getItem('pv_cloud_voice_name');
     if (cloudSel === '__samantha__') { speakWeb(text, 'Samantha', onEnd); return; }
@@ -6887,6 +6890,9 @@ function startWordFocusQuiz(wordText) {
     $('abceed-own-btn').classList.remove('active');
     // 4回連続正解（わかる）した単語、または作文済みの単語に作文ボタンを出す
     $('abceed-own-btn').hidden = !(streakOf(w) >= OWN_SENT_MIN_REPS || ownSentFor(ownKey(w)));
+    // 出題したら自動で音声を流す（前みたいに）。形態に合わせて
+    // 例文→例文、単語→単語、例文訳/単語訳→英語の単語を読む（再生ボタンと同じ内容）
+    speak($('abceed-play-btn').dataset.text);
   }
 
   function answer(ok) {
@@ -7747,6 +7753,9 @@ function startWordFocusQuiz(wordText) {
     $('st-own-btn').classList.remove('active');
     $('st-own-btn').hidden = !(it.streak >= OWN_SENT_MIN_REPS || ownSentFor(it.ownKey));
     $('st-question-mark-btn').classList.toggle('on', isMarked(range().id, it.id));
+    // 出題したら自動で音声を流す（前みたいに）。形態に合わせて
+    // 例文→例文（無ければ単語）、単語→単語、例文訳/単語訳→英語の単語を読む（再生ボタンと同じ内容）
+    speak($('st-play-btn').dataset.text);
   }
   function answer(ok) {
     const it = current();

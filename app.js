@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '300'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '301'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -644,6 +644,80 @@ function ownSentViewInnerHtml(key) {
 function ownSentViewHtml(key) {
   if (!ownSentFor(key)) return '';
   return `<div class="own-sent-view" data-own-sent-view="${escAttr(key)}">${ownSentViewInnerHtml(key)}</div>`;
+}
+
+// ===================== 一覧・辞書・結果の展開詳細（共通） =====================
+// 押して開いた時に、データにある情報（意味・定義・ニュアンス・例文2つ・構文・注・語源・
+// CEFR/使用頻度・出典・自分の成績・作文の解放状況）を見出し付きで出す。
+function wordStatsOf(ownKey) {
+  let rec = null, srs = null, kind = 'pv';
+  if (ownKey.startsWith('abceed:')) { kind = 'abceed'; rec = loadJSON('abceed_progress', {})[ownKey.slice(7)]; }
+  else if (ownKey.startsWith('mydict:')) { kind = 'mydict'; rec = loadJSON('pv_study_progress', {})[ownKey.slice(7)]; }
+  else if (/^i\d+$/.test(ownKey)) { kind = 'idiom'; rec = loadJSON('pv_idiom_answered', {})[ownKey]; srs = loadJSON('pv_idiom_srs', {})[ownKey]; }
+  else { rec = loadJSON('pv_answered', {})[ownKey]; srs = loadSrs()[ownKey]; }
+  const ok = rec ? (rec.ok || 0) : 0;
+  const ng = rec ? (typeof rec.totalNg === 'number' ? rec.totalNg : (rec.ng || 0)) : 0;
+  const streak = srs ? (srs.reps || 0) : (rec ? (rec.streak || 0) : 0);
+  let status = 'new';
+  if (rec || srs) {
+    if (kind === 'pv' || kind === 'idiom') status = (rec && rec.ng > 0) ? 'review' : 'learned';
+    else status = ok > ng ? 'learned' : 'review';
+    if (!ok && !ng && !srs) status = 'new';
+  }
+  return { ok, ng, streak, status, lastAt: rec && rec.lastAt, dueDate: srs && srs.dueDate, interval: srs && srs.interval };
+}
+// d: {word, meaning, ex, ja, ex2, ja2, def, nuance, alt, noteRaw, etymology, illustration,
+//     freq, freqKind, freqNo, cefr, src, count, ownKey, ownId(作文欄のid、解放時のみ), markBtnHtml}
+function wordDetailHtml(d) {
+  const st = wordStatsOf(d.ownKey);
+  const statusLabel = { learned: '習得済', review: '要復習', new: '未学習' }[st.status];
+  const total = st.ok + st.ng;
+  const rate = total ? Math.round(st.ok / total * 100) : null;
+  const last = st.lastAt ? new Date(st.lastAt) : null;
+  const lastStr = last ? `${last.getFullYear()}/${last.getMonth() + 1}/${last.getDate()}` : '';
+  const speak = t => t ? ` <button class="speak-btn" type="button" data-text="${escAttr(t)}" aria-label="読み上げ">🔊</button>` : '';
+  const sec = (title, body) => body ? `<div class="wd-sec"><div class="wd-title">${title}</div>${body}</div>` : '';
+  const badges = [
+    (typeof freqBadgeHtml === 'function' && d.freq) ? freqBadgeHtml(d.freq, d.freqKind, d.freqNo, d.cefr) : '',
+    d.cefr && d.freqKind !== 'pv' ? `<span class="wd-badge">CEFR ${escHtml(d.cefr)}</span>` : '',
+    d.src ? `<span class="wd-badge">${escHtml(d.src)}</span>` : '',
+    d.count > 1 ? `<span class="wd-badge">Abceedに${d.count}回登録</span>` : '',
+  ].join('');
+  const exHtml = (ex, ja) => ex ? `<div class="wd-ex">${escHtml(ex)}${speak(ex)}</div>${ja ? `<div class="wd-ja">${escHtml(ja)}</div>` : ''}` : '';
+  const canOwn = st.streak >= OWN_SENT_MIN_REPS || ownSentFor(d.ownKey);
+  const ownHtml = ownSentViewHtml(d.ownKey)
+    + (canOwn && d.ownId ? `<div class="abr-own" id="${escAttr(d.ownId)}"></div>` : '')
+    + (!canOwn ? `<div class="wd-note">作文は${OWN_SENT_MIN_REPS}回連続正解で解放されます（いま${st.streak}回連続・あと${OWN_SENT_MIN_REPS - st.streak}回）</div>` : '');
+  const statsBody = `<div class="wd-stats">
+      <span class="wd-stat"><span class="st-status-dot" style="background:${{ learned: '#00bfa6', review: '#e53935', new: '#d8d8de' }[st.status]}"></span>${statusLabel}</span>
+      <span class="wd-stat">○ ${st.ok}回</span><span class="wd-stat">× ${st.ng}回</span>
+      ${rate !== null ? `<span class="wd-stat">正答率 ${rate}%</span>` : ''}
+      <span class="wd-stat">${st.streak}回連続正解</span>
+      ${lastStr ? `<span class="wd-stat">最後に解いた日 ${lastStr}</span>` : ''}
+      ${st.dueDate ? `<span class="wd-stat">次の復習 ${escHtml(st.dueDate.replace(/-/g, '/'))}</span>` : ''}
+    </div>`;
+  return `<div class="wd">
+    <div class="wd-head"><span class="wd-word">${escHtml(d.word)}</span>${speak(d.word)}${badges}${d.markBtnHtml || ''}</div>
+    ${sec('意味', `<div class="wd-meaning">${escHtml(d.meaning || '')}</div>` + (d.def ? `<div class="wd-def">${escHtml(d.def)}</div>` : ''))}
+    ${d.nuance ? sec('ニュアンス', `<div class="wd-text">💡 ${escHtml(d.nuance)}${d.alt ? `<div class="nuance-alt">🔁 ${escHtml(d.alt)}</div>` : ''}</div>`) : ''}
+    ${sec('例文', exHtml(d.ex, d.ja) + exHtml(d.ex2, d.ja2))}
+    ${(typeof structureHtml === 'function' && structureHtml(d.word, d.ex, d.ex2)) ? sec('構文', `<div class="wd-text">${structureHtml(d.word, d.ex, d.ex2)}</div>`) : ''}
+    ${(typeof noteHtml === 'function' && d.noteRaw) ? noteHtml(d.noteRaw, 'wd-note') : ''}
+    ${d.etymology ? `<div class="etym-box">${etymHtml(d.etymology, d.illustration)}</div>` : ''}
+    ${sec('あなたの成績', statsBody)}
+    ${sec('作文', ownHtml)}
+  </div>`;
+}
+// 展開した時に作文欄を描く（解放済みの語だけ。1回だけ）
+function renderDetailOwn(container, d) {
+  const ownEl = container && container.querySelector('.abr-own');
+  if (!ownEl || ownEl.dataset.rendered) return;
+  ownEl.dataset.rendered = '1';
+  const st = wordStatsOf(d.ownKey);
+  renderOwnSentence(ownEl.id, d.ownKey, d.word, text =>
+    text.toLowerCase().includes(d.word.toLowerCase().split(' ')[0])
+      ? '' : `「${d.word}」を使った文にしてください`,
+    Math.max(st.streak, OWN_SENT_MIN_REPS), d.meaning);
 }
 // 自分の例文の表示（解答後カード・辞書カード・通知バッジ）を今の内容にそろえる。
 // 辞書一覧は作り直さず、表示中の自分の例文の部分だけ書き換える（開いているカードを閉じないため）
@@ -6760,6 +6834,9 @@ function startWordFocusQuiz(wordText) {
     else if (mode === 'ja') q.textContent = w.ja;
     else q.textContent = w.meaning;
     $('abceed-q-sub').textContent = w.labels.join(' / ');
+    { const n = streakOf(w);
+      $('abceed-q-streak').textContent = `連続正解 ${n}回` +
+        (n >= OWN_SENT_MIN_REPS ? '・作文解放済み' : `・あと${OWN_SENT_MIN_REPS - n}回で作文解放`); }
     $('abceed-play-btn').dataset.text = mode === 'ja' || mode === 'meaning' ? w.word : (mode === 'word' ? w.word : w.ex);
     // 解説の中身（開くまでは隠す）
     $('abceed-reveal-word').textContent = w.word;
@@ -6812,10 +6889,9 @@ function startWordFocusQuiz(wordText) {
         <div class="abr-mark ${r.ok ? 'abr-mark-ok' : 'abr-mark-ng'}">${r.ok ? '○' : '×'}</div>
         <button type="button" class="abr-help" data-help="${i}" aria-label="解説">?</button>
         <div class="abr-detail" hidden>
-          <div class="abq-explain-ex">${highlightEx(r.w)} <button class="speak-btn" type="button" data-text="${escHtml(r.w.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>
-          <div class="abq-explain-ja">${escHtml(r.w.ja)}</div>
-          ${ownSentViewHtml(ownKey(r.w))}
-          ${canOwn ? `<div class="abr-own" id="abceed-done-own-${i}"></div>` : ''}
+          ${wordDetailHtml({ word: r.w.word, meaning: r.w.meaning, ex: r.w.ex, ja: r.w.ja,
+            count: r.w.count, src: 'Abceed単語・' + r.w.labels.join(' / '), ownKey: ownKey(r.w),
+            ownId: canOwn ? 'abceed-done-own-' + i : '' })}
         </div>
       </div>`;
     }).join('');
@@ -6827,14 +6903,7 @@ function startWordFocusQuiz(wordText) {
         detail.hidden = !detail.hidden;
         el.classList.toggle('open', !detail.hidden);
         if (!detail.hidden) {
-          const ownEl = el.querySelector('.abr-own');
-          if (ownEl && !ownEl.dataset.rendered) {
-            ownEl.dataset.rendered = '1';
-            renderOwnSentence(ownEl.id, ownKey(r.w), r.w.word, text =>
-              text.toLowerCase().includes(r.w.word.toLowerCase().split(' ')[0])
-                ? '' : `「${r.w.word}」を使った文にしてください`,
-              Math.max(streakOf(r.w), OWN_SENT_MIN_REPS), r.w.meaning);
-          }
+          renderDetailOwn(detail, { word: r.w.word, meaning: r.w.meaning, ownKey: ownKey(r.w) });
           detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       };
@@ -6950,15 +7019,22 @@ function startWordFocusQuiz(wordText) {
     const items = [];
     (typeof PV_DATA !== 'undefined' ? PV_DATA : []).forEach(w => items.push({
       word: baseForm(w.verb), meaning: w.meaning || '', ex: w.ex1 || '', ja: w.ja1 || '',
+      ex2: w.ex2 || '', ja2: w.ja2 || '', def: w.def || '', nuance: w.nuance || '', alt: w.alt || '',
+      noteRaw: w, etymology: w.etymology || '', illustration: w.illustration,
+      freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr, markId: 'pv:' + wordKey(w),
       src: '句動詞', ownKey: wordKey(w) }));
     (typeof IDIOM_DATA !== 'undefined' && Array.isArray(IDIOM_DATA) ? IDIOM_DATA : []).forEach(it => items.push({
       word: it.phrase, meaning: it.meaning || '', ex: it.ex || '', ja: it.ja || '',
+      nuance: it.nuance || '', etymology: it.etymology || '',
+      freq: it.freq, freqKind: 'id', freqNo: it.no, cefr: it.cefr, markId: 'idiom:' + idiomKey(it),
       src: it.categoryLabel || '熟語', ownKey: idiomKey(it) }));
     (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS) ? ABCEED_WORDS : []).forEach(w => items.push({
-      word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja,
+      word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
+      markId: 'abceed:' + w.word.toLowerCase(),
       src: 'Abceed単語・' + w.labels.join(' / '), ownKey: 'abceed:' + w.word.toLowerCase() }));
     myDictWords().filter(w => w && w.english).forEach(w => items.push({
       word: w.english, meaning: w.japanese || '', ex: w.example || '', ja: w.exampleJa || '',
+      markId: 'mydict:' + w.english.trim().toLowerCase(),
       src: 'MY辞書', ownKey: 'mydict:' + w.english.trim().toLowerCase() }));
     // 習得状態（右側アイコン用）: 句動詞/熟語は解答記録、Abceed/MY辞書は進捗から
     const pvAns = loadJSON(LS_ANSWERED, {}), idAns = loadJSON(LS_IDIOM_ANSWERED, {});
@@ -6991,16 +7067,28 @@ function startWordFocusQuiz(wordText) {
         ${statusIcon[it.status]}
         <button class="speak-btn" type="button" data-text="${escHtml(it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button>
         <div class="wi-detail">
-          ${it.ex ? `<div class="ex">${escHtml(it.ex)} <button class="speak-btn" type="button" data-text="${escHtml(it.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>` : ''}
-          ${it.ja ? `<div class="ja">${escHtml(it.ja)}</div>` : ''}
-          ${ownSentViewHtml(it.ownKey)}
+          ${wordDetailHtml(Object.assign({}, it, { ownId: 'dict-own-' + i,
+            markBtnHtml: `<button type="button" class="wd-mark-btn${loadJSON('pv_study_question_marks', {})['all:' + it.markId] ? ' on' : ''}" data-dict-mark="${i}" aria-label="?をつける">?${loadJSON('pv_study_question_marks', {})['all:' + it.markId] ? '付き' : 'をつける'}</button>` }))}
         </div>
       </div>`).join('') || '<div class="empty-note">該当する単語がありません</div>';
     document.getElementById('dict-all-more-btn').hidden = items.length <= shown;
-    listEl.querySelectorAll('.word-item').forEach(el => {
+    listEl.querySelectorAll('.word-item').forEach((el, i) => {
+      const it = items[i];
       el.addEventListener('click', e => {
-        if (e.target.closest('.speak-btn') || e.target.closest('[data-own-judge-key]')) return;
+        if (e.target.closest('.speak-btn') || e.target.closest('[data-own-judge-key]') ||
+            e.target.closest('.abr-own') || e.target.closest('.wi-freq-tap') ||
+            e.target.closest('.note-sense')) return;
+        const markBtn = e.target.closest('[data-dict-mark]');
+        if (markBtn) {
+          const m = loadJSON('pv_study_question_marks', {}), k = 'all:' + it.markId;
+          if (m[k]) delete m[k]; else m[k] = true;
+          saveJSON('pv_study_question_marks', m);
+          markBtn.classList.toggle('on', !!m[k]);
+          markBtn.textContent = m[k] ? '?付き' : '?をつける';
+          return;
+        }
         el.classList.toggle('open');
+        if (el.classList.contains('open')) renderDetailOwn(el, it);
       });
     });
   }
@@ -7150,6 +7238,9 @@ function startWordFocusQuiz(wordText) {
       const key = wordKey(w), rec = answered[key];
       return {
         id: key, word: baseForm(w.verb), meaning: w.meaning || '', ex: w.ex1 || '', ja: w.ja1 || '',
+        ex2: w.ex2 || '', ja2: w.ja2 || '', def: w.def || '', nuance: w.nuance || '', alt: w.alt || '',
+        noteRaw: w, etymology: w.etymology || '', illustration: w.illustration,
+        freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr,
         sub: '句動詞', ownKey: key, streak: (srs[key] && srs[key].reps) || 0,
         status: !rec && !srs[key] ? 'new' : (rec && rec.ng > 0 ? 'review' : 'learned'),
         wrongEver: !!(rec && (rec.totalNg || 0) > 0),
@@ -7171,6 +7262,8 @@ function startWordFocusQuiz(wordText) {
       const key = idiomKey(it), rec = answered[key];
       return {
         id: key, word: it.phrase, meaning: it.meaning || '', ex: it.ex || '', ja: it.ja || '',
+        nuance: it.nuance || '', etymology: it.etymology || '',
+        freq: it.freq, freqKind: 'id', freqNo: it.no, cefr: it.cefr,
         sub: it.categoryLabel || '熟語', ownKey: key, streak: (srs[key] && srs[key].reps) || 0,
         status: !rec && !srs[key] ? 'new' : (rec && rec.ng > 0 ? 'review' : 'learned'),
         wrongEver: !!(rec && (rec.totalNg || 0) > 0),
@@ -7190,8 +7283,8 @@ function startWordFocusQuiz(wordText) {
     return data.filter(w => !label || w.labels.includes(label)).map(w => {
       const k = w.word.toLowerCase(), p = prog[k];
       return {
-        id: k, word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja,
-        sub: w.labels.join(' / '), ownKey: 'abceed:' + k, streak: (p && p.streak) || 0,
+        id: k, word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
+        sub: 'Abceed単語・' + w.labels.join(' / '), ownKey: 'abceed:' + k, streak: (p && p.streak) || 0,
         status: !p || (!p.ok && !p.ng) ? 'new' : (p.ok > p.ng ? 'learned' : 'review'),
         wrongEver: !!(p && p.ng > 0),
         record(ok) {
@@ -7401,6 +7494,8 @@ function startWordFocusQuiz(wordText) {
   }
 
   // ---- 一覧 ----
+  const detailOf = (it, ownId, markBtnHtml) => Object.assign({}, it, {
+    src: it.sub, ownId, markBtnHtml });
   function renderList() {
     const q = ($('st-search').value || '').trim().toLowerCase();
     let items = range().items();
@@ -7416,9 +7511,8 @@ function startWordFocusQuiz(wordText) {
         </div>
         <button type="button" class="st-mark-btn${isMarked(range().id, it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">?</button>
         <div class="abr-detail" hidden>
-          ${it.ex ? `<div class="abq-explain-ex">${escHtml(it.ex)} <button class="speak-btn" type="button" data-text="${escHtml(it.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>` : ''}
-          ${it.ja ? `<div class="abq-explain-ja">${escHtml(it.ja)}</div>` : ''}
-          ${ownSentViewHtml(it.ownKey)}
+          ${wordDetailHtml(detailOf(it, 'st-list-own-' + i,
+            `<button type="button" class="wd-mark-btn${isMarked(range().id, it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">?${isMarked(range().id, it.id) ? '付き' : 'をつける'}</button>`))}
         </div>
       </div>`).join('') || '<div class="abr-row">該当する単語がありません</div>';
     $('st-list-more-btn').hidden = items.length <= listShown;
@@ -7428,12 +7522,17 @@ function startWordFocusQuiz(wordText) {
         if (e.target.closest('.speak-btn') || e.target.closest('[data-own-judge-key]')) return;
         const markBtn = e.target.closest('[data-mark]');
         if (markBtn) {
-          markBtn.classList.toggle('on', toggleMark(range().id, it.id));
+          const on = toggleMark(range().id, it.id);
+          el.querySelectorAll('[data-mark]').forEach(b => {
+            b.classList.toggle('on', on);
+            if (b.classList.contains('wd-mark-btn')) b.textContent = on ? '?付き' : '?をつける';
+          });
           return;
         }
         const d = el.querySelector('.abr-detail');
         d.hidden = !d.hidden;
         el.classList.toggle('open', !d.hidden);
+        if (!d.hidden) renderDetailOwn(d, it);
       });
     });
   }
@@ -7536,6 +7635,9 @@ function startWordFocusQuiz(wordText) {
     else if (mode === 'ja') q.textContent = it.ja || it.meaning;
     else q.textContent = it.meaning;
     $('st-q-sub').textContent = `${range().name}／${it.sub}`;
+    { const n = wordStatsOf(it.ownKey).streak;
+      $('st-q-streak').textContent = `連続正解 ${n}回` +
+        (n >= OWN_SENT_MIN_REPS ? '・作文解放済み' : `・あと${OWN_SENT_MIN_REPS - n}回で作文解放`); }
     $('st-play-btn').dataset.text = (mode === 'ex' && it.ex) ? it.ex : it.word;
     $('st-reveal-word').textContent = it.word;
     $('st-reveal-speak').dataset.text = it.word;
@@ -7586,10 +7688,8 @@ function startWordFocusQuiz(wordText) {
         <div class="abr-mark ${r.ok ? 'abr-mark-ok' : 'abr-mark-ng'}">${r.ok ? '○' : '×'}</div>
         <button type="button" class="abr-help${isMarked(range().id, r.it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">?</button>
         <div class="abr-detail" hidden>
-          ${r.it.ex ? `<div class="abq-explain-ex">${highlightEx(r.it)} <button class="speak-btn" type="button" data-text="${escHtml(r.it.ex).replace(/"/g, '&quot;')}" aria-label="読み上げ">🔊</button></div>` : ''}
-          ${r.it.ja ? `<div class="abq-explain-ja">${escHtml(r.it.ja)}</div>` : ''}
-          ${ownSentViewHtml(r.it.ownKey)}
-          ${canOwn ? `<div class="abr-own" id="st-done-own-${i}"></div>` : ''}
+          ${wordDetailHtml(detailOf(r.it, canOwn ? 'st-done-own-' + i : '',
+            `<button type="button" class="wd-mark-btn${isMarked(range().id, r.it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">?${isMarked(range().id, r.it.id) ? '付き' : 'をつける'}</button>`))}
         </div>
       </div>`;
     }).join('');
@@ -7600,22 +7700,17 @@ function startWordFocusQuiz(wordText) {
             e.target.closest('.abr-own')) return;
         const markBtn = e.target.closest('[data-mark]');
         if (markBtn) {
-          markBtn.classList.toggle('on', toggleMark(range().id, r.it.id));
+          const on = toggleMark(range().id, r.it.id);
+          el.querySelectorAll('[data-mark]').forEach(b => {
+            b.classList.toggle('on', on);
+            if (b.classList.contains('wd-mark-btn')) b.textContent = on ? '?付き' : '?をつける';
+          });
           return;
         }
         const d = el.querySelector('.abr-detail');
         d.hidden = !d.hidden;
         el.classList.toggle('open', !d.hidden);
-        if (!d.hidden) {
-          const ownEl = el.querySelector('.abr-own');
-          if (ownEl && !ownEl.dataset.rendered) {
-            ownEl.dataset.rendered = '1';
-            renderOwnSentence(ownEl.id, r.it.ownKey, r.it.word, text =>
-              text.toLowerCase().includes(r.it.word.toLowerCase().split(' ')[0])
-                ? '' : `「${r.it.word}」を使った文にしてください`,
-              Math.max(r.it.streak, OWN_SENT_MIN_REPS), r.it.meaning);
-          }
-        }
+        if (!d.hidden) renderDetailOwn(d, r.it);
       });
     });
     $('st-done-list').scrollTop = 0;

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#16233B">
-<meta name="build-version" content="293">
+<meta name="build-version" content="294">
 <title>句動詞ノート — Phrasal Verbs</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -67,6 +67,7 @@
   <!-- ============ クイズ ============ -->
   <section class="view active" id="view-quiz">
     <div class="quiz-setup card" id="quiz-setup">
+      <button type="button" class="btn-primary btn-block study-top-open">📊 学習トップ（範囲を選んで学習）</button>
       <div class="setup-row">
         <label>出題内容</label>
         <div class="chip-group" id="quiz-content-group">
@@ -706,6 +707,7 @@
   <!-- ============ ABceed MY単語 ============ -->
   <section class="view" id="view-abceed">
     <div class="card quiz-setup">
+      <button type="button" class="btn-primary btn-block study-top-open">📊 学習トップ（範囲を選んで学習）</button>
       <div class="setup-row">
         <label>ラベル</label>
         <div class="chip-group abceed-chip-wrap" id="abceed-label-group">
@@ -883,6 +885,118 @@
 </div>
 
 
+
+<!-- ============ 学習トップ（全画面） ============ -->
+<div id="study-top" hidden>
+  <div class="st-top">
+    <button type="button" class="abq-close" id="st-close-btn" aria-label="閉じる">✕</button>
+    <div class="abq-title" id="st-title">学習トップ</div>
+    <button type="button" class="abq-close st-menu-btn" id="st-menu-btn" aria-label="学習設定">…</button>
+  </div>
+
+  <div id="st-home">
+    <div class="st-range-row">
+      <button type="button" class="st-arrow" id="st-prev-btn" aria-label="前の範囲">‹</button>
+      <div class="st-range-name" id="st-range-name"></div>
+      <button type="button" class="st-arrow" id="st-next-btn" aria-label="次の範囲">›</button>
+    </div>
+    <div class="st-swipe-hint">← 左右スワイプで出題範囲を切り替え →</div>
+    <div class="st-donut-wrap" id="st-donut"></div>
+    <div class="st-counts">
+      <div class="st-count"><div class="st-count-num" id="st-num-learned">0問</div><div class="st-count-label"><span class="st-dot st-dot-learned"></span>習得済</div></div>
+      <div class="st-count"><div class="st-count-num" id="st-num-review">0問</div><div class="st-count-label"><span class="st-dot st-dot-review"></span>要復習</div></div>
+      <div class="st-count"><div class="st-count-num" id="st-num-new">0問</div><div class="st-count-label"><span class="st-dot st-dot-new"></span>未学習</div></div>
+    </div>
+    <div class="st-start-row">
+      <button type="button" class="st-start-btn" id="st-start-new-btn">未学習 0問</button>
+      <button type="button" class="st-start-btn" id="st-start-review-btn">復習 0問</button>
+    </div>
+  </div>
+
+  <div id="st-list" hidden>
+    <div class="list-controls"><input type="search" id="st-search" placeholder="単語・意味で検索"></div>
+    <div class="abceed-list-count" id="st-list-count"></div>
+    <div class="abr-list st-list-box" id="st-list-box"></div>
+    <button type="button" class="btn-ghost btn-block" id="st-list-more-btn" hidden>もっと表示</button>
+    <button type="button" class="st-start-btn st-list-start" id="st-list-start-btn">この範囲で学習を始める</button>
+  </div>
+
+  <div id="st-settings" hidden>
+    <div class="st-set-head">
+      <span class="st-set-title">復習条件</span>
+      <button type="button" class="btn-ghost" id="st-reset-btn">リセット</button>
+    </div>
+    <div id="st-review-conds"></div>
+    <div class="st-set-row">
+      <span class="st-set-label">1回の学習問題数</span>
+      <span class="st-stepper">
+        <button type="button" id="st-count-minus" aria-label="減らす">−</button>
+        <span class="st-count-val"><span id="st-count-val">10</span>問</span>
+        <button type="button" id="st-count-plus" aria-label="増やす">＋</button>
+      </span>
+    </div>
+    <div class="st-set-title">未学習の学習方法</div>
+    <div id="st-method-new"></div>
+    <div class="st-set-title">復習の学習方法</div>
+    <div id="st-method-review"></div>
+    <div class="st-set-title">一覧画面からの学習方法</div>
+    <div id="st-method-list"></div>
+    <button type="button" class="st-start-btn st-set-done" id="st-settings-done-btn">設定完了</button>
+  </div>
+
+  <div id="st-quiz" hidden>
+    <div class="abq-modes" id="st-mode-group">
+      <button type="button" class="abq-mode active" data-mode="ex">例文</button>
+      <button type="button" class="abq-mode" data-mode="word">単語</button>
+      <button type="button" class="abq-mode" data-mode="ja">例文訳</button>
+      <button type="button" class="abq-mode" data-mode="meaning">単語訳</button>
+    </div>
+    <div class="abq-progress st-quiz-progress"><span id="st-q-idx">1</span> / <span id="st-q-total">10</span></div>
+    <div class="abq-main" id="st-question"></div>
+    <div class="abq-sub" id="st-q-sub"></div>
+    <div class="abq-explain" id="st-explain" hidden>
+      <div class="abq-explain-head">
+        <span class="abq-explain-word" id="st-reveal-word"></span>
+        <button class="speak-btn" id="st-reveal-speak" type="button" aria-label="読み上げ">🔊</button>
+      </div>
+      <div class="abq-explain-meaning" id="st-reveal-meaning"></div>
+      <div class="reveal-sentence-row">
+        <div class="abq-explain-ex" id="st-reveal-ex"></div>
+        <button class="speak-btn" id="st-reveal-ex-speak" type="button" aria-label="読み上げ">🔊</button>
+      </div>
+      <div class="abq-explain-ja" id="st-reveal-ja"></div>
+      <div id="st-own-view"></div>
+    </div>
+    <div class="abq-own" id="st-own" hidden></div>
+    <div class="abq-rounds">
+      <button type="button" class="abq-round" id="st-own-btn" hidden>作文</button>
+      <button type="button" class="abq-round" id="st-question-mark-btn" aria-label="?をつける">?</button>
+      <button type="button" class="abq-round" id="st-explain-btn">解説</button>
+      <button type="button" class="abq-round abq-play speak-btn" id="st-play-btn" aria-label="読み上げ">▶</button>
+    </div>
+    <div class="abq-answers">
+      <button type="button" class="abq-ng" id="st-ng-btn">わからない</button>
+      <button type="button" class="abq-ok" id="st-ok-btn">わかる</button>
+    </div>
+  </div>
+
+  <div id="st-done" hidden>
+    <div class="abr-heading">問題一覧</div>
+    <div class="abr-list" id="st-done-list"></div>
+    <div class="abr-actions">
+      <button type="button" class="abr-btn" id="st-again-btn">もう一度</button>
+      <button type="button" class="abr-btn abr-btn-check" id="st-check-btn">確認テスト</button>
+      <button type="button" class="abr-btn" id="st-next-set-btn">次へ</button>
+    </div>
+  </div>
+
+  <nav class="st-bottom" id="st-bottom">
+    <button type="button" class="st-bottom-btn active" data-menu="home"><span class="st-bottom-icon">✓✓</span>習得</button>
+    <button type="button" class="st-bottom-btn" data-menu="list"><span class="st-bottom-icon">☰</span>一覧</button>
+    <button type="button" class="st-bottom-btn" data-menu="review"><span class="st-bottom-icon">↻</span>総復習</button>
+  </nav>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -900,7 +1014,7 @@
 <script src="pv-chunks.js?v=17"></script>
 <script src="my-chunks.js?v=5"></script>
 <script src="abceed-words.js?v=1"></script>
-<script src="app.js?v=292"></script>
+<script src="app.js?v=294"></script>
 <div class="freq-pop" id="freq-pop" hidden>
   <div class="freq-pop-backdrop"></div>
   <div class="freq-pop-card" role="dialog" aria-modal="true">

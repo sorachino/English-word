@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '329'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '330'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -880,6 +880,12 @@ function posBadgesHtml(word, meaning, hint) {
   if (/(ize|ise|ify)$/.test(first)) return badge(['動']);
   return '';
 }
+// abceed単語のCEFRレベル（cefr-data.js）。est=trueは推定（公式レベルではない）
+function cefrOf(word) {
+  if (typeof CEFR_DATA === 'undefined') return null;
+  const e = CEFR_DATA[String(word || '').toLowerCase().trim()];
+  return e ? { lv: e[0], est: !e[1] } : null;
+}
 function meaningWithPosHtml(word, meaning, hint) {
   return posBadgesHtml(word, meaning, hint) + escHtml(meaning || '');
 }
@@ -897,7 +903,7 @@ function wordDetailHtml(d) {
   const sec = (title, body) => body ? `<div class="wd-sec"><div class="wd-title">${title}</div>${body}</div>` : '';
   const badges = [
     (typeof freqBadgeHtml === 'function' && d.freq) ? freqBadgeHtml(d.freq, d.freqKind, d.freqNo, d.cefr) : '',
-    d.cefr && d.freqKind !== 'pv' ? `<span class="wd-badge">CEFR ${escHtml(d.cefr)}</span>` : '',
+    d.cefr && d.freqKind !== 'pv' ? `<span class="wd-badge">CEFR ${escHtml(d.cefr)}${d.cefrEst ? '（推定）' : ''}</span>` : '',
     d.count > 1 ? `<span class="wd-badge">abceedに${d.count}回登録</span>` : '',
   ].join('');
   const exHtml = (ex, ja) => ex ? `<div class="wd-ex-box"><div class="wd-ex">${highlightExampleHtml(d.word, ex)}${speak(ex)}</div>${ja ? `<div class="wd-ja">${escHtml(ja)}</div>` : ''}</div>` : '';
@@ -7151,6 +7157,7 @@ function startWordFocusQuiz(wordText) {
       src: it.categoryLabel || '熟語', kind: 'idiom', ownKey: idiomKey(it) }));
     (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS) ? ABCEED_WORDS : []).forEach(w => items.push({
       word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
+      cefr: (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est,
       markId: 'abceed:' + w.word.toLowerCase(),
       src: 'abceed単語・' + w.labels.join(' / '), kind: 'abceed', labels: w.labels, ownKey: 'abceed:' + w.word.toLowerCase() }));
     myDictWords().filter(w => w && w.english).forEach(w => items.push({
@@ -7364,6 +7371,10 @@ function startWordFocusQuiz(wordText) {
   // 出題内容は学習トップのスワイプ（出題範囲）で決めるので、設定項目には置かない
   // 保存先は従来のlocalStorageキーをそのまま使い、隠したクイズタブ側コントロールも合わせて更新する
   const quizFreqVal = () => localStorage.getItem('pv_quiz_freq') || 'all';
+  // 使用頻度フィルタ: freqが無い語（abceed単語）はCEFR帯（A1〜A2/B1〜B2/C1〜C2）で判定
+  const freqMatch = (it, fq) => fq === 'all' || it.freq === fq ||
+    (!it.freq && it.cefr && ({ high: ['A1', 'A2'], mid: ['B1', 'B2'], low: ['C1', 'C2'] }[fq] || []).includes(it.cefr)) ||
+    (!it.freq && !it.cefr);
   const quizParticleVal = () => localStorage.getItem('pv_quiz_particle') || 'all';
   const quizModeVal = () => { const v = localStorage.getItem('pv_quiz_mode') || 'normal'; return (v === 'matching' || v === 'listening') ? 'normal' : v; };
   function clickChip(sel) { const el = document.querySelector(sel); if (el) el.click(); }
@@ -7463,6 +7474,7 @@ function startWordFocusQuiz(wordText) {
       const k = w.word.toLowerCase(), p = prog[k];
       return {
         id: k, word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
+        cefr: (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est,
         sub: 'abceed単語・' + w.labels.join(' / '), ownKey: 'abceed:' + k, streak: (p && p.streak) || 0,
         status: !p || (!p.ok && !p.ng) ? 'new' : (p.ok > p.ng ? 'learned' : 'review'),
         wrongEver: !!(p && p.ng > 0),
@@ -7809,7 +7821,7 @@ function startWordFocusQuiz(wordText) {
       : reviewPool(items)).filter(it => !doneSet.has(it));
     const fq = quizFreqVal(), pt = quizParticleVal();
     const filtered = pool.filter(it =>
-      (fq === 'all' || !it.freq || it.freq === fq) &&
+      freqMatch(it, fq) &&
       (pt === 'all' || !it.particle || it.particle === pt));
     return filtered.length ? filtered : pool;
   }
@@ -7845,7 +7857,7 @@ function startWordFocusQuiz(wordText) {
     // 絞り込みで空になる場合は絞り込みなしで出題する
     const fq = quizFreqVal(), pt = quizParticleVal();
     const filtered = pool.filter(it =>
-      (fq === 'all' || !it.freq || it.freq === fq) &&
+      freqMatch(it, fq) &&
       (pt === 'all' || !it.particle || it.particle === pt));
     startQuiz(pick(filtered.length ? filtered : pool, s.count), kind, 'sort-quiz');
   }

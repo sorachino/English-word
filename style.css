@@ -1078,3 +1078,23 @@ select{border:1px solid #d8d8de; border-radius:10px; color:#1c1c1e; background:#
 .app-settings-btn{width:42px; height:42px; font-size:18px;}
 #st-settings .lb-nickname-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 2px; border-bottom:1px solid #f0f0f3; font-size:16px; color:#1c1c1e;}
 #st-settings .card{border:1px solid #ececf1; border-radius:16px; margin-top:14px;}
+
+/* 展開詳細（共通）・クイズの連続正解表示 */
+.abq-streak{display:inline-block; margin-top:8px; padding:4px 12px; border-radius:999px;
+  background:#eef7f4; color:#00876f; font-size:14px; font-weight:700;}
+.wd{font-size:16px; color:#1c1c1e; line-height:1.55;}
+.wd-head{display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;}
+.wd-word{font-size:24px; font-weight:800;}
+.wd-badge{background:#f2f2f5; color:#55555e; border-radius:999px; padding:3px 10px; font-size:13px; font-weight:700;}
+.wd-mark-btn{margin-left:auto; border:1.5px solid #d8d8de; background:#fff; color:#8a8a93;
+  border-radius:999px; padding:5px 14px; font-size:14px; font-weight:700; cursor:pointer;}
+.wd-mark-btn.on{border-color:#c86dd7; color:#c86dd7; background:#faf0fc;}
+.wd-sec{margin-top:14px;}
+.wd-title{font-size:13px; font-weight:800; color:#8a8a93; letter-spacing:.08em; margin-bottom:5px;}
+.wd-meaning{font-size:19px; font-weight:700;}
+.wd-def,.wd-text{font-size:16px; color:#33333a;}
+.wd-ex{font-size:18px; font-weight:700; line-height:1.45; margin-top:4px;}
+.wd-ja{font-size:15px; color:#55555e; margin:3px 0 8px;}
+.wd-note{font-size:14px; color:#8a8a93; margin-top:10px; line-height:1.5;}
+.wd-stats{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:15px; font-weight:700; color:#33333a;}
+.wd .etym-box{margin-top:14px;}

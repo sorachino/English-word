@@ -1187,9 +1187,12 @@ main{font-size:17px;}
 .dict-progress-scale{position:relative; height:22px; margin-top:4px;}
 .dict-progress-scale span{position:absolute; transform:translateX(-50%); font-size:15px; color:#8a8a93;}
 .dict-progress-actions{display:flex; gap:19px; margin-top:14px;}
-.dict-progress-btn{flex:1; height:46px; border-radius:8px; background:#fff; color:#1c1c1e;
-  border:1.5px solid #1c1c1e; font-size:17px; font-weight:700; cursor:pointer; padding:0 6px;}
-.dict-progress-btn:disabled{border-color:#d8d8de; color:#b9b9c2; cursor:default;}
+/* 学習トップの未学習/復習ボタン（.st-start-btn）と同じ見せ方。
+   0問のdisabledでもグレーの塗りで常に見えるようにする（白地＋薄グレー文字だと見えない） */
+.dict-progress-btn{flex:1; height:46px; border-radius:8px; background:#1c1c1e; color:#fff;
+  border:none; font-size:18px; font-weight:700; cursor:pointer; padding:0 6px; opacity:1;}
+.dict-progress-btn:disabled{background:#d8d8de; color:#8a8a93; -webkit-text-fill-color:#8a8a93;
+  opacity:1; cursor:default;}
 .dict-progress-btn:active{transform:scale(.98);}
 
 /* build 303: 辞書・一覧・結果の解説展開を見やすく（成績＝マルバツ等を上部に大きく） */

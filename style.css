@@ -1547,3 +1547,7 @@ button .ic{display:block; margin:0 auto;}
   align-items:center; justify-content:center; line-height:1;}
 .abr-row .speak-btn,.abr-row .abr-help{width:44px; height:44px; flex:none;
   display:inline-flex; align-items:center; justify-content:center; padding:0;}
+
+/* build 333追加: 結果一覧の○×/音声/?を行の高さに依らず単語の行に固定 */
+.abr-row{align-items:flex-start;}
+.abr-row .abr-mark,.abr-row .speak-btn,.abr-row .abr-help{position:relative; top:-9px;}

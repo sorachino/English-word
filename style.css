@@ -1424,3 +1424,69 @@ button .ic{display:block; margin:0 auto;}
 /* build 324追加: 全画面ヘッダー統一（右側は…ボタンの左・炎ピルが右端で位置固定） */
 .app-topbar .head-right,.st-top .head-right{gap:8px;}
 .app-settings-btn{width:46px; height:46px; border:1px solid #e3e3e8; background:#fff;}
+
+/* build 327追加: クイズ終了後のスコア画面（ドーナツ→次へ→学習結果） */
+.score-screen{display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:calc(100dvh - 220px); padding:24px 16px 32px; box-sizing:border-box;}
+.score-donut{display:flex; justify-content:center; margin:auto 0;}
+.score-donut-svg{width:min(72vw,300px); height:min(72vw,300px);}
+.score-donut-num{font-size:34px; font-weight:700; fill:#1c1c1e;}
+.score-next-btn{width:100%; max-width:520px; height:56px; margin-top:auto; border:none; border-radius:12px;
+  background:#e53935; color:#fff; font-size:18px; font-weight:700; cursor:pointer;}
+.score-next-btn:active{opacity:.85;}
+
+/* build 328追加: abceed実画面に寄せる（スコア画面・終了・確認テスト4択） */
+.score-next-btn{background:#333338;}
+.score-msg{font-size:28px; font-weight:800; color:#1c1c1e; margin-top:18px; text-align:center;}
+.score-donut-num{font-size:44px;}
+.score-donut-den{font-size:24px; fill:#55555e;}
+.score-screen{position:relative; overflow:hidden;}
+.confetti{position:absolute; inset:0; pointer-events:none; overflow:hidden;}
+.confetti span{position:absolute; top:-12px; width:8px; height:14px; border-radius:2px; opacity:0;
+  animation:confetti-fall 2.6s ease-in forwards;}
+@keyframes confetti-fall{0%{opacity:1; transform:translateY(0) rotate(0deg);}
+  100%{opacity:0; transform:translateY(90vh) rotate(540deg);}}
+.end-btn{border:none; background:none; color:#e53935; font-size:17px; font-weight:700;
+  padding:10px 4px; cursor:pointer; flex:none;}
+.check-screen{padding:16px; box-sizing:border-box;}
+.check-head{display:flex; justify-content:space-between; font-size:17px; color:#55555e; margin-bottom:24px;}
+.check-timer{font-variant-numeric:tabular-nums;}
+.check-word{font-size:32px; font-weight:800; color:#1c1c1e; text-align:center; margin:24px 0 36px; overflow-wrap:anywhere;}
+.check-choices{display:flex; flex-direction:column; gap:12px; max-width:520px; margin:0 auto;}
+.check-choice{min-height:56px; padding:12px 16px; border:1.5px solid #d8d8de; border-radius:12px;
+  background:#fff; font-size:17px; font-weight:600; color:#1c1c1e; cursor:pointer; text-align:left;}
+.check-choice.correct{border-color:#00bfa6; background:#e0f7f3;}
+.check-choice.wrong{border-color:#e53935; background:#fdecea;}
+
+/* build 329追加: 判定の振り返りを他画面（白基調・abceed風）と揃える */
+#own-judge-list-pop{padding-left:16px; padding-right:16px;}
+.judge-head{display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding-bottom:12px; border-bottom:1px solid #ececf1; margin-bottom:14px;}
+#own-judge-list-pop .freq-pop-title{font-size:20px; font-weight:700; text-align:left; margin:0;}
+.own-judge-list-toggle{margin:0; min-height:40px;}
+.own-judge-list-body{margin-bottom:0;}
+.own-judge-list-item{border:1px solid #ececf1; border-radius:16px; background:#fff;
+  padding:16px; margin-bottom:12px;}
+.own-judge-list-item:first-child{padding-top:16px;}
+.own-judge-list-phrase{font-size:20px; font-weight:700;}
+.own-judge-meaning{font-size:15px; color:#8a8a93;}
+.own-judge-list-new{background:#e53935; border-radius:999px; padding:3px 10px; font-size:12px;}
+.own-judge-list-done{background:#eef7f4; color:#00876f; border-radius:999px; padding:3px 10px; font-size:12px;}
+.own-judge-label{font-size:13px; font-weight:700; color:#8a8a93; margin:14px 0 4px;}
+.own-judge-text{font-size:17px; line-height:1.55;}
+.own-judge-fixed{padding:12px 14px; border-radius:12px;}
+.own-judge-result{font-size:16px; font-weight:800; margin-top:14px;}
+.own-judge-result.ok{color:#00876f;}
+.own-judge-result.fix{color:#e53935;}
+.own-judge-comment{font-size:15px; line-height:1.65; color:#55555e; margin-top:10px;}
+.own-judge-list-adopt,.own-judge-adopt{min-height:52px; border-radius:12px; font-size:17px; margin-top:14px;}
+.own-judge-rejudge{margin-top:14px;}
+.own-judge-rejudge-input{padding:12px; border-radius:12px; background:#f7f7f9;}
+.own-judge-rejudge-btn{min-height:44px; padding:8px 18px; font-size:15px; margin-top:10px;}
+.own-judge-list-empty{font-size:15px; color:#8a8a93; text-align:center; padding:32px 0;}
+/* 個別の判定ポップアップも同じトーンに */
+.own-judge-pop .freq-pop-card{background:#fff; border-radius:20px; padding:20px 16px;
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;}
+.own-judge-pop .freq-pop-title{font-size:20px; font-weight:700; color:#1c1c1e; text-align:left;}
+.own-judge-pop .freq-pop-close{width:100%; min-height:52px; border-radius:12px;
+  background:#333338; color:#fff; font-size:17px; font-weight:700;}

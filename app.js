@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '326'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '330'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -67,6 +67,27 @@
 
 // ===================== SVGアイコン（絵文字ボタンの置き換え） =====================
 // index.html冒頭のスプライト（#ic-*）を参照する。色はcurrentColorで配色は従来どおり。
+// スコア画面のドーナツ（正解数 / 問題数）: abceed実画面に寄せる
+// グラフ色はスコア帯で変化（8割以上=緑、6〜7割=黄、6割未満=赤）、評価メッセージ付き、満点は紙吹雪
+function scoreDonutHtml(score, total) {
+  const R = 84, C = 2 * Math.PI * R;
+  const frac = total ? score / total : 0;
+  const color = frac >= 0.8 ? '#00bfa6' : frac >= 0.6 ? '#f5b301' : '#e53935';
+  const msg = frac >= 1 ? 'Fantastic!' : frac >= 0.8 ? 'Great!' : frac >= 0.7 ? 'Good!'
+    : frac >= 0.6 ? 'Not Bad!' : 'Keep going!';
+  let confetti = '';
+  if (total > 0 && score === total) {
+    const colors = ['#00bfa6', '#f5b301', '#e53935', '#f28c00', '#7e57c2'];
+    confetti = '<div class="confetti" aria-hidden="true">' + Array.from({ length: 40 }, (_, i) =>
+      `<span style="left:${(i * 37) % 100}%;background:${colors[i % colors.length]};animation-delay:${(i % 10) * 0.12}s;transform:rotate(${(i * 53) % 360}deg)"></span>`).join('') + '</div>';
+  }
+  return confetti + `<svg class="score-donut-svg" viewBox="0 0 200 200" role="img" aria-label="${score} / ${total}">
+    <circle cx="100" cy="100" r="${R}" fill="none" stroke="#e3e3e8" stroke-width="22"/>
+    ${score > 0 ? `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${color}" stroke-width="22"
+      stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/>` : ''}
+    <text class="score-donut-num" x="100" y="114" text-anchor="middle">${score}<tspan class="score-donut-den"> / ${total}</tspan></text></svg>
+    <div class="score-msg">${msg}</div>`;
+}
 const icon = (name, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#ic-${name}"></use></svg>`;
 const speakBtnHtml = (text, cls) => `<button class="speak-btn${cls ? ' ' + cls : ''}" type="button" data-text="${escAttr(text)}" aria-label="読み上げ">${icon('speaker')}</button>`;
 
@@ -859,6 +880,12 @@ function posBadgesHtml(word, meaning, hint) {
   if (/(ize|ise|ify)$/.test(first)) return badge(['動']);
   return '';
 }
+// abceed単語のCEFRレベル（cefr-data.js）。est=trueは推定（公式レベルではない）
+function cefrOf(word) {
+  if (typeof CEFR_DATA === 'undefined') return null;
+  const e = CEFR_DATA[String(word || '').toLowerCase().trim()];
+  return e ? { lv: e[0], est: !e[1] } : null;
+}
 function meaningWithPosHtml(word, meaning, hint) {
   return posBadgesHtml(word, meaning, hint) + escHtml(meaning || '');
 }
@@ -876,7 +903,7 @@ function wordDetailHtml(d) {
   const sec = (title, body) => body ? `<div class="wd-sec"><div class="wd-title">${title}</div>${body}</div>` : '';
   const badges = [
     (typeof freqBadgeHtml === 'function' && d.freq) ? freqBadgeHtml(d.freq, d.freqKind, d.freqNo, d.cefr) : '',
-    d.cefr && d.freqKind !== 'pv' ? `<span class="wd-badge">CEFR ${escHtml(d.cefr)}</span>` : '',
+    d.cefr && d.freqKind !== 'pv' ? `<span class="wd-badge">CEFR ${escHtml(d.cefr)}${d.cefrEst ? '（推定）' : ''}</span>` : '',
     d.count > 1 ? `<span class="wd-badge">abceedに${d.count}回登録</span>` : '',
   ].join('');
   const exHtml = (ex, ja) => ex ? `<div class="wd-ex-box"><div class="wd-ex">${highlightExampleHtml(d.word, ex)}${speak(ex)}</div>${ja ? `<div class="wd-ja">${escHtml(ja)}</div>` : ''}</div>` : '';
@@ -6757,6 +6784,8 @@ function startWordFocusQuiz(wordText) {
   const DATA = (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS)) ? ABCEED_WORDS : [];
   if (!DATA.length) return;
   const $ = id => document.getElementById(id);
+
+
   const LS_KEY = 'abceed_progress'; // { wordLower: {ok:N, ng:N, streak:N} }
   let label = 'all', count = 20, mode = 'ex';
   let quiz = null; // {items:[w], idx, score, results:[{w,ok}]}
@@ -6872,11 +6901,7 @@ function startWordFocusQuiz(wordText) {
     speak($('abceed-play-btn').dataset.text);
   }
 
-  function answer(ok) {
-    const w = current();
-    if (!w) return;
-    if (ok) quiz.score++;
-    quiz.results.push({ w, ok });
+  function recordAnswer(w, ok, sessionId) {
     const prog = progress();
     const k = w.word.toLowerCase();
     prog[k] = prog[k] || { ok: 0, ng: 0, streak: 0 };
@@ -6884,7 +6909,14 @@ function startWordFocusQuiz(wordText) {
     else { prog[k].ng++; prog[k].streak = 0; }
     saveJSON(LS_KEY, prog);
     logToday(ok);
-    recordGenericAnswerLog('abceed', w.word, 'abceed:' + k, ok, 'abceed-' + (quiz.sessionId || ''));
+    recordGenericAnswerLog('abceed', w.word, 'abceed:' + k, ok, 'abceed-' + (sessionId || ''));
+  }
+  function answer(ok) {
+    const w = current();
+    if (!w) return;
+    if (ok) quiz.score++;
+    quiz.results.push({ w, ok });
+    recordAnswer(w, ok, quiz.sessionId);
     quiz.idx++;
     if (quiz.idx >= quiz.items.length) finishQuiz();
     else renderQuestion();
@@ -6894,7 +6926,10 @@ function startWordFocusQuiz(wordText) {
     $('abceed-quiz').hidden = true;
     // 結果画面も全画面のまま（上のタブは消えたまま、×で戻る）
     document.body.classList.add('abq-open');
-    $('abceed-done').hidden = false;
+    // まずスコア画面（ドーナツ）→「次へ」で学習結果（問題一覧）
+    $('abceed-done').hidden = true;
+    $('abceed-score-donut').innerHTML = scoreDonutHtml(quiz.score, quiz.items.length);
+    $('abceed-score').hidden = false;
     $('abceed-done-score').textContent = quiz.score;
     $('abceed-done-total').textContent = quiz.items.length;
     lastResults = quiz.results.slice();
@@ -6937,8 +6972,67 @@ function startWordFocusQuiz(wordText) {
     });
     $('abceed-done-list').scrollTop = 0;
     quiz = null;
+    $('abceed-next-btn').textContent = remainingWords().length ? '次へ' : 'やめる';
     renderStats();
     renderList();
+  }
+  function remainingWords() {
+    const doneSet = new Set(lastResults.map(r => r.w));
+    return pool().filter(w => !doneSet.has(w));
+  }
+  // ---- 確認テスト（同じ問題セット全問を4択: 英単語→意味） ----
+  let checkQuiz = null, checkTimer = null;
+  function stopCheckTimer() { if (checkTimer) { clearInterval(checkTimer); checkTimer = null; } }
+  function startCheck() {
+    if (!lastResults.length) return;
+    checkQuiz = { items: shuffled(lastResults.map(r => r.w)), idx: 0, score: 0, results: [],
+      sessionId: Date.now(), startTs: Date.now() };
+    $('abceed-done').hidden = true;
+    $('abceed-score').hidden = true;
+    $('abceed-check').hidden = false;
+    document.body.classList.add('abq-open');
+    stopCheckTimer();
+    const tick = () => {
+      const sec = Math.floor((Date.now() - checkQuiz.startTs) / 1000);
+      $('abceed-check-timer').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    };
+    tick(); checkTimer = setInterval(tick, 500);
+    renderCheck();
+  }
+  function renderCheck() {
+    const w = checkQuiz.items[checkQuiz.idx];
+    $('abceed-check-progress').textContent = (checkQuiz.idx + 1) + ' / ' + checkQuiz.items.length;
+    $('abceed-check-word').textContent = w.word;
+    const others = shuffled(DATA.filter(x => x.meaning && x.meaning !== w.meaning));
+    const choices = shuffled([w.meaning, ...others.slice(0, 3).map(x => x.meaning)]);
+    $('abceed-check-choices').innerHTML = choices.map(m =>
+      `<button type="button" class="check-choice" data-meaning="${escHtml(m).replace(/"/g, '&quot;')}">${escHtml(m)}</button>`).join('');
+    $('abceed-check-choices').querySelectorAll('.check-choice').forEach(b =>
+      b.addEventListener('click', () => answerCheck(b, w)));
+  }
+  function answerCheck(btn, w) {
+    const ok = btn.dataset.meaning === w.meaning;
+    if (ok) checkQuiz.score++;
+    checkQuiz.results.push({ w, ok });
+    recordAnswer(w, ok, checkQuiz.sessionId);
+    $('abceed-check-choices').querySelectorAll('.check-choice').forEach(b => {
+      b.disabled = true;
+      if (b.dataset.meaning === w.meaning) b.classList.add('correct');
+      else if (b === btn) b.classList.add('wrong');
+    });
+    setTimeout(() => {
+      checkQuiz.idx++;
+      if (checkQuiz.idx >= checkQuiz.items.length) finishCheck();
+      else renderCheck();
+    }, 700);
+  }
+  function finishCheck() {
+    stopCheckTimer();
+    $('abceed-check').hidden = true;
+    // 結果一覧・スコアは通常の終了と同じ組み立てを使う
+    quiz = { items: checkQuiz.items, score: checkQuiz.score, results: checkQuiz.results };
+    checkQuiz = null;
+    finishQuiz();
   }
 
   function startQuiz(items) {
@@ -6948,6 +7042,8 @@ function startWordFocusQuiz(wordText) {
     $('abceed-mode-group').querySelectorAll('.abq-mode').forEach(x =>
       x.classList.toggle('active', x.dataset.mode === mode));
     quiz = { items, idx: 0, score: 0, results: [], sessionId: Date.now() };
+    $('abceed-score').hidden = true;
+    $('abceed-check').hidden = true;
     $('abceed-done').hidden = true;
     $('abceed-quiz').hidden = false;
     document.body.classList.add('abq-open');
@@ -7004,6 +7100,11 @@ function startWordFocusQuiz(wordText) {
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   });
+  $('abceed-score-next-btn').addEventListener('click', () => {
+    $('abceed-score').hidden = true;
+    $('abceed-done').hidden = false;
+    $('abceed-done-list').scrollTop = 0;
+  });
   $('abceed-done-close-btn').addEventListener('click', () => {
     $('abceed-done').hidden = true;
     document.body.classList.remove('abq-open');
@@ -7013,13 +7114,19 @@ function startWordFocusQuiz(wordText) {
   // もう一度: 同じ問題セットを再出題
   $('abceed-again-btn').addEventListener('click', () =>
     startQuiz(shuffled(lastResults.map(r => r.w))));
-  // 確認テスト: わからなかった単語だけ（全問わかるなら全問）
-  $('abceed-check-btn').addEventListener('click', () => {
-    const ng = lastResults.filter(r => !r.ok).map(r => r.w);
-    startQuiz(shuffled(ng.length ? ng : lastResults.map(r => r.w)));
+  // 確認テスト: 同じ問題セット全問を4択クイズで
+  $('abceed-check-btn').addEventListener('click', startCheck);
+  // 次へ: 残り分で新しいセット（少なければその分だけ）。残りがなければ「やめる」
+  $('abceed-next-btn').addEventListener('click', () => {
+    const rest = remainingWords();
+    if (!rest.length) { $('abceed-done-close-btn').click(); return; }
+    const weighted = rest.map(w => {
+      const s = statusOf(w, progress());
+      const weight = s === 'status-ng' ? 3 : (s === '' ? 2 : 1);
+      return { w, key: Math.random() ** (1 / weight) };
+    }).sort((a, b) => b.key - a.key).slice(0, Math.min(count, rest.length)).map(x => x.w);
+    startQuiz(weighted);
   });
-  // 次へ: 新しい問題セットで次のクイズ
-  $('abceed-next-btn').addEventListener('click', () => startQuiz(pickQuestions()));
   $('abceed-search').addEventListener('input', () => { listShown = 100; renderList(); });
   $('abceed-more-btn').addEventListener('click', () => { listShown += 200; renderList(); });
 
@@ -7050,6 +7157,7 @@ function startWordFocusQuiz(wordText) {
       src: it.categoryLabel || '熟語', kind: 'idiom', ownKey: idiomKey(it) }));
     (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS) ? ABCEED_WORDS : []).forEach(w => items.push({
       word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
+      cefr: (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est,
       markId: 'abceed:' + w.word.toLowerCase(),
       src: 'abceed単語・' + w.labels.join(' / '), kind: 'abceed', labels: w.labels, ownKey: 'abceed:' + w.word.toLowerCase() }));
     myDictWords().filter(w => w && w.english).forEach(w => items.push({
@@ -7263,6 +7371,10 @@ function startWordFocusQuiz(wordText) {
   // 出題内容は学習トップのスワイプ（出題範囲）で決めるので、設定項目には置かない
   // 保存先は従来のlocalStorageキーをそのまま使い、隠したクイズタブ側コントロールも合わせて更新する
   const quizFreqVal = () => localStorage.getItem('pv_quiz_freq') || 'all';
+  // 使用頻度フィルタ: freqが無い語（abceed単語）はCEFR帯（A1〜A2/B1〜B2/C1〜C2）で判定
+  const freqMatch = (it, fq) => fq === 'all' || it.freq === fq ||
+    (!it.freq && it.cefr && ({ high: ['A1', 'A2'], mid: ['B1', 'B2'], low: ['C1', 'C2'] }[fq] || []).includes(it.cefr)) ||
+    (!it.freq && !it.cefr);
   const quizParticleVal = () => localStorage.getItem('pv_quiz_particle') || 'all';
   const quizModeVal = () => { const v = localStorage.getItem('pv_quiz_mode') || 'normal'; return (v === 'matching' || v === 'listening') ? 'normal' : v; };
   function clickChip(sel) { const el = document.querySelector(sel); if (el) el.click(); }
@@ -7362,6 +7474,7 @@ function startWordFocusQuiz(wordText) {
       const k = w.word.toLowerCase(), p = prog[k];
       return {
         id: k, word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
+        cefr: (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est,
         sub: 'abceed単語・' + w.labels.join(' / '), ownKey: 'abceed:' + k, streak: (p && p.streak) || 0,
         status: !p || (!p.ok && !p.ng) ? 'new' : (p.ok > p.ng ? 'learned' : 'review'),
         wrongEver: !!(p && p.ng > 0),
@@ -7418,7 +7531,7 @@ function startWordFocusQuiz(wordText) {
   let screen = 'home'; // home | list | settings | quiz | done
   let mode = 'ex';
   let quiz = null; // {items, idx, score, results, kind, method, phase}
-  let lastResults = [], lastKind = 'review';
+  let lastResults = [], lastKind = 'review', lastScore = 0, lastTotal = 0, pendingMain = null;
   let listShown = 100;
   let sessionId = 'study-' + Date.now();
 
@@ -7445,18 +7558,20 @@ function startWordFocusQuiz(wordText) {
     $('st-settings').hidden = name !== 'settings';
     $('st-quiz').hidden = name !== 'quiz';
     $('st-done').hidden = name !== 'done';
-    $('st-bottom').hidden = name === 'quiz' || name === 'done' || name === 'settings';
+    $('st-score').hidden = name !== 'score';
+    $('st-check').hidden = name !== 'check';
+    $('st-bottom').hidden = name === 'quiz' || name === 'done' || name === 'score' || name === 'check' || name === 'settings';
     // 左上の×ボタンは学習結果から学習トップへ戻る時だけ出す（ホーム・クイズ中・設定・一覧では出さない）
     $('st-close-btn').style.display = name === 'done' ? '' : 'none';
     // 右上の3点メニュー（学習設定）はクイズ出題中は消す（炎ピルの位置がずれないよう場所は残す）。
     // 学習設定画面では同じ位置を×にして、押すと戻れるようにする
-    $('st-menu-btn').style.visibility = name === 'quiz' ? 'hidden' : '';
+    $('st-menu-btn').style.visibility = (name === 'quiz' || name === 'score' || name === 'check') ? 'hidden' : '';
     const menuIcon = document.getElementById('st-menu-icon');
     if (menuIcon) menuIcon.setAttribute('href', name === 'settings' ? '#ic-close' : '#ic-dots');
     $('st-menu-btn').setAttribute('aria-label', name === 'settings' ? '戻る' : '学習設定');
     $('app-topbar').hidden = true;
     $('st-title').textContent =
-      name === 'settings' ? '学習設定' : name === 'done' ? '学習結果' :
+      name === 'settings' ? '学習設定' : name === 'done' ? '学習結果' : name === 'score' ? '' : name === 'check' ? '確認テスト' :
       name === 'quiz' ? '単語' : '学習トップ';
     document.querySelectorAll('.st-bottom-btn').forEach(b =>
       b.classList.toggle('active', b.dataset.menu === name || (name === 'home' && b.dataset.menu === 'home')));
@@ -7699,7 +7814,18 @@ function startWordFocusQuiz(wordText) {
     show('quiz');
     renderQuestion();
   }
-  function startByKind(kind) {
+  function nextPoolItems(kind) {
+    const items = range().items();
+    const doneSet = new Set(lastResults.map(r => r.it));
+    let pool = (kind === 'new' ? items.filter(it => it.status === 'new')
+      : reviewPool(items)).filter(it => !doneSet.has(it));
+    const fq = quizFreqVal(), pt = quizParticleVal();
+    const filtered = pool.filter(it =>
+      freqMatch(it, fq) &&
+      (pt === 'all' || !it.particle || it.particle === pt));
+    return filtered.length ? filtered : pool;
+  }
+  function startByKind(kind, strictNext) {
     // 出題モード「並び替え」は熟語の並び替えクイズで出題する
     if (quizModeVal() === 'order' && window.startIdiomOrderQuiz) {
       close();
@@ -7714,9 +7840,15 @@ function startWordFocusQuiz(wordText) {
       return;
     }
     const s = settings(), items = range().items();
+    if (strictNext) {
+      // 学習結果の「次へ」: 残り分だけ出題（残りが少なければその分だけ）
+      const pool = nextPoolItems(kind);
+      if (!pool.length) return false;
+      startQuiz(pick(pool, Math.min(s.count, pool.length)), kind, 'sort-quiz');
+      return true;
+    }
     const newPool = items.filter(it => it.status === 'new');
     const revPool = reviewPool(items);
-    // 未学習/復習が尽きても「次へ」等で止まらないよう、もう一方→全体へフォールバック
     let pool = kind === 'new' ? (newPool.length ? newPool : revPool)
       : kind === 'list' ? (revPool.length ? revPool : items)
       : (revPool.length ? revPool : newPool);
@@ -7725,7 +7857,7 @@ function startWordFocusQuiz(wordText) {
     // 絞り込みで空になる場合は絞り込みなしで出題する
     const fq = quizFreqVal(), pt = quizParticleVal();
     const filtered = pool.filter(it =>
-      (fq === 'all' || !it.freq || it.freq === fq) &&
+      freqMatch(it, fq) &&
       (pt === 'all' || !it.particle || it.particle === pt));
     startQuiz(pick(filtered.length ? filtered : pool, s.count), kind, 'sort-quiz');
   }
@@ -7785,6 +7917,7 @@ function startWordFocusQuiz(wordText) {
     const ng = quiz.results.filter(r => !r.ok);
     // 仕分け+クイズ: わからなかった分を確認クイズでもう一度出す
     if (quiz.method === 'sort-quiz' && quiz.phase === 'main' && ng.length) {
+      pendingMain = { results: quiz.results.slice(), score: quiz.score, total: quiz.items.length };
       const kind = quiz.kind, method = quiz.method;
       toast('確認クイズ：わからなかった' + ng.length + '問');
       startQuiz(shuffle(ng.map(r => r.it)), kind, method, 'check');
@@ -7792,10 +7925,20 @@ function startWordFocusQuiz(wordText) {
     }
     lastResults = quiz.results.slice();
     lastKind = quiz.kind;
-    const score = quiz.score, total = quiz.items.length;
+    let score = quiz.score, total = quiz.items.length;
+    if (pendingMain && quiz.phase === 'check') {
+      // 確認クイズ分を本編に統合して、スコア・問題一覧は決めた問題数分で出す
+      const byIt = new Map(lastResults.map(r => [r.it, r.ok]));
+      lastResults = pendingMain.results.map(r => ({ it: r.it, ok: byIt.has(r.it) ? byIt.get(r.it) : r.ok }));
+      total = pendingMain.total;
+      score = lastResults.filter(r => r.ok).length;
+    }
+    pendingMain = null;
+    lastScore = score; lastTotal = total;
     quiz = null;
-    show('done');
-    $('st-title').textContent = `学習結果 ${score} / ${total}`;
+    // まずスコア画面（ドーナツ）→「次へ」で学習結果（問題一覧）
+    $('st-score-donut').innerHTML = scoreDonutHtml(score, total);
+    show('score');
     $('st-done-list').innerHTML = lastResults.map((r, i) => {
       const canOwn = r.it.streak >= OWN_SENT_MIN_REPS || ownSentFor(r.it.ownKey);
       return `<div class="abr-row" data-i="${i}">
@@ -7832,13 +7975,101 @@ function startWordFocusQuiz(wordText) {
       });
     });
     $('st-done-list').scrollTop = 0;
+    $('st-next-set-btn').textContent = nextPoolItems(lastKind).length ? '次へ' : 'やめる';
+  }
+
+  // ---- 確認テスト（同じ問題セット全問を4択: 英単語→意味） ----
+  let checkQuiz = null, checkTimer = null;
+  function stopCheckTimer() { if (checkTimer) { clearInterval(checkTimer); checkTimer = null; } }
+  function startCheck() {
+    if (!lastResults.length) return;
+    checkQuiz = { items: shuffle(lastResults.map(r => r.it)), idx: 0, score: 0, results: [], startTs: Date.now() };
+    show('check');
+    stopCheckTimer();
+    const tick = () => {
+      const sec = Math.floor((Date.now() - checkQuiz.startTs) / 1000);
+      $('st-check-timer').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    };
+    tick(); checkTimer = setInterval(tick, 500);
+    renderCheck();
+  }
+  function renderCheck() {
+    const it = checkQuiz.items[checkQuiz.idx];
+    $('st-check-progress').textContent = (checkQuiz.idx + 1) + ' / ' + checkQuiz.items.length;
+    $('st-check-word').textContent = it.word;
+    const others = shuffle(range().items().filter(x => x.meaning && x.meaning !== it.meaning));
+    const choices = shuffle([it.meaning, ...others.slice(0, 3).map(x => x.meaning)]);
+    $('st-check-choices').innerHTML = choices.map(m =>
+      `<button type="button" class="check-choice" data-meaning="${escHtml(m).replace(/"/g, '&quot;')}">${escHtml(m)}</button>`).join('');
+    $('st-check-choices').querySelectorAll('.check-choice').forEach(b =>
+      b.addEventListener('click', () => answerCheck(b, it)));
+  }
+  function answerCheck(btn, it) {
+    const ok = btn.dataset.meaning === it.meaning;
+    if (ok) checkQuiz.score++;
+    checkQuiz.results.push({ it, ok });
+    it.record(ok);
+    $('st-check-choices').querySelectorAll('.check-choice').forEach(b => {
+      b.disabled = true;
+      if (b.dataset.meaning === it.meaning) b.classList.add('correct');
+      else if (b === btn) b.classList.add('wrong');
+    });
+    setTimeout(() => {
+      checkQuiz.idx++;
+      if (checkQuiz.idx >= checkQuiz.items.length) finishCheck();
+      else renderCheck();
+    }, 700);
+  }
+  function finishCheck() {
+    stopCheckTimer();
+    lastResults = checkQuiz.results.slice();
+    lastScore = checkQuiz.score; lastTotal = checkQuiz.items.length;
+    checkQuiz = null;
+    // 結果一覧を組み直してからスコア画面→学習結果
+    $('st-done-list').innerHTML = lastResults.map((r, i) => {
+      const canOwn = r.it.streak >= OWN_SENT_MIN_REPS || ownSentFor(r.it.ownKey);
+      return `<div class="abr-row" data-i="${i}">
+        <div class="abr-row-main">
+          <div class="abr-word">${escHtml(r.it.word)}</div>
+          <div class="abr-meaning">${escHtml(r.it.meaning)}</div>
+          ${r.it.sub ? `<div class="dict-src">${escHtml(r.it.sub)}</div>` : ''}
+        </div>
+        <div class="abr-mark ${r.ok ? 'abr-mark-ok' : 'abr-mark-ng'}">${r.ok ? '○' : '×'}</div>
+        <button class="speak-btn" type="button" data-text="${escHtml(r.it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button>
+        <button type="button" class="abr-help${isMarked(range().id, r.it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">${icon('help')}</button>
+        <div class="abr-detail" hidden>${wordDetailHtml(detailOf(r.it, canOwn ? 'st-done-own-' + i : ''))}</div>
+      </div>`;
+    }).join('');
+    bindDoneRows();
+    $('st-next-set-btn').textContent = nextPoolItems(lastKind).length ? '次へ' : 'やめる';
+    $('st-score-donut').innerHTML = scoreDonutHtml(lastScore, lastTotal);
+    show('score');
+  }
+  function bindDoneRows() {
+    $('st-done-list').querySelectorAll('.abr-row').forEach(el => {
+      const r = lastResults[parseInt(el.dataset.i, 10)];
+      el.addEventListener('click', e => {
+        if (e.target.closest('.speak-btn') || e.target.closest('[data-own-judge-key]') ||
+            e.target.closest('.abr-own')) return;
+        const markBtn = e.target.closest('[data-mark]');
+        if (markBtn) {
+          const on = toggleMark(range().id, r.it.id);
+          el.querySelectorAll('[data-mark]').forEach(b => b.classList.toggle('on', on));
+          return;
+        }
+        const d = el.querySelector('.abr-detail');
+        d.hidden = !d.hidden;
+        el.classList.toggle('open', !d.hidden);
+        if (!d.hidden) renderDetailOwn(d, r.it);
+      });
+    });
   }
 
   // ---- イベント ----
   document.querySelectorAll('.study-top-open').forEach(b => b.addEventListener('click', open));
   $('st-close-btn').addEventListener('click', () => {
     if (screen === 'settings') { renderHome(); show('home'); }
-    else if (screen === 'quiz' || screen === 'done') { quiz = null; renderHome(); show('home'); }
+    else if (screen === 'quiz' || screen === 'done' || screen === 'score') { quiz = null; renderHome(); show('home'); }
     else {
       close();
       $('app-top-title').textContent = '一覧';
@@ -7995,13 +8226,19 @@ function startWordFocusQuiz(wordText) {
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   });
+  $('st-score-next-btn').addEventListener('click', () => {
+    show('done');
+    $('st-title').textContent = `学習結果 ${lastScore} / ${lastTotal}`;
+    $('st-done-list').scrollTop = 0;
+  });
   $('st-again-btn').addEventListener('click', () =>
     startQuiz(shuffle(lastResults.map(r => r.it)), lastKind, 'quiz'));
-  $('st-check-btn').addEventListener('click', () => {
-    const ng = lastResults.filter(r => !r.ok).map(r => r.it);
-    startQuiz(shuffle(ng.length ? ng : lastResults.map(r => r.it)), lastKind, 'quiz', 'check');
+  // 確認テスト: 同じ問題セット全問を4択クイズで
+  $('st-check-btn').addEventListener('click', startCheck);
+  // 次へ: 残り分で新しいセット。残りがなければ「やめる」で学習トップへ
+  $('st-next-set-btn').addEventListener('click', () => {
+    if (!startByKind(lastKind, true)) { renderHome(); show('home'); }
   });
-  $('st-next-set-btn').addEventListener('click', () => startByKind(lastKind === 'list' ? 'list' : lastKind));
 
   window.openStudyTop = open;
   window.studyRangeInfo = rangeId => {

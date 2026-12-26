@@ -1513,3 +1513,28 @@ button .ic{display:block; margin:0 auto;}
 .mistake-detail-label{font-size:13px; font-weight:700; color:#8a8a93; margin:10px 0 2px;}
 .mistake-detail-label:first-child{margin-top:0;}
 .mistake-empty{color:#8a8a93; font-size:16px; padding:24px 0; text-align:center;}
+
+/* build 333: ドーナツ中央配置＋描画アニメーション（Great!はドーナツの下） */
+.score-donut{flex-direction:column; align-items:center; width:100%; margin:auto 0;}
+.score-donut-svg{display:block; margin:0 auto;}
+.score-donut-arc{stroke-dashoffset:var(--dash-from);
+  animation:score-donut-draw .9s cubic-bezier(.22,.61,.36,1) forwards;}
+@keyframes score-donut-draw{from{stroke-dashoffset:var(--dash-from);}
+  to{stroke-dashoffset:var(--dash-to);}}
+.score-msg{width:100%; opacity:0; transform:translateY(8px);
+  animation:score-msg-in .45s ease-out .55s forwards;}
+@keyframes score-msg-in{to{opacity:1; transform:translateY(0);}}
+@media (prefers-reduced-motion: reduce){
+  .score-donut-arc,.score-msg{animation:none; opacity:1; transform:none;
+    stroke-dashoffset:var(--dash-to);}
+}
+
+/* build 333追加: 学習結果ヘッダーの被り・一覧1行目の切れ修正 */
+.st-top{gap:10px;}
+.st-top .app-top-left{flex:1 1 auto; min-width:0; overflow:hidden;}
+.st-top .app-top-title{min-width:0; overflow:hidden; text-overflow:ellipsis;}
+.st-top .brand-sub{flex:none;}
+.st-top .head-right{flex:none;}
+#st-done .abr-heading,#abceed-done .abr-heading{flex:none;}
+#st-done .abr-list,#abceed-done .abr-list{min-height:0; scroll-padding-top:0;}
+#st-done .abr-row:first-child,#abceed-done .abr-row:first-child{margin-top:0;}

@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '332'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '333'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -65,6 +65,22 @@
   } catch (e) { /* 検知処理自体が失敗しても、本体の動作は止めない */ }
 })();
 
+
+// ドーナツが描かれる動きに合わせて正解数をカウントアップする
+function animateScoreDonut(container) {
+  if (!container) return;
+  const el = container.querySelector('.score-count');
+  if (!el) return;
+  const target = parseInt(el.dataset.score, 10) || 0;
+  const dur = 900, t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 // ===================== SVGアイコン（絵文字ボタンの置き換え） =====================
 // index.html冒頭のスプライト（#ic-*）を参照する。色はcurrentColorで配色は従来どおり。
 // スコア画面のドーナツ（正解数 / 問題数）: abceed実画面に寄せる
@@ -83,9 +99,11 @@ function scoreDonutHtml(score, total) {
   }
   return confetti + `<svg class="score-donut-svg" viewBox="0 0 200 200" role="img" aria-label="${score} / ${total}">
     <circle cx="100" cy="100" r="${R}" fill="none" stroke="#e3e3e8" stroke-width="22"/>
-    ${score > 0 ? `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${color}" stroke-width="22"
-      stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/>` : ''}
-    <text class="score-donut-num" x="100" y="114" text-anchor="middle">${score}<tspan class="score-donut-den"> / ${total}</tspan></text></svg>
+    ${score > 0 ? `<circle class="score-donut-arc" cx="100" cy="100" r="${R}" fill="none" stroke="${color}" stroke-width="22"
+      stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}"
+      style="--dash-from:${C.toFixed(1)};--dash-to:${(C * (1 - frac)).toFixed(1)}"
+      transform="rotate(-90 100 100)"/>` : ''}
+    <text class="score-donut-num" x="100" y="114" text-anchor="middle"><tspan class="score-count" data-score="${score}">0</tspan><tspan class="score-donut-den"> / ${total}</tspan></text></svg>
     <div class="score-msg">${msg}</div>`;
 }
 const icon = (name, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#ic-${name}"></use></svg>`;
@@ -7032,6 +7050,7 @@ function startWordFocusQuiz(wordText) {
     // まずスコア画面（ドーナツ）→「次へ」で学習結果（問題一覧）
     $('abceed-done').hidden = true;
     $('abceed-score-donut').innerHTML = scoreDonutHtml(quiz.score, quiz.items.length);
+    animateScoreDonut($('abceed-score-donut'));
     $('abceed-score').hidden = false;
     $('abceed-done-score').textContent = quiz.score;
     $('abceed-done-total').textContent = quiz.items.length;
@@ -8029,6 +8048,7 @@ function startWordFocusQuiz(wordText) {
     quiz = null;
     // まずスコア画面（ドーナツ）→「次へ」で学習結果（問題一覧）
     $('st-score-donut').innerHTML = scoreDonutHtml(score, total);
+    animateScoreDonut($('st-score-donut'));
     show('score');
     $('st-done-list').innerHTML = lastResults.map((r, i) => {
       const canOwn = r.it.streak >= OWN_SENT_MIN_REPS || ownSentFor(r.it.ownKey);
@@ -8134,6 +8154,7 @@ function startWordFocusQuiz(wordText) {
     bindDoneRows();
     $('st-next-set-btn').textContent = nextPoolItems(lastKind).length ? '次へ' : 'やめる';
     $('st-score-donut').innerHTML = scoreDonutHtml(lastScore, lastTotal);
+    animateScoreDonut($('st-score-donut'));
     show('score');
   }
   function bindDoneRows() {
@@ -8353,6 +8374,7 @@ function startWordFocusQuiz(wordText) {
     show('done');
     $('st-title').textContent = `学習結果 ${lastScore} / ${lastTotal}`;
     $('st-done-list').scrollTop = 0;
+    requestAnimationFrame(() => { $('st-done-list').scrollTop = 0; root.scrollTop = 0; });
   });
   $('st-again-btn').addEventListener('click', () =>
     startQuiz(shuffle(lastResults.map(r => r.it)), lastKind, 'quiz'));

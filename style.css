@@ -1551,3 +1551,6 @@ button .ic{display:block; margin:0 auto;}
 /* build 333追加: 結果一覧の○×/音声/?を行の高さに依らず単語の行に固定 */
 .abr-row{align-items:flex-start;}
 .abr-row .abr-mark,.abr-row .speak-btn,.abr-row .abr-help{position:relative; top:-9px;}
+
+/* build 334: 学習結果のボタン列を下げて問題一覧を広く見せる（結果画面では下部メニュー非表示のため、その分の下余白104pxを詰める） */
+#study-top:has(#st-done:not([hidden])){padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);}

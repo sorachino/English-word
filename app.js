@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '331'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '333'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -65,6 +65,22 @@
   } catch (e) { /* 検知処理自体が失敗しても、本体の動作は止めない */ }
 })();
 
+
+// ドーナツが描かれる動きに合わせて正解数をカウントアップする
+function animateScoreDonut(container) {
+  if (!container) return;
+  const el = container.querySelector('.score-count');
+  if (!el) return;
+  const target = parseInt(el.dataset.score, 10) || 0;
+  const dur = 900, t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 // ===================== SVGアイコン（絵文字ボタンの置き換え） =====================
 // index.html冒頭のスプライト（#ic-*）を参照する。色はcurrentColorで配色は従来どおり。
 // スコア画面のドーナツ（正解数 / 問題数）: abceed実画面に寄せる
@@ -83,9 +99,11 @@ function scoreDonutHtml(score, total) {
   }
   return confetti + `<svg class="score-donut-svg" viewBox="0 0 200 200" role="img" aria-label="${score} / ${total}">
     <circle cx="100" cy="100" r="${R}" fill="none" stroke="#e3e3e8" stroke-width="22"/>
-    ${score > 0 ? `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${color}" stroke-width="22"
-      stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/>` : ''}
-    <text class="score-donut-num" x="100" y="114" text-anchor="middle">${score}<tspan class="score-donut-den"> / ${total}</tspan></text></svg>
+    ${score > 0 ? `<circle class="score-donut-arc" cx="100" cy="100" r="${R}" fill="none" stroke="${color}" stroke-width="22"
+      stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}"
+      style="--dash-from:${C.toFixed(1)};--dash-to:${(C * (1 - frac)).toFixed(1)}"
+      transform="rotate(-90 100 100)"/>` : ''}
+    <text class="score-donut-num" x="100" y="114" text-anchor="middle"><tspan class="score-count" data-score="${score}">0</tspan><tspan class="score-donut-den"> / ${total}</tspan></text></svg>
     <div class="score-msg">${msg}</div>`;
 }
 const icon = (name, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#ic-${name}"></use></svg>`;
@@ -794,6 +812,108 @@ function ownSentPhraseMeaning(key, entry) {
   }
   return { phrase: key, meaning: (entry && entry.meaning) || '' };
 }
+
+// ===================== 間違い語彙（作文判定から抽出） =====================
+// 判定の「元の文→直した文」の置換だけを拾う。挿入/削除のみ・語順移動・
+// 文法のみ（冠詞・代名詞・助動詞・時制/単複の形・接続詞）は除外し、
+// 前置詞同士の置換（with→to等）もChino指定で除外する。
+const MISTAKE_PREP = new Set('with to in on at for of from by about into over after before under between through during against without within upon per via as onto upon'.split(' '));
+const MISTAKE_GRAM = new Set(('a an the is are was were be been being am do does did have has had will would can could should may might must '+
+ 'i you he she it we they me him her us them my your his its our their mine yours this that these those there here not no so very just also still '+
+ 'and but or although though because however nevertheless therefore moreover instead meanwhile otherwise').split(' '));
+function mistakeTokens(s){ return String(s||'').match(/[A-Za-z]+(?:['’][a-z]+)?|[0-9]+|[぀-ヿ一-鿿]+/g) || []; }
+const mistakeNorm = t => String(t).toLowerCase().replace(/’/g,"'");
+function mistakeStem(t){ let x=mistakeNorm(t); for(const suf of ["'s",'ing','edly','ed','es','s']){ if(x.endsWith(suf)&&x.length>suf.length+2){ x=x.slice(0,-suf.length); break; } } return x.replace(/e$/,''); }
+function mistakePairs(orig, fixed){
+  const a=mistakeTokens(orig), b=mistakeTokens(fixed);
+  if(!a.length||!b.length) return [];
+  const an=a.map(mistakeNorm), bn=b.map(mistakeNorm);
+  const dp=Array.from({length:a.length+1},()=>new Array(b.length+1).fill(0));
+  for(let i=a.length-1;i>=0;i--) for(let j=b.length-1;j>=0;j--)
+    dp[i][j]=an[i]===bn[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const blocks=[]; let i=0,j=0,cur=null;
+  const flush=()=>{ if(cur&&(cur.A.length||cur.B.length)) blocks.push(cur); cur=null; };
+  while(i<a.length||j<b.length){
+    if(i<a.length&&j<b.length&&an[i]===bn[j]){ flush(); i++; j++; }
+    else if(j<b.length&&(i>=a.length||dp[i][j+1]>=dp[i+1][j])){ (cur=cur||{A:[],B:[]}).B.push(b[j++]); }
+    else { (cur=cur||{A:[],B:[]}).A.push(a[i++]); }
+  }
+  flush();
+  // 語順移動の相殺: 置換ブロック全体で両側に現れる語は移動として除く
+  const allA=blocks.flatMap(x=>x.A), allB=blocks.flatMap(x=>x.B);
+  const cancel=(list,other)=>list.filter(t=>{ const k=other.findIndex(u=>mistakeNorm(u)===mistakeNorm(t)); if(k>=0){other.splice(k,1);return false;} return true; });
+  const otherB=allB.slice(), otherA=allA.slice();
+  blocks.forEach(x=>{ x.A=cancel(x.A,otherB); });
+  blocks.forEach(x=>{ x.B=cancel(x.B,otherA); });
+  const out=[];
+  for(const blk of blocks){
+    let A=blk.A.slice(), B=blk.B.slice();
+    // 対応する語（同語幹・文法語同士）を両側から除く
+    for(let x=A.length-1;x>=0;x--){
+      const k=B.findIndex(y=>mistakeStem(y)===mistakeStem(A[x])||
+        (MISTAKE_GRAM.has(mistakeNorm(A[x]))&&MISTAKE_GRAM.has(mistakeNorm(y))));
+      if(k>=0){ A.splice(x,1); B.splice(k,1); }
+    }
+    const trim=list=>{ while(list.length&&(MISTAKE_GRAM.has(mistakeNorm(list[0])))) list.shift();
+      while(list.length&&(MISTAKE_GRAM.has(mistakeNorm(list[list.length-1])))) list.pop(); return list; };
+    A=trim(A); B=trim(B);
+    if(!A.length||!B.length) continue;
+    if(A.every(t=>MISTAKE_PREP.has(mistakeNorm(t)))&&B.every(t=>MISTAKE_PREP.has(mistakeNorm(t)))) continue; // 前置詞の間違いは除く
+    if(A.every(t=>MISTAKE_GRAM.has(mistakeNorm(t))||MISTAKE_PREP.has(mistakeNorm(t)))&&
+       B.every(t=>MISTAKE_GRAM.has(mistakeNorm(t))||MISTAKE_PREP.has(mistakeNorm(t)))) continue;
+    out.push({wrong:A.join(' '), right:B.join(' ')});
+  }
+  return out;
+}
+// 現在の要修正（未採用）と過去（採用済み履歴、同じ元の文は最新判定のみ）
+function mistakeVocabItems(){
+  const all=loadOwnSent(), items=[], seen=new Set();
+  const add=(key,entry,orig,fixed,comment,ts,kind)=>{
+    for(const p of mistakePairs(orig,fixed)){
+      const id=kind+'|'+p.wrong.toLowerCase()+'|'+p.right.toLowerCase();
+      if(seen.has(id)) continue; seen.add(id);
+      const pm=ownSentPhraseMeaning(key,entry);
+      items.push({key,wrong:p.wrong,right:p.right,orig,fixed,comment:comment||'',ts:ts||0,kind,phrase:pm.phrase,meaning:pm.meaning});
+    }
+  };
+  Object.entries(all).forEach(([key,entry])=>{
+    if(!entry) return;
+    if(entry.judge&&entry.judge.status==='fix'&&entry.judge.fixed&&!entry.ok)
+      add(key,entry,entry.text,entry.judge.fixed,entry.judge.comment,entry.judge.judgedTs,'fix');
+    const byOrig=new Map();
+    (entry.judgmentHistory||[]).forEach(h=>{
+      const o=h.originalText||h.original||'';
+      if(o) byOrig.set(o,h);
+    });
+    byOrig.forEach((h,o)=>add(key,entry,o,h.fixed||h.corrected||h.fixedText,h.comment,h.judgedTs||h.ts,'past'));
+  });
+  return items.sort((x,y)=>y.ts-x.ts);
+}
+// 間違い語句の正しい形をabceed単語の出題プールへ自動投入する。
+// 既存のabceed単語・句動詞・熟語と同一のものは除く。判定が増えれば次回表示時に増える。
+function syncMistakeWordsToAbceed(){
+  if(typeof ABCEED_WORDS==='undefined'||!Array.isArray(ABCEED_WORDS)) return [];
+  const existing=new Set(ABCEED_WORDS.filter(w=>!w._mistake).map(w=>w.word.toLowerCase()));
+  try{ allWords().forEach(w=>existing.add(baseForm(w.verb).toLowerCase())); }catch(e){}
+  try{ (typeof IDIOM_DATA!=='undefined'?IDIOM_DATA:[]).forEach(it=>existing.add(String(it.phrase).toLowerCase())); }catch(e){}
+  const want=new Map();
+  mistakeVocabItems().forEach(it=>{
+    const k=it.right.toLowerCase();
+    if(existing.has(k)||want.has(k)) return;
+    want.set(k,{word:it.right,meaning:'「'+it.wrong+'」ではなくこの言い方（間違い語彙）',
+      ex:it.fixed,ja:it.comment||'',labels:['間違い語彙'],count:1,_mistake:true});
+  });
+  for(let i=ABCEED_WORDS.length-1;i>=0;i--)
+    if(ABCEED_WORDS[i]._mistake&&!want.has(ABCEED_WORDS[i].word.toLowerCase())) ABCEED_WORDS.splice(i,1);
+  want.forEach((w,k)=>{
+    const cur=ABCEED_WORDS.find(x=>x._mistake&&x.word.toLowerCase()===k);
+    if(cur) Object.assign(cur,w); else ABCEED_WORDS.push(w);
+  });
+  return [...want.values()];
+}
+window.mistakeVocabItems=mistakeVocabItems;
+window.syncMistakeWordsToAbceed=syncMistakeWordsToAbceed;
+
 // 未承認 = まだ承認されていないもの（要修正で直した文を未採用・判定待ち／再判定中）。
 // 承認済み = 判定OKで自動承認されたもの・直した文を採用したもの（どちらも ok=true）。
 // 振り返ったかどうか（reviewed）では一覧から消えない。採用するまで未承認として残る。
@@ -806,6 +926,7 @@ function ownSentUnapprovedCount() {
 }
 // ヘッダーの通知ボタンの未承認件数バッジ
 function updateOwnJudgeBadge() {
+  try{ syncMistakeWordsToAbceed(); }catch(e){}
   const el = document.getElementById('notify-badge');
   if (!el) return;
   const n = ownSentUnapprovedCount();
@@ -6929,6 +7050,7 @@ function startWordFocusQuiz(wordText) {
     // まずスコア画面（ドーナツ）→「次へ」で学習結果（問題一覧）
     $('abceed-done').hidden = true;
     $('abceed-score-donut').innerHTML = scoreDonutHtml(quiz.score, quiz.items.length);
+    animateScoreDonut($('abceed-score-donut'));
     $('abceed-score').hidden = false;
     $('abceed-done-score').textContent = quiz.score;
     $('abceed-done-total').textContent = quiz.items.length;
@@ -7468,6 +7590,7 @@ function startWordFocusQuiz(wordText) {
     });
   }
   function abceedItems(label) {
+    syncMistakeWordsToAbceed();
     const data = (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS)) ? ABCEED_WORDS : [];
     const prog = loadJSON('abceed_progress', {});
     return data.filter(w => !label || w.labels.includes(label)).map(w => {
@@ -7555,6 +7678,7 @@ function startWordFocusQuiz(wordText) {
     screen = name;
     $('st-home').hidden = name !== 'home';
     $('st-list').hidden = name !== 'list';
+    $('st-mistakes').hidden = name !== 'mistakes';
     $('st-settings').hidden = name !== 'settings';
     $('st-quiz').hidden = name !== 'quiz';
     $('st-done').hidden = name !== 'done';
@@ -7572,7 +7696,7 @@ function startWordFocusQuiz(wordText) {
     $('app-topbar').hidden = true;
     $('st-title').textContent =
       name === 'settings' ? '学習設定' : name === 'done' ? '学習結果' : name === 'score' ? '' : name === 'check' ? '確認テスト' :
-      name === 'quiz' ? '単語' : '学習トップ';
+      name === 'quiz' ? '単語' : name === 'mistakes' ? '間違い語彙' : '学習トップ';
     document.querySelectorAll('.st-bottom-btn').forEach(b =>
       b.classList.toggle('active', b.dataset.menu === name || (name === 'home' && b.dataset.menu === 'home')));
     root.scrollTop = 0;
@@ -7924,6 +8048,7 @@ function startWordFocusQuiz(wordText) {
     quiz = null;
     // まずスコア画面（ドーナツ）→「次へ」で学習結果（問題一覧）
     $('st-score-donut').innerHTML = scoreDonutHtml(score, total);
+    animateScoreDonut($('st-score-donut'));
     show('score');
     $('st-done-list').innerHTML = lastResults.map((r, i) => {
       const canOwn = r.it.streak >= OWN_SENT_MIN_REPS || ownSentFor(r.it.ownKey);
@@ -8029,6 +8154,7 @@ function startWordFocusQuiz(wordText) {
     bindDoneRows();
     $('st-next-set-btn').textContent = nextPoolItems(lastKind).length ? '次へ' : 'やめる';
     $('st-score-donut').innerHTML = scoreDonutHtml(lastScore, lastTotal);
+    animateScoreDonut($('st-score-donut'));
     show('score');
   }
   function bindDoneRows() {
@@ -8159,8 +8285,40 @@ function startWordFocusQuiz(wordText) {
     });
   }
   window.syncBottomMenuActive = syncBottomMenuActive;
+
+  let mistakeFilter='all';
+  function renderMistakes(){
+    const items=mistakeVocabItems();
+    const fix=items.filter(x=>x.kind==='fix'), past=items.filter(x=>x.kind==='past');
+    $('st-mistake-filters').innerHTML=[['all','すべて',items.length],['fix','要修正',fix.length],['past','過去（採用済み）',past.length]]
+      .map(([v,label,n])=>`<button type="button" class="mistake-filter${mistakeFilter===v?' active':''}" data-mistake-filter="${v}">${label} <span>${n}</span></button>`).join('');
+    $('st-mistake-filters').querySelectorAll('[data-mistake-filter]').forEach(b=>b.addEventListener('click',()=>{
+      mistakeFilter=b.dataset.mistakeFilter; renderMistakes();
+    }));
+    const shown=mistakeFilter==='all'?items:items.filter(x=>x.kind===mistakeFilter);
+    $('st-mistake-sub').textContent=`作文で間違えたやつ・誤り → 正しい言い方・全${items.length}個・押すと意味・元の文`;
+    $('st-mistake-list').innerHTML=shown.length?shown.map((it,i)=>`
+      <div class="mistake-row" data-mistake-row="${i}">
+        <div class="mistake-pair"><span class="mistake-wrong">${escHtml(it.wrong)}</span><span class="mistake-arrow">→</span><span class="mistake-right">${escHtml(it.right)}</span></div>
+        <span class="mistake-chev">⌄</span>
+        <div class="mistake-detail" hidden>
+          <div class="mistake-detail-label">意味</div><div>${escHtml(it.phrase)}${it.meaning?'（'+escHtml(it.meaning)+'）':''}</div>
+          <div class="mistake-detail-label">元の文</div><div>${escHtml(it.orig)}</div>
+          <div class="mistake-detail-label">直した文</div><div>${escHtml(it.fixed)}</div>
+          ${it.comment?`<div class="mistake-detail-label">判定コメント</div><div>${escHtml(it.comment)}</div>`:''}
+        </div>
+      </div>`).join(''):'<div class="mistake-empty">まだ間違い語彙はありません</div>';
+    $('st-mistake-list').querySelectorAll('[data-mistake-row]').forEach(row=>row.addEventListener('click',()=>{
+      const d=row.querySelector('.mistake-detail'); d.hidden=!d.hidden; row.classList.toggle('open',!d.hidden);
+    }));
+  }
+  function openMistakes(){
+    placeStreak(true); root.hidden=false; document.body.classList.add('abq-open');
+    syncMistakeWordsToAbceed(); renderMistakes(); show('mistakes');
+  }
   document.querySelectorAll('.st-bottom-btn').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.menu === 'judge') { openOwnJudgeList(); return; }
+    if (b.dataset.menu === 'mistakes') { closeOwnJudgeList(); openMistakes(); syncBottomMenuActive(); return; }
     closeOwnJudgeList();
     if (b.dataset.tab) {
       close();
@@ -8216,6 +8374,7 @@ function startWordFocusQuiz(wordText) {
     show('done');
     $('st-title').textContent = `学習結果 ${lastScore} / ${lastTotal}`;
     $('st-done-list').scrollTop = 0;
+    requestAnimationFrame(() => { $('st-done-list').scrollTop = 0; root.scrollTop = 0; });
   });
   $('st-again-btn').addEventListener('click', () =>
     startQuiz(shuffle(lastResults.map(r => r.it)), lastKind, 'quiz'));

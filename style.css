@@ -1490,3 +1490,64 @@ button .ic{display:block; margin:0 auto;}
 .own-judge-pop .freq-pop-title{font-size:20px; font-weight:700; color:#1c1c1e; text-align:left;}
 .own-judge-pop .freq-pop-close{width:100%; min-height:52px; border-radius:12px;
   background:#333338; color:#fff; font-size:17px; font-weight:700;}
+
+/* build 332: 間違い語彙（白基調・abceed風） */
+#st-mistakes{padding:4px 16px 110px; box-sizing:border-box;}
+.mistake-sub{font-size:15px; color:#8a8a93; line-height:1.5; margin:6px 0 14px;}
+.mistake-filters{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+.mistake-filter{border:1px solid #d8d8de; background:#fff; color:#55555e; border-radius:999px;
+  padding:10px 18px; font-size:16px; font-weight:700; cursor:pointer; min-height:46px;}
+.mistake-filter.active{background:#1c1c1e; border-color:#1c1c1e; color:#fff;}
+.mistake-filter span{opacity:.65; font-weight:400;}
+.mistake-list{display:flex; flex-direction:column; gap:12px;}
+.mistake-row{display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; background:#fff;
+  border:1px solid #e3e3e8; border-radius:14px; padding:16px; min-height:70px; box-sizing:border-box; cursor:pointer;}
+.mistake-pair{flex:1; min-width:0; font-size:20px; line-height:1.4; overflow-wrap:anywhere;}
+.mistake-wrong{color:#e53935; text-decoration:line-through;}
+.mistake-arrow{color:#8a8a93; margin:0 10px;}
+.mistake-right{color:#00897b;}
+.mistake-chev{color:#8a8a93; font-size:20px; line-height:1;}
+.mistake-row.open .mistake-chev{transform:rotate(180deg);}
+.mistake-detail{flex-basis:100%; border-top:1px solid #e8e8ec; margin-top:10px; padding-top:12px;
+  font-size:16px; line-height:1.6; color:#1c1c1e; cursor:default;}
+.mistake-detail-label{font-size:13px; font-weight:700; color:#8a8a93; margin:10px 0 2px;}
+.mistake-detail-label:first-child{margin-top:0;}
+.mistake-empty{color:#8a8a93; font-size:16px; padding:24px 0; text-align:center;}
+
+/* build 333: ドーナツ中央配置＋描画アニメーション（Great!はドーナツの下） */
+.score-donut{flex-direction:column; align-items:center; width:100%; margin:auto 0;}
+.score-donut-svg{display:block; margin:0 auto;}
+.score-donut-arc{stroke-dashoffset:var(--dash-from);
+  animation:score-donut-draw .9s cubic-bezier(.22,.61,.36,1) forwards;}
+@keyframes score-donut-draw{from{stroke-dashoffset:var(--dash-from);}
+  to{stroke-dashoffset:var(--dash-to);}}
+.score-msg{width:100%; opacity:0; transform:translateY(8px);
+  animation:score-msg-in .45s ease-out .55s forwards;}
+@keyframes score-msg-in{to{opacity:1; transform:translateY(0);}}
+@media (prefers-reduced-motion: reduce){
+  .score-donut-arc,.score-msg{animation:none; opacity:1; transform:none;
+    stroke-dashoffset:var(--dash-to);}
+}
+
+/* build 333追加: 学習結果ヘッダーの被り・一覧1行目の切れ修正 */
+.st-top{gap:10px;}
+.st-top .app-top-left{flex:1 1 auto; min-width:0; overflow:hidden;}
+.st-top .app-top-title{min-width:0; overflow:hidden; text-overflow:ellipsis;}
+.st-top .brand-sub{flex:none;}
+.st-top .head-right{flex:none;}
+#st-done .abr-heading,#abceed-done .abr-heading{flex:none;}
+#st-done .abr-list,#abceed-done .abr-list{min-height:0; scroll-padding-top:0;}
+#st-done .abr-row:first-child,#abceed-done .abr-row:first-child{margin-top:0;}
+
+/* build 333追加: CEFRバッジ上下の空白を揃え、行右アイコンの中心・間隔を統一 */
+.wd-badges{margin:0 0 16px;}
+.wd-badges + .wd-score{margin-top:0;}
+.abr-row{gap:6px 8px;}
+.abr-mark{width:44px; height:44px; flex:none; display:inline-flex;
+  align-items:center; justify-content:center; line-height:1;}
+.abr-row .speak-btn,.abr-row .abr-help{width:44px; height:44px; flex:none;
+  display:inline-flex; align-items:center; justify-content:center; padding:0;}
+
+/* build 333追加: 結果一覧の○×/音声/?を行の高さに依らず単語の行に固定 */
+.abr-row{align-items:flex-start;}
+.abr-row .abr-mark,.abr-row .speak-btn,.abr-row .abr-help{position:relative; top:-9px;}

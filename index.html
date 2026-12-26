@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="build-version" content="331">
+<meta name="build-version" content="332">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="句動詞ノート">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=331">
+<link rel="stylesheet" href="style.css?v=332">
 <style>
   .done-mix-summary { margin: 6px 0 10px; font-size: 13.5px; line-height: 1.7; text-align: center; }
   .nuance-verb-chip .nv-counts { font-size: 10.5px; opacity: .7; }
@@ -943,6 +943,12 @@
     <button type="button" class="st-start-btn st-list-start" id="st-list-start-btn">この範囲で学習を始める</button>
   </div>
 
+
+  <div id="st-mistakes" hidden>
+    <div class="mistake-sub" id="st-mistake-sub"></div>
+    <div class="mistake-filters" id="st-mistake-filters"></div>
+    <div class="mistake-list" id="st-mistake-list"></div>
+  </div>
   <div id="st-settings" hidden>
     <div class="st-set-head">
       <span class="st-set-title">出題設定</span>
@@ -1062,7 +1068,7 @@
 <nav class="st-bottom" id="st-bottom">
   <button type="button" class="st-bottom-btn active" data-menu="home"><span class="st-bottom-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-check2"></use></svg></span>クイズ</button>
   <button type="button" class="st-bottom-btn" data-tab="list"><span class="st-bottom-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-list"></use></svg></span>一覧</button>
-  <button type="button" class="st-bottom-btn" data-tab="nuance"><span class="st-bottom-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-scale"></use></svg></span>使い分け</button>
+  <button type="button" class="st-bottom-btn" data-menu="mistakes"><span class="st-bottom-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-pen"></use></svg></span>間違い語彙</button>
   <button type="button" class="st-bottom-btn" data-menu="judge"><span class="st-bottom-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-bell"></use></svg></span>判定<span class="notify-badge st-judge-badge" id="notify-badge" hidden></span></button>
 </nav>
 
@@ -1082,10 +1088,10 @@
 <script src="idiom-chunks.js?v=11"></script>
 <script src="pv-chunks.js?v=17"></script>
 <script src="my-chunks.js?v=5"></script>
-<script src="abceed-words.js?v=331"></script>
-<script src="pos-data.js?v=331"></script>
-<script src="cefr-data.js?v=331"></script>
-<script src="app.js?v=331"></script>
+<script src="abceed-words.js?v=332"></script>
+<script src="pos-data.js?v=332"></script>
+<script src="cefr-data.js?v=332"></script>
+<script src="app.js?v=332"></script>
 <div class="freq-pop" id="freq-pop" hidden>
   <div class="freq-pop-backdrop"></div>
   <div class="freq-pop-card" role="dialog" aria-modal="true">

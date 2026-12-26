@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '330'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '331'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7531,7 +7531,7 @@ function startWordFocusQuiz(wordText) {
   let screen = 'home'; // home | list | settings | quiz | done
   let mode = 'ex';
   let quiz = null; // {items, idx, score, results, kind, method, phase}
-  let lastResults = [], lastKind = 'review', lastScore = 0, lastTotal = 0, pendingMain = null;
+  let lastResults = [], lastKind = 'review', lastScore = 0, lastTotal = 0;
   let listShown = 100;
   let sessionId = 'study-' + Date.now();
 
@@ -7803,7 +7803,7 @@ function startWordFocusQuiz(wordText) {
     sessionId = 'study-' + Date.now();
     quiz = { items, idx: 0, score: 0, results: [], kind, method, phase: phase || 'main' };
     // 出題モード設定を反映する: 通常=例文（デフォルト形態）、逆方向=単語訳から答える、
-    // ランダム=問題ごとに形態をランダムに変える。確認クイズ（続き）では今の形態を保つ。
+    // ランダム=問題ごとに形態をランダムに変える。
     if (quiz.phase !== 'check') {
       const qm = quizModeVal();
       mode = qm === 'reverse' ? 'meaning' : 'ex';
@@ -7914,26 +7914,12 @@ function startWordFocusQuiz(wordText) {
     else renderQuestion();
   }
   function finishQuiz() {
-    const ng = quiz.results.filter(r => !r.ok);
-    // 仕分け+クイズ: わからなかった分を確認クイズでもう一度出す
-    if (quiz.method === 'sort-quiz' && quiz.phase === 'main' && ng.length) {
-      pendingMain = { results: quiz.results.slice(), score: quiz.score, total: quiz.items.length };
-      const kind = quiz.kind, method = quiz.method;
-      toast('確認クイズ：わからなかった' + ng.length + '問');
-      startQuiz(shuffle(ng.map(r => r.it)), kind, method, 'check');
-      return;
-    }
+    // abceed実画面の流れ: 決めた問題数を解き終わったら、間違えた問題だけの
+    // 再出題は挟まず、すぐドーナツのスコア画面→「次へ」で学習結果。
+    // 確認テストは学習結果のボタンから同じ全問を4択で出す。
     lastResults = quiz.results.slice();
     lastKind = quiz.kind;
-    let score = quiz.score, total = quiz.items.length;
-    if (pendingMain && quiz.phase === 'check') {
-      // 確認クイズ分を本編に統合して、スコア・問題一覧は決めた問題数分で出す
-      const byIt = new Map(lastResults.map(r => [r.it, r.ok]));
-      lastResults = pendingMain.results.map(r => ({ it: r.it, ok: byIt.has(r.it) ? byIt.get(r.it) : r.ok }));
-      total = pendingMain.total;
-      score = lastResults.filter(r => r.ok).length;
-    }
-    pendingMain = null;
+    const score = quiz.score, total = quiz.items.length;
     lastScore = score; lastTotal = total;
     quiz = null;
     // まずスコア画面（ドーナツ）→「次へ」で学習結果（問題一覧）

@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '333'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '335'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7062,10 +7062,8 @@ function startWordFocusQuiz(wordText) {
         <div class="abr-row-main">
           <div class="abr-word">${escHtml(r.w.word)}</div>
           <div class="abr-meaning">${escHtml(r.w.meaning)}</div>
-          <div class="dict-src">${escHtml('abceed単語・' + r.w.labels.join(' / '))}</div>
         </div>
         <div class="abr-mark ${r.ok ? 'abr-mark-ok' : 'abr-mark-ng'}">${r.ok ? '○' : '×'}</div>
-        <button class="speak-btn" type="button" data-text="${escHtml(r.w.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button>
         <button type="button" class="abr-help" data-help="${i}" aria-label="解説">${icon('help')}</button>
         <div class="abr-detail" hidden>
           ${wordDetailHtml({ word: r.w.word, meaning: r.w.meaning, ex: r.w.ex, ja: r.w.ja,
@@ -8056,10 +8054,8 @@ function startWordFocusQuiz(wordText) {
         <div class="abr-row-main">
           <div class="abr-word">${escHtml(r.it.word)}</div>
           <div class="abr-meaning">${escHtml(r.it.meaning)}</div>
-          ${r.it.sub ? `<div class="dict-src">${escHtml(r.it.sub)}</div>` : ''}
         </div>
         <div class="abr-mark ${r.ok ? 'abr-mark-ok' : 'abr-mark-ng'}">${r.ok ? '○' : '×'}</div>
-        <button class="speak-btn" type="button" data-text="${escHtml(r.it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button>
         <button type="button" class="abr-help${isMarked(range().id, r.it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">${icon('help')}</button>
         <div class="abr-detail" hidden>
           ${wordDetailHtml(detailOf(r.it, canOwn ? 'st-done-own-' + i : ''))}
@@ -8143,10 +8139,8 @@ function startWordFocusQuiz(wordText) {
         <div class="abr-row-main">
           <div class="abr-word">${escHtml(r.it.word)}</div>
           <div class="abr-meaning">${escHtml(r.it.meaning)}</div>
-          ${r.it.sub ? `<div class="dict-src">${escHtml(r.it.sub)}</div>` : ''}
         </div>
         <div class="abr-mark ${r.ok ? 'abr-mark-ok' : 'abr-mark-ng'}">${r.ok ? '○' : '×'}</div>
-        <button class="speak-btn" type="button" data-text="${escHtml(r.it.word).replace(/"/g, '&quot;')}" aria-label="読み上げ">${icon('speaker')}</button>
         <button type="button" class="abr-help${isMarked(range().id, r.it.id) ? ' on' : ''}" data-mark="${i}" aria-label="?をつける">${icon('help')}</button>
         <div class="abr-detail" hidden>${wordDetailHtml(detailOf(r.it, canOwn ? 'st-done-own-' + i : ''))}</div>
       </div>`;

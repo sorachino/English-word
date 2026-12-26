@@ -1551,3 +1551,16 @@ button .ic{display:block; margin:0 auto;}
 /* build 333追加: 結果一覧の○×/音声/?を行の高さに依らず単語の行に固定 */
 .abr-row{align-items:flex-start;}
 .abr-row .abr-mark,.abr-row .speak-btn,.abr-row .abr-help{position:relative; top:-9px;}
+
+/* build 334: 学習結果のボタン列を下げて問題一覧を広く見せる（結果画面では下部メニュー非表示のため、その分の下余白104pxを詰める） */
+#study-top:has(#st-done:not([hidden])){padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);}
+
+/* build 335: 学習結果の問題一覧をabceed実画面に揃える（文字小さめ・行詰め・右端は○×と?のみ近づけて） */
+#st-done .abr-heading,#abceed-done .abr-heading{font-size:17px; margin:2px 0 10px;}
+#st-done .abr-row,#abceed-done .abr-row{min-height:0; padding:10px 14px; gap:4px 2px;}
+#st-done .abr-word,#abceed-done .abr-word{font-size:17px; line-height:1.3;}
+#st-done .abr-meaning,#abceed-done .abr-meaning{font-size:14px; margin-top:2px; line-height:1.4;}
+#st-done .abr-mark,#abceed-done .abr-mark{width:30px; height:36px; font-size:22px; top:4px;}
+#st-done .abr-help,#abceed-done .abr-help{width:30px; height:36px; min-width:30px; min-height:36px; top:4px;}
+#st-done .abr-help .ic,#abceed-done .abr-help .ic{width:20px; height:20px;}
+#st-done .abr-row.open,#abceed-done .abr-row.open{padding:10px 14px 18px;}

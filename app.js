@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '337'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '338'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -926,6 +926,39 @@ function mistakeVocabItems(){
   });
   return items.sort((x,y)=>y.ts-x.ts);
 }
+// 間違い語彙語の辞書的な意味と品詞（Chino指定: 「『誤り』ではなくこの言い方」ではなく単純に意味）。
+// 新しい語が増えたらここに追加する。無い語は mistakeWordMeaning が文脈から補う。
+const MISTAKE_WORD_INFO = {
+  'keynote': { meaning: '基調講演、要点', pos: '名' },
+  'going on': { meaning: '起こっている、進行中', pos: '動' },
+  'debts': { meaning: '借金、負債', pos: '名' },
+  'japanese': { meaning: '日本語、日本人、日本の', pos: '名形' },
+  'family business': { meaning: '家業、家族経営の事業', pos: '名' },
+  'son': { meaning: '息子', pos: '名' },
+  'getting': { meaning: '手に入れること、〜になること', pos: '動' },
+  'how': { meaning: 'どのように、どれくらい', pos: '副' },
+  'punished': { meaning: '罰せられた', pos: '動' },
+  'runaway car': { meaning: '暴走車', pos: '名' },
+  'detective': { meaning: '探偵、刑事', pos: '名' },
+  'deals with': { meaning: '〜を扱う、〜に対処する', pos: '動' },
+  'runaway': { meaning: '暴走した、逃亡した', pos: '形' },
+  'business': { meaning: '事業、仕事', pos: '名' },
+};
+function mistakeWordMeaning(it) {
+  const info = MISTAKE_WORD_INFO[it.right.toLowerCase()];
+  if (info) return info.meaning;
+  // 語形を戻して既存のabceed単語の意味を引く（debts→debt等）
+  const base = it.right.toLowerCase().replace(/(ies)$/, 'y').replace(/(ses|xes|zes|ches|shes)$/, 's')
+    .replace(/s$/, '').replace(/ing$/, '').replace(/ed$/, '');
+  const hit = (typeof ABCEED_WORDS !== 'undefined' ? ABCEED_WORDS : [])
+    .find(w => !w._mistake && (w.word.toLowerCase() === base || w.word.toLowerCase() === base + 'e'));
+  if (hit && hit.meaning) return hit.meaning;
+  // 判定コメントの「〜」は…から意味らしい引用を拾う
+  const m = String(it.comment || '').match(/「([^」]{1,24})」は/);
+  if (m && /[぀-ヿ一-鿿]/.test(m[1])) return m[1];
+  if (it.meaning) return it.meaning;
+  return '（判定の文脈で使う言い方）';
+}
 // 間違い語句の正しい形をabceed単語の出題プールへ自動投入する。
 // 既存のabceed単語・句動詞・熟語と同一のものは除く。判定が増えれば次回表示時に増える。
 function syncMistakeWordsToAbceed(){
@@ -937,7 +970,7 @@ function syncMistakeWordsToAbceed(){
   mistakeVocabItems().forEach(it=>{
     const k=it.right.toLowerCase();
     if(existing.has(k)||want.has(k)) return;
-    want.set(k,{word:it.right,meaning:'「'+it.wrong+'」ではなくこの言い方（間違い語彙）',
+    want.set(k,{word:it.right,meaning:mistakeWordMeaning(it),
       ex:it.fixed,ja:it.comment||'',labels:['間違い語彙'],count:1,_mistake:true});
   });
   for(let i=ABCEED_WORDS.length-1;i>=0;i--)
@@ -1019,7 +1052,13 @@ function posBadgesHtml(word, meaning, hint) {
   const key = String(word || '').trim().toLowerCase().replace(/\*\d+.*$/, '')
     .replace(/[〜~]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[.?!,,]+$/, '');
   const badge = list => list.map(p => `<span class="pos-badge" title="品詞">${p}</span>`).join('');
+  if (typeof MISTAKE_WORD_INFO !== 'undefined' && MISTAKE_WORD_INFO[key]) return badge([...MISTAKE_WORD_INFO[key].pos]);
   if (typeof POS_DATA !== 'undefined' && POS_DATA[key]) return badge([...POS_DATA[key]]);
+  // 語形を戻してWordNet照合済みデータ引く（debts→debt、deals with→deal with等）
+  if (typeof POS_DATA !== 'undefined') {
+    const base = key.replace(/ies$/, 'y').replace(/s$/, '').replace(/ing$/, '').replace(/ed$/, '');
+    for (const cand of [base, base + 'e']) if (POS_DATA[cand]) return badge([...POS_DATA[cand]]);
+  }
   if (hint === 'pv' || hint === '句動詞') return badge(['動']);
   const w = key.replace(/[()（）]/g, ' ').replace(/\s+/g, ' ').trim();
   const first = w.split(' ')[0];

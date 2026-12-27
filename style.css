@@ -1585,3 +1585,9 @@ button .ic{display:block; margin:0 auto;}
 .st-range-title{font-size:20px; font-weight:700; line-height:1.25; color:#1c1c1e;}
 .st-range-sub{font-size:14px; font-weight:500; line-height:1.3; color:#8a8a93;}
 #st-home .st-arrow{top:14px;}
+
+/* build 346: 未学習/復習の隣に期限（SRS）復習ボタン。3ボタン並びで崩れないよう間隔と文字を調整 */
+.st-start-row{gap:10px;}
+.st-page .st-start-btn{font-size:16px; min-width:0; white-space:nowrap;}
+.dict-progress-actions{gap:10px;}
+.dict-progress-btn{font-size:16px; min-width:0; white-space:nowrap;}

@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '338'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '339'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1084,6 +1084,12 @@ function cefrOf(word) {
   if (typeof CEFR_DATA === 'undefined') return null;
   const e = CEFR_DATA[String(word || '').toLowerCase().trim()];
   return e ? { lv: e[0], est: !e[1] } : null;
+}
+// 解説見出し（単語と音声の間）のCEFRバッジ。データが無い語では出さない
+function setExplainCefr(el, lv, est) {
+  if (!el) return;
+  el.textContent = lv ? `CEFR ${lv}${est ? '（推定）' : ''}` : '';
+  el.hidden = !lv;
 }
 function meaningWithPosHtml(word, meaning, hint) {
   return posBadgesHtml(word, meaning, hint) + escHtml(meaning || '');
@@ -7081,6 +7087,7 @@ function startWordFocusQuiz(wordText) {
     $('abceed-play-btn').dataset.text = mode === 'ja' || mode === 'meaning' ? w.word : (mode === 'word' ? w.word : w.ex);
     // 解説の中身（開くまでは隠す）
     $('abceed-reveal-word').textContent = w.word;
+    { const c = cefrOf(w.word); setExplainCefr($('abceed-reveal-cefr'), c && c.lv, c && c.est); }
     $('abceed-reveal-speak').dataset.text = w.word;
     $('abceed-reveal-meaning').innerHTML = meaningWithPosHtml(w.word, w.meaning, '');
     $('abceed-reveal-ex').innerHTML = highlightEx(w);
@@ -8104,6 +8111,7 @@ function startWordFocusQuiz(wordText) {
         (n >= OWN_SENT_MIN_REPS ? '・作文解放済み' : `・あと${OWN_SENT_MIN_REPS - n}回で作文解放`); }
     $('st-play-btn').dataset.text = (mode === 'ex' && it.ex) ? it.ex : it.word;
     $('st-reveal-word').textContent = it.word;
+    setExplainCefr($('st-reveal-cefr'), it.cefr, it.cefrEst);
     $('st-reveal-speak').dataset.text = it.word;
     $('st-reveal-meaning').innerHTML = meaningWithPosHtml(it.word, it.meaning, it.sub === '句動詞' ? 'pv' : '');
     $('st-reveal-ex').innerHTML = highlightEx(it);

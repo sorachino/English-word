@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '339'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '340'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -860,7 +860,18 @@ const MISTAKE_GRAM = new Set(('a an the is are was were be been being am do does
  'and but or although though because however nevertheless therefore moreover instead meanwhile otherwise').split(' '));
 function mistakeTokens(s){ return String(s||'').match(/[A-Za-z]+(?:['’][a-z]+)?|[0-9]+|[぀-ヿ一-鿿]+/g) || []; }
 const mistakeNorm = t => String(t).toLowerCase().replace(/’/g,"'");
-function mistakeStem(t){ let x=mistakeNorm(t); for(const suf of ["'s",'ing','edly','ed','es','s']){ if(x.endsWith(suf)&&x.length>suf.length+2){ x=x.slice(0,-suf.length); break; } } return x.replace(/e$/,''); }
+function mistakeStem(t){ let x=mistakeNorm(t); for(const suf of ["'s",'ing','edly','ed','es','s']){ if(x.endsWith(suf)&&x.length>=suf.length+2){ x=x.slice(0,-suf.length); break; } } x=x.replace(/e$/,''); if(x.length>2&&x[x.length-1]===x[x.length-2]&&!'aeiou'.includes(x[x.length-1])) x=x.slice(0,-1); return x; }
+// 不規則活用は原形に戻して同語とみなす（went→go等。動詞の形違いは間違い語彙に入れない）
+const MISTAKE_IRREG={went:'go',gone:'go',took:'take',taken:'take',saw:'see',seen:'see',came:'come',gave:'give',given:'give',got:'get',gotten:'get',made:'make',said:'say',thought:'think',brought:'bring',bought:'buy',caught:'catch',taught:'teach',found:'find',left:'leave',felt:'feel',kept:'keep',slept:'sleep',met:'meet',sat:'sit',stood:'stand',understood:'understand',wrote:'write',written:'write',spoke:'speak',spoken:'speak',broke:'break',broken:'break',chose:'choose',chosen:'choose',drove:'drive',driven:'drive',ate:'eat',eaten:'eat',fell:'fall',fallen:'fall',forgot:'forget',forgotten:'forget',grew:'grow',grown:'grow',knew:'know',known:'know',ran:'run',sang:'sing',sung:'sing',swam:'swim',swum:'swim',began:'begin',begun:'begin',drank:'drink',drunk:'drink',wore:'wear',worn:'wear',won:'win',lost:'lose',paid:'pay',sent:'send',built:'build',spent:'spend',heard:'hear',held:'hold',sold:'sell',told:'tell',became:'become',did:'do',done:'do',had:'have',was:'be',were:'be',been:'be',sought:'seek',fought:'fight',knelt:'kneel',meant:'mean',dealt:'deal'};
+const mistakeLemma=t=>MISTAKE_IRREG[mistakeNorm(t)]||mistakeStem(t);
+function mistakeEditDist(a,b){ const d=Array.from({length:b.length+1},(_,j)=>j); for(let i=1;i<=a.length;i++){ let prev=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const cur=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,prev+(a[i-1]===b[j-1]?0:1)); prev=cur; } } return d[b.length]; }
+// 綴り違い・形違いだけの置換か（pushed→punished、Directive→Detective、sun→son等）
+function mistakeFormOnly(A,B){
+  if(A.length!==B.length) return false;
+  return A.every((t,i)=>{ const x=mistakeNorm(t),y=mistakeNorm(B[i]);
+    return mistakeLemma(t)===mistakeLemma(B[i])||
+      (x.length>=3&&y.length>=3&&x[0]===y[0]&&mistakeEditDist(x,y)<=2); });
+}
 function mistakePairs(orig, fixed){
   const a=mistakeTokens(orig), b=mistakeTokens(fixed);
   if(!a.length||!b.length) return [];
@@ -887,7 +898,7 @@ function mistakePairs(orig, fixed){
     let A=blk.A.slice(), B=blk.B.slice();
     // 対応する語（同語幹・文法語同士）を両側から除く
     for(let x=A.length-1;x>=0;x--){
-      const k=B.findIndex(y=>mistakeStem(y)===mistakeStem(A[x])||
+      const k=B.findIndex(y=>mistakeLemma(y)===mistakeLemma(A[x])||
         (MISTAKE_GRAM.has(mistakeNorm(A[x]))&&MISTAKE_GRAM.has(mistakeNorm(y))));
       if(k>=0){ A.splice(x,1); B.splice(k,1); }
     }
@@ -895,6 +906,7 @@ function mistakePairs(orig, fixed){
       while(list.length&&(MISTAKE_GRAM.has(mistakeNorm(list[list.length-1])))) list.pop(); return list; };
     A=trim(A); B=trim(B);
     if(!A.length||!B.length) continue;
+    if(mistakeFormOnly(A,B)) continue; // 動詞の形違い・綴り違いだけのものは除く（Chino指定）
     if(A.every(t=>MISTAKE_PREP.has(mistakeNorm(t)))&&B.every(t=>MISTAKE_PREP.has(mistakeNorm(t)))) continue; // 前置詞の間違いは除く
     if(A.every(t=>MISTAKE_GRAM.has(mistakeNorm(t))||MISTAKE_PREP.has(mistakeNorm(t)))&&
        B.every(t=>MISTAKE_GRAM.has(mistakeNorm(t))||MISTAKE_PREP.has(mistakeNorm(t)))) continue;
@@ -963,13 +975,14 @@ function mistakeWordMeaning(it) {
 // 既存のabceed単語・句動詞・熟語と同一のものは除く。判定が増えれば次回表示時に増える。
 function syncMistakeWordsToAbceed(){
   if(typeof ABCEED_WORDS==='undefined'||!Array.isArray(ABCEED_WORDS)) return [];
-  const existing=new Set(ABCEED_WORDS.filter(w=>!w._mistake).map(w=>w.word.toLowerCase()));
-  try{ allWords().forEach(w=>existing.add(baseForm(w.verb).toLowerCase())); }catch(e){}
-  try{ (typeof IDIOM_DATA!=='undefined'?IDIOM_DATA:[]).forEach(it=>existing.add(String(it.phrase).toLowerCase())); }catch(e){}
+  const stemKey=w=>String(w).toLowerCase().trim().replace(/[.?!]+$/,'').split(/\s+/).map(mistakeLemma).join(' ');
+  const existing=new Set(ABCEED_WORDS.filter(w=>!w._mistake).map(w=>stemKey(w.word)));
+  try{ allWords().forEach(w=>existing.add(stemKey(baseForm(w.verb)))); }catch(e){}
+  try{ (typeof IDIOM_DATA!=='undefined'?IDIOM_DATA:[]).forEach(it=>existing.add(stemKey(it.phrase))); }catch(e){}
   const want=new Map();
   mistakeVocabItems().forEach(it=>{
     const k=it.right.toLowerCase();
-    if(existing.has(k)||want.has(k)) return;
+    if(existing.has(stemKey(k))||want.has(k)) return;
     want.set(k,{word:it.right,meaning:mistakeWordMeaning(it),
       ex:it.fixed,ja:it.comment||'',labels:['間違い語彙'],count:1,_mistake:true});
   });
@@ -983,6 +996,38 @@ function syncMistakeWordsToAbceed(){
 }
 window.mistakeVocabItems=mistakeVocabItems;
 window.syncMistakeWordsToAbceed=syncMistakeWordsToAbceed;
+
+// ===================== 重複語句の一本化 =====================
+// 同じ語句が範囲内・範囲をまたいで複数回出題対象にならないよう、
+// 表記を正規化したキーで1つにまとめる。意味が違うもの（句動詞の別義等）は
+// 意味を併記して残し、学習記録（状態・誤答歴・復習期限・連続正解）は
+// 残す側に引き継ぐ（要復習を優先し、期限は早い方）。
+const dupWordKey = w => String(w || '').toLowerCase().trim()
+  .replace(/[〜~]/g, ' ').replace(/\s+/g, ' ').replace(/[.?!,,]+$/, '').trim();
+function dedupeItems(items) {
+  const seen = new Map(), out = [];
+  for (const it of items) {
+    const k = dupWordKey(it.word);
+    const cur = seen.get(k);
+    if (!cur) { seen.set(k, it); out.push(it); continue; }
+    if (it.meaning && cur.meaning && !cur.meaning.includes(it.meaning) && !it.meaning.includes(cur.meaning))
+      cur.meaning = cur.meaning + '／' + it.meaning;
+    else if (it.meaning && !cur.meaning) cur.meaning = it.meaning;
+    if (it.status === 'review' || (it.status === 'learned' && cur.status === 'new')) cur.status = it.status;
+    cur.wrongEver = !!(cur.wrongEver || it.wrongEver);
+    if (it.dueDate && (!cur.dueDate || it.dueDate < cur.dueDate)) cur.dueDate = it.dueDate;
+    cur.streak = Math.max(cur.streak || 0, it.streak || 0);
+  }
+  return out;
+}
+// 句動詞・熟語と重なるabceed単語は、句動詞・熟語側を残してabceed側を出さない
+function pvIdiomWordKeys() {
+  const keys = new Set();
+  try { allWords().forEach(w => keys.add(dupWordKey(baseForm(w.verb)))); } catch (e) {}
+  try { (typeof IDIOM_DATA !== 'undefined' ? IDIOM_DATA : []).forEach(it => keys.add(dupWordKey(it.phrase))); } catch (e) {}
+  return keys;
+}
+window.dedupeItems = dedupeItems;
 
 // 未承認 = まだ承認されていないもの（要修正で直した文を未採用・判定待ち／再判定中）。
 // 承認済み = 判定OKで自動承認されたもの・直した文を採用したもの（どちらも ok=true）。
@@ -6997,7 +7042,11 @@ function startWordFocusQuiz(wordText) {
 
   function progress() { return loadJSON(LS_KEY, {}); }
   function pool() {
-    return label === 'all' ? DATA.slice() : DATA.filter(w => w.labels.includes(label));
+    syncMistakeWordsToAbceed();
+    const pvIdiomKeys = pvIdiomWordKeys(), seen = new Set();
+    return DATA.filter(w => (label === 'all' || w.labels.includes(label)) &&
+      !pvIdiomKeys.has(dupWordKey(w.word)) &&
+      !seen.has(dupWordKey(w.word)) && seen.add(dupWordKey(w.word)));
   }
   function statusOf(w, prog) {
     const p = prog[w.word.toLowerCase()];
@@ -7388,7 +7437,7 @@ function startWordFocusQuiz(wordText) {
         it.status = !rec || (!rec.ok && !rec.ng) ? 'new' : (rec.ok > rec.ng ? 'learned' : 'review');
       if (it.status === 'learned' && srsDuePassed(dueDate)) it.status = 'review';
     });
-    return items.sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
+    return dedupeItems(items).sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
   }
   const RANGE_LABEL = { all: '全部まとめ', 'pv-idiom': '句動詞・熟語', 'abceed-all': 'abceed単語' };
   function inRange(it, rangeId) {
@@ -7632,17 +7681,19 @@ function startWordFocusQuiz(wordText) {
   // item: {id, word, meaning, ex, ja, sub, ownKey, streak, status(), wrongEver(), record(ok)}
   function pvItems() {
     const answered = loadJSON(LS_ANSWERED, {}), srs = loadSrs();
-    return allWords().map(w => {
+    const abProg = loadJSON('abceed_progress', {});
+    return dedupeItems(allWords().map(w => {
       const key = wordKey(w), rec = answered[key];
+      const ab = abProg[dupWordKey(baseForm(w.verb))]; // 重複していたabceed側の記録を引き継ぐ
       return {
         id: key, word: baseForm(w.verb), meaning: w.meaning || '', ex: w.ex1 || '', ja: w.ja1 || '',
         ex2: w.ex2 || '', ja2: w.ja2 || '', def: w.def || '', nuance: w.nuance || '', alt: w.alt || '',
         noteRaw: w, etymology: w.etymology || '', illustration: w.illustration,
         freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr, particle: particleOf(w),
-        sub: '句動詞', ownKey: key, streak: (srs[key] && srs[key].reps) || 0,
-        status: !rec && !srs[key] ? 'new' : ((rec && rec.ng > 0) || srsDuePassed(srs[key] && srs[key].dueDate) ? 'review' : 'learned'),
-        dueDate: srs[key] && srs[key].dueDate,
-        wrongEver: !!(rec && (rec.totalNg || 0) > 0),
+        sub: '句動詞', ownKey: key, streak: Math.max((srs[key] && srs[key].reps) || 0, (ab && ab.streak) || 0),
+        status: !rec && !srs[key] && !ab ? 'new' : ((rec && rec.ng > 0) || (ab && ab.ng > ab.ok) || srsDuePassed(srs[key] && srs[key].dueDate) || srsDuePassed(ab && ab.dueDate) ? 'review' : 'learned'),
+        dueDate: [srs[key] && srs[key].dueDate, ab && ab.dueDate].filter(Boolean).sort()[0],
+        wrongEver: !!((rec && (rec.totalNg || 0) > 0) || (ab && ab.ng > 0)),
         record(ok) {
           recordResult(key, ok ? 'first' : 'wrong');
           updateSrs(key, ok, false);
@@ -7651,21 +7702,23 @@ function startWordFocusQuiz(wordText) {
           recordAnswerLog('quiz', w, ok, sessionId);
         },
       };
-    });
+    }));
   }
   function idiomItems() {
     const data = (typeof IDIOM_DATA !== 'undefined' && Array.isArray(IDIOM_DATA)) ? IDIOM_DATA : [];
     const answered = loadJSON(LS_IDIOM_ANSWERED, {}), srs = loadJSON(LS_IDIOM_SRS, {});
-    return data.map(it => {
+    const abProg = loadJSON('abceed_progress', {});
+    return dedupeItems(data.map(it => {
       const key = idiomKey(it), rec = answered[key];
+      const ab = abProg[dupWordKey(it.phrase)]; // 重複していたabceed側の記録を引き継ぐ
       return {
         id: key, word: it.phrase, meaning: it.meaning || '', ex: it.ex || '', ja: it.ja || '',
         nuance: it.nuance || '', etymology: it.etymology || '',
         freq: it.freq, freqKind: 'id', freqNo: it.no, cefr: it.cefr,
-        sub: it.categoryLabel || '熟語', ownKey: key, streak: (srs[key] && srs[key].reps) || 0,
-        status: !rec && !srs[key] ? 'new' : ((rec && rec.ng > 0) || srsDuePassed(srs[key] && srs[key].dueDate) ? 'review' : 'learned'),
-        dueDate: srs[key] && srs[key].dueDate,
-        wrongEver: !!(rec && (rec.totalNg || 0) > 0),
+        sub: it.categoryLabel || '熟語', ownKey: key, streak: Math.max((srs[key] && srs[key].reps) || 0, (ab && ab.streak) || 0),
+        status: !rec && !srs[key] && !ab ? 'new' : ((rec && rec.ng > 0) || (ab && ab.ng > ab.ok) || srsDuePassed(srs[key] && srs[key].dueDate) || srsDuePassed(ab && ab.dueDate) ? 'review' : 'learned'),
+        dueDate: [srs[key] && srs[key].dueDate, ab && ab.dueDate].filter(Boolean).sort()[0],
+        wrongEver: !!((rec && (rec.totalNg || 0) > 0) || (ab && ab.ng > 0)),
         record(ok) {
           recordIdiomAnswered(key, ok);
           recordIdiomResult(key, ok);
@@ -7674,13 +7727,14 @@ function startWordFocusQuiz(wordText) {
           recordIdiomAnswerLog('idiom-choice', it, ok, sessionId);
         },
       };
-    });
+    }));
   }
   function abceedItems(label) {
     syncMistakeWordsToAbceed();
     const data = (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS)) ? ABCEED_WORDS : [];
     const prog = loadJSON('abceed_progress', {});
-    return data.filter(w => !label || w.labels.includes(label)).map(w => {
+    const pvIdiomKeys = pvIdiomWordKeys();
+    return dedupeItems(data.filter(w => (!label || w.labels.includes(label)) && !pvIdiomKeys.has(dupWordKey(w.word))).map(w => {
       const k = w.word.toLowerCase(), p = prog[k];
       return {
         id: k, word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
@@ -7700,7 +7754,7 @@ function startWordFocusQuiz(wordText) {
           recordGenericAnswerLog('abceed', w.word, 'abceed:' + k, ok, sessionId);
         },
       };
-    });
+    }));
   }
   function myDictItems() {
     const prog = loadJSON(LS_MYDICT_PROG, {});
@@ -7728,12 +7782,12 @@ function startWordFocusQuiz(wordText) {
   // 範囲は大きくまとめる: 全部（句動詞・熟語・abceed単語・MY辞書）／abceed単語（全部・ラベル別）
   function allItems() {
     const tag = (src, items) => items.map(it => Object.assign({}, it, { id: src + ':' + it.id }));
-    return tag('pv', pvItems()).concat(tag('idiom', idiomItems()),
-      tag('abceed', abceedItems(null)), tag('mydict', myDictItems()));
+    return dedupeItems(tag('pv', pvItems()).concat(tag('idiom', idiomItems()),
+      tag('abceed', abceedItems(null)), tag('mydict', myDictItems())));
   }
   function pvIdiomItems() {
     const tag = (src, items) => items.map(it => Object.assign({}, it, { id: src + ':' + it.id }));
-    return tag('pv', pvItems()).concat(tag('idiom', idiomItems()));
+    return dedupeItems(tag('pv', pvItems()).concat(tag('idiom', idiomItems())));
   }
   // 出題範囲は3つだけ: 全部／句動詞・熟語／abceed単語（ラベル別カテゴリーは出さない）
   const RANGES = [

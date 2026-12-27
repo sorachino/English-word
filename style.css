@@ -1568,3 +1568,12 @@ button .ic{display:block; margin:0 auto;}
 
 /* build 336: 学習結果画面ではbuild表示を消し、タイトルを省略しない */
 #study-top:has(#st-done:not([hidden])) .st-top .app-top-title{flex:none; overflow:visible; text-overflow:clip;}
+
+/* build 340: クイズの?/解説/再生・わからない/わかるを画面下に固定。
+   解説の長さ・開閉でボタン位置が変わらないよう、問題・解説側だけをスクロールさせる */
+#abceed-quiz{overflow:hidden;}
+#study-top:has(#st-quiz:not([hidden])){padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 14px); overflow:hidden;}
+.abq-scroll{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain; padding-bottom:8px;}
+.abq-footer{flex:none; background:#fff; padding-top:10px;}
+.abq-footer .abq-rounds{margin-top:0; padding-top:0;}

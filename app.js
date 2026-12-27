@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '342'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '344'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1178,6 +1178,42 @@ function cefrOf(word) {
   const e = CEFR_DATA[String(word || '').toLowerCase().trim()];
   return e ? { lv: e[0], est: !e[1] } : null;
 }
+// 分類: 単語／熟語／句動詞。abceed・句動詞・熟語・MY辞書を一緒くたにして分ける。
+// 句動詞データ由来=pv、熟語データ由来=idiom。それ以外は形で判定:
+// 1語=単語、動詞+不変化詞/前置詞（2〜3語）=句動詞、その他の複数語=熟語。
+const PV_PARTICLES = new Set(['up','down','out','off','on','in','away','back','over','through','along','around','about','for','to','with','of','into','by','from','at','apart','together','ahead','behind','across','after','forward','aside','anymore']);
+const FIXED_PATTERNS = [
+  /\b(do|doing|sv)\b/, /\((人|物|事|金|仕事|役職|状態|with|would)\)/,
+  /^(would|could|can|may|do|are|is|how about|what about|there is|there are|it is|it's)\b.*\b(to|if|with|you|me|way)\b/,
+  /\b(be|have|has|had|get|make|take|keep|find|feel|look|seem|become)\s+(supposed|able|likely|set|determined|willing|ready|about|used|going|no choice|fun|trouble|difficulty|a hard time|something|nothing|no way)\b/,
+  /^(in order to|as long as|even if|provided that|in case|given that|now that|as far as|no matter|as soon as|by the time|had better|would rather|might as well|ought to|used to|be going to|have to|need to|want to|be good at|be bad at|be interested in|be afraid of|be proud of|be familiar with|be similar to|be different from|be full of|be tired of|be sick of|be aware of|be responsible for|be famous for|be known for|be made of|be made from|be covered with|be filled with|be satisfied with|be disappointed with|be surprised at|be angry with|be married to|be related to|be based on|be involved in|be engaged in|be devoted to|be committed to|be addicted to|be allergic to|be sensitive to|be vulnerable to|be subject to|be exposed to|be accustomed to|be opposed to|be dedicated to|be attached to|be limited to|be restricted to|be entitled to|be supposed to|be required to|be allowed to|be forced to|be expected to|be known to|be said to|be thought to|be believed to|be considered to|be reported to|be estimated to|be designed to|be intended to|be meant to|be likely to|be unlikely to|be certain to|be sure to|be bound to|be apt to|be prone to|be reluctant to|be eager to|be anxious to|be keen to|be willing to|be ready to|be prepared to|be determined to|be set to|be about to|be due to|be scheduled to|be supposed to do|enough for|too .* to|so .* that|such .* that|the .* the|not only|either .* or|neither .* nor|both .* and|whether .* or|if only|only if|unless|until|since|while|although|though|because|so that|in order that|for fear that|lest|supposing|assuming|provided|providing|given|considering|regarding|concerning|according to|in spite of|despite|instead of|in addition to|in front of|in back of|on top of|at the end of|at the beginning of|in the middle of|in the center of|on the side of|by means of|by way of|for the sake of|for the purpose of|with the aim of|with a view to|in terms of|in the form of|in the shape of|in the direction of|in the presence of|in the absence of|in the event of|in case of|in the case of|in the name of|in the hope of|in search of|in favor of|in honour of|in honor of|in memory of|in place of|in charge of|in control of|in need of|in danger of|in trouble with|in contact with|in touch with|in love with|in agreement with|in accordance with|in line with|in common with|in comparison with|in contrast to|in relation to|in response to|in return for|in exchange for|in preparation for|in anticipation of|in recognition of|in celebration of|in commemoration of|in support of|in defense of|in defence of|in pursuit of|in quest of)\b/,
+];
+function isFixedExpression(word) {
+  const w = String(word || '').toLowerCase().trim().replace(/[.?!]+$/, '');
+  if (!w.includes(' ')) return false;
+  return FIXED_PATTERNS.some(r => r.test(w));
+}
+function classifyWordClass(word, kindHint) {
+  if (kindHint === 'pv') return 'pv';
+  if (kindHint === 'idiom') return 'idiom';
+  if (isFixedExpression(word)) return 'fixed';
+  const toks = String(word || '').toLowerCase().trim().replace(/[.?!]+$/, '').split(/\s+/).filter(Boolean);
+  if (toks.length <= 1) return 'word';
+  const pos = (typeof POS_DATA !== 'undefined' && POS_DATA[toks.join(' ')]) || '';
+  const isVerb = pos.includes('動') || !pos;
+  if (isVerb && toks.length <= 3 && PV_PARTICLES.has(toks[toks.length - 1]) &&
+      !['be','is','are','was','were','have','has','had','do','does','did'].includes(toks[0])) return 'pv';
+  if (isVerb && toks.length === 3 && PV_PARTICLES.has(toks[1])) return 'pv';
+  return 'idiom';
+}
+window.classifyWordClass = classifyWordClass;
+// 熟語データにはCEFRが無い。cefr-dataにあればそれ、無ければ使用頻度から推定（推定表示）。
+function idiomCefrOf(it) {
+  const c = cefrOf(it.phrase);
+  if (c) return c;
+  const lv = { high: 'B1', mid: 'B2', low: 'C1' }[it.freq];
+  return lv ? { lv, est: true } : null;
+}
 // 解説見出し（単語と音声の間）のCEFRバッジ。データが無い語では出さない
 function setExplainCefr(el, lv, est) {
   if (!el) return;
@@ -1201,7 +1237,7 @@ function wordDetailHtml(d) {
   const sec = (title, body) => body ? `<div class="wd-sec"><div class="wd-title">${title}</div>${body}</div>` : '';
   const badges = [
     (typeof freqBadgeHtml === 'function' && d.freq) ? freqBadgeHtml(d.freq, d.freqKind, d.freqNo, d.cefr) : '',
-    d.cefr && d.freqKind !== 'pv' ? `<span class="wd-badge">CEFR ${escHtml(d.cefr)}${d.cefrEst ? '（推定）' : ''}</span>` : '',
+    d.cefr && d.freqKind !== 'pv' && d.cls !== 'fixed' ? `<span class="wd-badge">CEFR ${escHtml(d.cefr)}${d.cefrEst ? '（推定）' : ''}</span>` : '',
     d.count > 1 ? `<span class="wd-badge">abceedに${d.count}回登録</span>` : '',
   ].join('');
   const exHtml = (ex, ja) => ex ? `<div class="wd-ex-box"><div class="wd-ex">${highlightExampleHtml(d.word, ex)}${speak(ex)}</div>${ja ? `<div class="wd-ja">${escHtml(ja)}</div>` : ''}</div>` : '';
@@ -7184,7 +7220,7 @@ function startWordFocusQuiz(wordText) {
     $('abceed-play-btn').dataset.text = mode === 'ja' || mode === 'meaning' ? w.word : (mode === 'word' ? w.word : w.ex);
     // 解説の中身（開くまでは隠す）
     $('abceed-reveal-word').textContent = w.word;
-    { const c = cefrOf(w.word); setExplainCefr($('abceed-reveal-cefr'), c && c.lv, c && c.est); }
+    { const c = classifyWordClass(w.word) === 'fixed' ? null : cefrOf(w.word); setExplainCefr($('abceed-reveal-cefr'), c && c.lv, c && c.est); }
     $('abceed-reveal-speak').dataset.text = w.word;
     $('abceed-reveal-meaning').innerHTML = meaningWithPosHtml(w.word, w.meaning, '');
     $('abceed-reveal-ex').innerHTML = highlightEx(w);
@@ -7449,21 +7485,21 @@ function startWordFocusQuiz(wordText) {
       word: baseForm(w.verb), meaning: w.meaning || '', ex: w.ex1 || '', ja: w.ja1 || '',
       ex2: w.ex2 || '', ja2: w.ja2 || '', def: w.def || '', nuance: w.nuance || '', alt: w.alt || '',
       noteRaw: w, etymology: w.etymology || '', illustration: w.illustration,
-      freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr, markId: 'pv:' + wordKey(w),
+      freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr, cls: 'pv', markId: 'pv:' + wordKey(w),
       src: '句動詞', kind: 'pv', ownKey: wordKey(w) }));
     (typeof IDIOM_DATA !== 'undefined' && Array.isArray(IDIOM_DATA) ? IDIOM_DATA : []).forEach(it => items.push({
       word: it.phrase, meaning: it.meaning || '', ex: it.ex || '', ja: it.ja || '',
       nuance: it.nuance || '', etymology: it.etymology || '',
-      freq: it.freq, freqKind: 'id', freqNo: it.no, cefr: it.cefr, markId: 'idiom:' + idiomKey(it),
+      freq: it.freq, freqKind: 'id', freqNo: it.no, cefr: (idiomCefrOf(it) || {}).lv, cefrEst: !!(idiomCefrOf(it) || {}).est, cls: it.category === 'verb-pattern' ? 'fixed' : 'idiom', markId: 'idiom:' + idiomKey(it),
       src: it.categoryLabel || '熟語', kind: 'idiom', ownKey: idiomKey(it) }));
     (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS) ? ABCEED_WORDS : []).forEach(w => items.push({
       word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
-      cefr: (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est,
+      cefr: (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est, cls: classifyWordClass(w.word),
       markId: 'abceed:' + w.word.toLowerCase(),
       src: 'abceed単語・' + w.labels.join(' / '), kind: 'abceed', labels: w.labels, ownKey: 'abceed:' + w.word.toLowerCase() }));
     myDictWords().filter(w => w && w.english).forEach(w => items.push({
       word: w.english, meaning: w.japanese || '', ex: w.example || '', ja: w.exampleJa || '',
-      markId: 'mydict:' + w.english.trim().toLowerCase(),
+      cefr: (cefrOf(w.english) || {}).lv, cefrEst: !!(cefrOf(w.english) || {}).est, cls: classifyWordClass(w.english), markId: 'mydict:' + w.english.trim().toLowerCase(),
       src: 'MY辞書', kind: 'mydict', ownKey: 'mydict:' + w.english.trim().toLowerCase() }));
     // 習得状態（右側アイコン用）: 句動詞/熟語は解答記録、Abceed/MY辞書は進捗から
     const pvAns = loadJSON(LS_ANSWERED, {}), idAns = loadJSON(LS_IDIOM_ANSWERED, {});
@@ -7487,13 +7523,20 @@ function startWordFocusQuiz(wordText) {
     });
     return dedupeItems(items).sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
   }
-  const RANGE_LABEL = { all: '全部まとめ', 'pv-idiom': '句動詞・熟語', 'abceed-all': 'abceed単語',
-    'abceed-a': 'abceed単語・A1〜A2', 'abceed-b': 'abceed単語・B1〜B2', 'abceed-c': 'abceed単語・C1〜C2' };
-  const CEFR_BAND_LVS = { 'abceed-a': ['A1', 'A2'], 'abceed-b': ['B1', 'B2'], 'abceed-c': ['C1', 'C2'] };
+  const RANGE_LABEL = { all: '全部まとめ', 'fixed-all': '定型表現' };
+  const CEFR_BAND_LVS = {};
+  [['word', '単語'], ['idiom', '熟語'], ['pv', '句動詞']].forEach(([cls, label]) => {
+    RANGE_LABEL[cls + '-all'] = label;
+    [['a', 'A1〜A2', ['A1', 'A2']], ['b', 'B1〜B2', ['B1', 'B2']], ['c', 'C1〜C2', ['C1', 'C2']]].forEach(([band, name, lvs]) => {
+      RANGE_LABEL[cls + '-' + band] = label + '・' + name;
+      CEFR_BAND_LVS[cls + '-' + band] = lvs;
+    });
+  });
   function inRange(it, rangeId) {
-    if (rangeId === 'pv-idiom') return it.kind === 'pv' || it.kind === 'idiom';
-    if (rangeId === 'abceed-all') return it.kind === 'abceed';
-    if (CEFR_BAND_LVS[rangeId]) return it.kind === 'abceed' && CEFR_BAND_LVS[rangeId].includes(it.cefr);
+    if (!rangeId || rangeId === 'all') return true;
+    const cls = rangeId.split('-')[0];
+    if (it.cls !== cls) return false;
+    if (CEFR_BAND_LVS[rangeId]) return CEFR_BAND_LVS[rangeId].includes(it.cefr);
     return true;
   }
   function renderProgress(rangeId, rangeItems) {
@@ -7553,11 +7596,10 @@ function startWordFocusQuiz(wordText) {
           // どの出題範囲からでも抽出できるよう、関係する範囲のキー全部に反映する
           const m = loadJSON('pv_study_question_marks', {}), k = 'all:' + it.markId;
           const keys = [k];
-          if (it.kind === 'pv' || it.kind === 'idiom') keys.push('pv-idiom:' + it.markId);
-          if (it.kind === 'abceed') {
-            keys.push('abceed-all:' + it.word.toLowerCase());
-            const band = { A1: 'abceed-a', A2: 'abceed-a', B1: 'abceed-b', B2: 'abceed-b', C1: 'abceed-c', C2: 'abceed-c' }[it.cefr];
-            if (band) keys.push(band + ':' + it.word.toLowerCase());
+          if (it.cls) {
+            keys.push(it.cls + '-all:' + it.markId);
+            const band = { A1: 'a', A2: 'a', B1: 'b', B2: 'b', C1: 'c', C2: 'c' }[it.cefr];
+            if (band) keys.push(it.cls + '-' + band + ':' + it.markId);
           }
           const on = !m[k];
           keys.forEach(key => { if (on) m[key] = true; else delete m[key]; });
@@ -7739,7 +7781,7 @@ function startWordFocusQuiz(wordText) {
         id: key, word: baseForm(w.verb), meaning: w.meaning || '', ex: w.ex1 || '', ja: w.ja1 || '',
         ex2: w.ex2 || '', ja2: w.ja2 || '', def: w.def || '', nuance: w.nuance || '', alt: w.alt || '',
         noteRaw: w, etymology: w.etymology || '', illustration: w.illustration,
-        freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr, particle: particleOf(w),
+        freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr, cls: 'pv', particle: particleOf(w),
         sub: '句動詞', ownKey: key, streak: Math.max((srs[key] && srs[key].reps) || 0, (ab && ab.streak) || 0),
         status: !rec && !srs[key] && !ab ? 'new' : ((rec && rec.ng > 0) || (ab && ab.ng > ab.ok) || srsDuePassed(srs[key] && srs[key].dueDate) || srsDuePassed(ab && ab.dueDate) ? 'review' : 'learned'),
         dueDate: [srs[key] && srs[key].dueDate, ab && ab.dueDate].filter(Boolean).sort()[0],
@@ -7764,7 +7806,7 @@ function startWordFocusQuiz(wordText) {
       return {
         id: key, word: it.phrase, meaning: it.meaning || '', ex: it.ex || '', ja: it.ja || '',
         nuance: it.nuance || '', etymology: it.etymology || '',
-        freq: it.freq, freqKind: 'id', freqNo: it.no, cefr: it.cefr,
+        freq: it.freq, freqKind: 'id', freqNo: it.no, cefr: (idiomCefrOf(it) || {}).lv, cefrEst: !!(idiomCefrOf(it) || {}).est, cls: it.category === 'verb-pattern' ? 'fixed' : 'idiom',
         sub: it.categoryLabel || '熟語', ownKey: key, streak: Math.max((srs[key] && srs[key].reps) || 0, (ab && ab.streak) || 0),
         status: !rec && !srs[key] && !ab ? 'new' : ((rec && rec.ng > 0) || (ab && ab.ng > ab.ok) || srsDuePassed(srs[key] && srs[key].dueDate) || srsDuePassed(ab && ab.dueDate) ? 'review' : 'learned'),
         dueDate: [srs[key] && srs[key].dueDate, ab && ab.dueDate].filter(Boolean).sort()[0],
@@ -7788,7 +7830,7 @@ function startWordFocusQuiz(wordText) {
       const k = w.word.toLowerCase(), p = prog[k];
       return {
         id: k, word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
-        cefr: (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est,
+        cefr: (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est, cls: classifyWordClass(w.word),
         sub: 'abceed単語・' + w.labels.join(' / '), ownKey: 'abceed:' + k, streak: (p && p.streak) || 0,
         status: !p || (!p.ok && !p.ng) ? 'new' : (p.ok > p.ng && !srsDuePassed(p.dueDate) ? 'learned' : 'review'),
         dueDate: p && p.dueDate,
@@ -7812,7 +7854,7 @@ function startWordFocusQuiz(wordText) {
       const k = w.english.trim().toLowerCase(), p = prog[k];
       return {
         id: k, word: w.english, meaning: w.japanese || '', ex: w.example || '', ja: w.exampleJa || '',
-        sub: 'MY辞書', ownKey: 'mydict:' + k, streak: (p && p.streak) || 0,
+        cefr: (cefrOf(w.english) || {}).lv, cefrEst: !!(cefrOf(w.english) || {}).est, cls: classifyWordClass(w.english), sub: 'MY辞書', ownKey: 'mydict:' + k, streak: (p && p.streak) || 0,
         status: !p || (!p.ok && !p.ng) ? 'new' : (p.ok > p.ng && !srsDuePassed(p.dueDate) ? 'learned' : 'review'),
         dueDate: p && p.dueDate,
         wrongEver: !!(p && p.ng > 0),
@@ -7839,16 +7881,19 @@ function startWordFocusQuiz(wordText) {
     const tag = (src, items) => items.map(it => Object.assign({}, it, { id: src + ':' + it.id }));
     return dedupeItems(tag('pv', pvItems()).concat(tag('idiom', idiomItems())));
   }
-  // 出題範囲: 全部／句動詞・熟語／abceed単語＋abceed単語のCEFR帯（A1〜A2／B1〜B2／C1〜C2）
-  const CEFR_BANDS = [['abceed-a', 'A1〜A2', ['A1', 'A2']], ['abceed-b', 'B1〜B2', ['B1', 'B2']], ['abceed-c', 'C1〜C2', ['C1', 'C2']]];
+  // 出題範囲: 全部／単語・熟語・句動詞（abceed含め一緒くた）×CEFR帯（A1〜A2／B1〜B2／C1〜C2）
+  const CLASS_DEFS = [['word', '単語'], ['idiom', '熟語'], ['pv', '句動詞']];
+  const CEFR_BANDS = [['a', 'A1〜A2', ['A1', 'A2']], ['b', 'B1〜B2', ['B1', 'B2']], ['c', 'C1〜C2', ['C1', 'C2']]];
   const RANGES = [
     { id: 'all', name: '全部', items: allItems },
-    { id: 'pv-idiom', name: '句動詞・熟語', items: pvIdiomItems },
-    { id: 'abceed-all', name: 'abceed単語', items: () => abceedItems(null) },
-    ...CEFR_BANDS.map(([id, name, lvs]) => ({
-      id, name: 'abceed単語・' + name,
-      items: () => abceedItems(null).filter(it => lvs.includes(it.cefr)),
-    })),
+    ...CLASS_DEFS.flatMap(([cls, label]) => [
+      { id: cls + '-all', name: label, items: () => allItems().filter(it => it.cls === cls) },
+      ...CEFR_BANDS.map(([band, name, lvs]) => ({
+        id: cls + '-' + band, name: label + '・' + name,
+        items: () => allItems().filter(it => it.cls === cls && lvs.includes(it.cefr)),
+      })),
+    ]),
+    { id: 'fixed-all', name: '定型表現', items: () => allItems().filter(it => it.cls === 'fixed') },
   ];
   let rangeIdx = 0; // 最初は全部
   let screen = 'home'; // home | list | settings | quiz | done
@@ -8217,7 +8262,7 @@ function startWordFocusQuiz(wordText) {
         (n >= OWN_SENT_MIN_REPS ? '・作文解放済み' : `・あと${OWN_SENT_MIN_REPS - n}回で作文解放`); }
     $('st-play-btn').dataset.text = (mode === 'ex' && it.ex) ? it.ex : it.word;
     $('st-reveal-word').textContent = it.word;
-    setExplainCefr($('st-reveal-cefr'), it.cefr, it.cefrEst);
+    setExplainCefr($('st-reveal-cefr'), it.cls === 'fixed' ? null : it.cefr, it.cefrEst);
     $('st-reveal-speak').dataset.text = it.word;
     $('st-reveal-meaning').innerHTML = meaningWithPosHtml(it.word, it.meaning, it.sub === '句動詞' ? 'pv' : '');
     $('st-reveal-ex').innerHTML = highlightEx(it);

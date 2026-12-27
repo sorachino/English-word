@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '335'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '336'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7685,6 +7685,8 @@ function startWordFocusQuiz(wordText) {
     $('st-bottom').hidden = name === 'quiz' || name === 'done' || name === 'score' || name === 'check' || name === 'settings';
     // 左上の×ボタンは学習結果から学習トップへ戻る時だけ出す（ホーム・クイズ中・設定・一覧では出さない）
     $('st-close-btn').style.display = name === 'done' ? '' : 'none';
+    // 学習結果画面ではbuild表示を出さない（タイトル「学習結果 3 / 10」を省略させないため）
+    $('st-brand-sub').style.display = name === 'done' ? 'none' : '';
     // 右上の3点メニュー（学習設定）はクイズ出題中は消す（炎ピルの位置がずれないよう場所は残す）。
     // 学習設定画面では同じ位置を×にして、押すと戻れるようにする
     $('st-menu-btn').style.visibility = (name === 'quiz' || name === 'score' || name === 'check') ? 'hidden' : '';

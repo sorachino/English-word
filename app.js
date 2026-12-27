@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '340'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '341'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7439,10 +7439,13 @@ function startWordFocusQuiz(wordText) {
     });
     return dedupeItems(items).sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
   }
-  const RANGE_LABEL = { all: '全部まとめ', 'pv-idiom': '句動詞・熟語', 'abceed-all': 'abceed単語' };
+  const RANGE_LABEL = { all: '全部まとめ', 'pv-idiom': '句動詞・熟語', 'abceed-all': 'abceed単語',
+    'abceed-a': 'abceed単語・A1〜A2', 'abceed-b': 'abceed単語・B1〜B2', 'abceed-c': 'abceed単語・C1〜C2' };
+  const CEFR_BAND_LVS = { 'abceed-a': ['A1', 'A2'], 'abceed-b': ['B1', 'B2'], 'abceed-c': ['C1', 'C2'] };
   function inRange(it, rangeId) {
     if (rangeId === 'pv-idiom') return it.kind === 'pv' || it.kind === 'idiom';
     if (rangeId === 'abceed-all') return it.kind === 'abceed';
+    if (CEFR_BAND_LVS[rangeId]) return it.kind === 'abceed' && CEFR_BAND_LVS[rangeId].includes(it.cefr);
     return true;
   }
   function renderProgress(rangeId, rangeItems) {
@@ -7503,7 +7506,11 @@ function startWordFocusQuiz(wordText) {
           const m = loadJSON('pv_study_question_marks', {}), k = 'all:' + it.markId;
           const keys = [k];
           if (it.kind === 'pv' || it.kind === 'idiom') keys.push('pv-idiom:' + it.markId);
-          if (it.kind === 'abceed') keys.push('abceed-all:' + it.word.toLowerCase());
+          if (it.kind === 'abceed') {
+            keys.push('abceed-all:' + it.word.toLowerCase());
+            const band = { A1: 'abceed-a', A2: 'abceed-a', B1: 'abceed-b', B2: 'abceed-b', C1: 'abceed-c', C2: 'abceed-c' }[it.cefr];
+            if (band) keys.push(band + ':' + it.word.toLowerCase());
+          }
           const on = !m[k];
           keys.forEach(key => { if (on) m[key] = true; else delete m[key]; });
           saveJSON('pv_study_question_marks', m);
@@ -7623,14 +7630,15 @@ function startWordFocusQuiz(wordText) {
     };
   }
   function saveSettings(s) { saveJSON(LS_SETTINGS, s); }
-  // ---- 従来クイズの詳細設定（使用頻度/パーティクル/出題モード/問題数）との同期 ----
-  // 出題内容は学習トップのスワイプ（出題範囲）で決めるので、設定項目には置かない
-  // 保存先は従来のlocalStorageキーをそのまま使い、隠したクイズタブ側コントロールも合わせて更新する
-  const quizFreqVal = () => localStorage.getItem('pv_quiz_freq') || 'all';
-  // 使用頻度フィルタ: freqが無い語（abceed単語）はCEFR帯（A1〜A2/B1〜B2/C1〜C2）で判定
-  const freqMatch = (it, fq) => fq === 'all' || it.freq === fq ||
-    (!it.freq && it.cefr && ({ high: ['A1', 'A2'], mid: ['B1', 'B2'], low: ['C1', 'C2'] }[fq] || []).includes(it.cefr)) ||
-    (!it.freq && !it.cefr);
+  // ---- 従来クイズの詳細設定（パーティクル/出題モード/問題数）との同期 ----
+  // 出題内容は学習トップのスワイプ（出題範囲）で決めるので、設定項目には置かない。
+  // 使用頻度の設定は廃止（CEFR帯の範囲で分ける）。保存済みの絞り込みが残らないよう
+  // 従来クイズ側の使用頻度セレクトも「すべて」に戻しておく。
+  ['quiz-freq', 'idiom-quiz-freq', 'mix-quiz-freq'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = 'all';
+  });
+  ['pv_quiz_freq', 'pv_idiom_freq', 'pv_mix_freq'].forEach(k => localStorage.setItem(k, 'all'));
   const quizParticleVal = () => localStorage.getItem('pv_quiz_particle') || 'all';
   const quizModeVal = () => { const v = localStorage.getItem('pv_quiz_mode') || 'normal'; return (v === 'matching' || v === 'listening') ? 'normal' : v; };
   function clickChip(sel) { const el = document.querySelector(sel); if (el) el.click(); }
@@ -7639,12 +7647,6 @@ function startWordFocusQuiz(wordText) {
     if (el && [...el.options].some(o => o.value === val)) {
       el.value = val; el.dispatchEvent(new Event('change', { bubbles: true }));
     }
-  }
-  function applyQuizFreq(v) {
-    ['quiz-freq', 'idiom-quiz-freq', 'mix-quiz-freq'].forEach(id => setSelect(id, v));
-    localStorage.setItem('pv_quiz_freq', v);
-    localStorage.setItem('pv_idiom_freq', v);
-    localStorage.setItem('pv_mix_freq', v);
   }
   function applyQuizParticle(v) {
     setSelect('quiz-particle', v);
@@ -7789,11 +7791,16 @@ function startWordFocusQuiz(wordText) {
     const tag = (src, items) => items.map(it => Object.assign({}, it, { id: src + ':' + it.id }));
     return dedupeItems(tag('pv', pvItems()).concat(tag('idiom', idiomItems())));
   }
-  // 出題範囲は3つだけ: 全部／句動詞・熟語／abceed単語（ラベル別カテゴリーは出さない）
+  // 出題範囲: 全部／句動詞・熟語／abceed単語＋abceed単語のCEFR帯（A1〜A2／B1〜B2／C1〜C2）
+  const CEFR_BANDS = [['abceed-a', 'A1〜A2', ['A1', 'A2']], ['abceed-b', 'B1〜B2', ['B1', 'B2']], ['abceed-c', 'C1〜C2', ['C1', 'C2']]];
   const RANGES = [
     { id: 'all', name: '全部', items: allItems },
     { id: 'pv-idiom', name: '句動詞・熟語', items: pvIdiomItems },
     { id: 'abceed-all', name: 'abceed単語', items: () => abceedItems(null) },
+    ...CEFR_BANDS.map(([id, name, lvs]) => ({
+      id, name: 'abceed単語・' + name,
+      items: () => abceedItems(null).filter(it => lvs.includes(it.cefr)),
+    })),
   ];
   let rangeIdx = 0; // 最初は全部
   let screen = 'home'; // home | list | settings | quiz | done
@@ -8025,7 +8032,6 @@ function startWordFocusQuiz(wordText) {
     ['question', '? をつけた問題', '?付きの問題を抽出します。', '#c86dd7'],
     ['wrong', '間違えた問題', '過去に間違えたことのある問題を抽出します。', '#e53935'],
   ];
-  const QUIZ_FREQS = [['all', 'すべて'], ['high', 'A1〜A2（高）'], ['mid', 'B1〜B2（中）'], ['low', 'C1〜C2（低）']];
   const QUIZ_MODES = [['normal', '通常'], ['reverse', '逆方向'], ['random', 'ランダム'],
     ['order', '並び替え']];
   function fillSelect(elId, options, current, onPick) {
@@ -8038,7 +8044,6 @@ function startWordFocusQuiz(wordText) {
   }
   function renderSettings() {
     const s = settings();
-    fillSelect('st-quiz-freq', QUIZ_FREQS, quizFreqVal(), applyQuizFreq);
     fillSelect('st-quiz-mode', QUIZ_MODES, quizModeVal(), applyQuizMode);
     const psel = $('st-quiz-particle'), src = document.getElementById('quiz-particle');
     if (psel && src) {
@@ -8096,9 +8101,8 @@ function startWordFocusQuiz(wordText) {
     const doneSet = new Set(lastResults.map(r => r.it));
     let pool = (kind === 'new' ? items.filter(it => it.status === 'new')
       : reviewPool(items)).filter(it => !doneSet.has(it));
-    const fq = quizFreqVal(), pt = quizParticleVal();
+    const pt = quizParticleVal();
     const filtered = pool.filter(it =>
-      freqMatch(it, fq) &&
       (pt === 'all' || !it.particle || it.particle === pt));
     return filtered.length ? filtered : pool;
   }
@@ -8130,11 +8134,10 @@ function startWordFocusQuiz(wordText) {
       : kind === 'list' ? (revPool.length ? revPool : items)
       : (revPool.length ? revPool : newPool);
     if (!pool.length) pool = items;
-    // 使用頻度・パーティクルの詳細設定は出題プールにだけ効かせる（件数表示は範囲全体）。
+    // パーティクルの詳細設定は出題プールにだけ効かせる（件数表示は範囲全体）。
     // 絞り込みで空になる場合は絞り込みなしで出題する
-    const fq = quizFreqVal(), pt = quizParticleVal();
+    const pt = quizParticleVal();
     const filtered = pool.filter(it =>
-      freqMatch(it, fq) &&
       (pt === 'all' || !it.particle || it.particle === pt));
     const src = filtered.length ? filtered : pool;
     startQuiz(kind === 'review' ? pickReview(src, s.count) : pick(src, s.count), kind, 'sort-quiz');
@@ -8159,7 +8162,8 @@ function startWordFocusQuiz(wordText) {
     // 範囲名と出典が重なる時（abceed単語／abceed単語・日常 など）は出典だけ出す
     { const rn = range().name;
       $('st-q-sub').textContent =
-        (it.sub === rn || it.sub.startsWith(rn + '・')) ? it.sub : `${rn}／${it.sub}`; }
+        (it.sub === rn || it.sub.startsWith(rn + '・') || (rn.startsWith('abceed単語・') && it.sub.startsWith('abceed単語・')))
+          ? it.sub : `${rn}／${it.sub}`; }
     { const n = wordStatsOf(it.ownKey).streak;
       $('st-q-streak').textContent = `連続正解 ${n}回` +
         (n >= OWN_SENT_MIN_REPS ? '・作文解放済み' : `・あと${OWN_SENT_MIN_REPS - n}回で作文解放`); }
@@ -8366,7 +8370,7 @@ function startWordFocusQuiz(wordText) {
   $('st-settings-done-btn').addEventListener('click', () => { renderHome(); show('home'); });
   $('st-reset-btn').addEventListener('click', () => {
     saveSettings(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)));
-    applyQuizFreq('all'); applyQuizParticle('all');
+    applyQuizParticle('all');
     applyQuizMode('normal'); applyQuizCount(DEFAULT_SETTINGS.count);
     renderSettings();
   });

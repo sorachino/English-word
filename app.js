@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '341'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '342'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -143,6 +143,54 @@ function loadJSON(key, fallback) {
   catch (e) { return fallback; }
 }
 function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+// build 342: abceed単語の末尾記号等を除去（hype.→hype 等24件）したため、
+// 旧キーで保存された学習記録（進捗・作文・?マーク）を新キーへ引き継ぐ。
+(function migrateAbceedRenames() {
+  const RENAMES = {
+    'right as rain.': 'right as rain', 'side by side.': 'side by side',
+    'that’s perfect.': 'that’s perfect', 'a is one thing,b is another': 'a is one thing, b is another',
+    'hold (': 'hold', 'never+': 'never', 'something you need?': 'something you need',
+    'please find ... attached': 'please find attached', 'put right (an error or fault):': 'put right',
+    'hype.': 'hype', 'i don’t ,either': 'i don’t, either', 'once again,': 'once again',
+    'do i know you?': 'do i know you', '〜only to do〜': 'only to do',
+    'are you serious?': 'are you serious', 'frankly speaking,': 'frankly speaking',
+    'strictly speaking,': 'strictly speaking', "let's split the bill.": "let's split the bill",
+    "let's go dutch.": "let's go dutch", 'i’m at a loss for words.': 'i’m at a loss for words',
+    'can i get your input?': 'can i get your input',
+    'i’m gonna be brutally honest with you.': 'i’m gonna be brutally honest with you',
+    'funnily enough,': 'funnily enough', '（have）got to': 'have got to',
+  };
+  try {
+    const prog = loadJSON('abceed_progress', {});
+    let changed = false;
+    for (const [oldK, newK] of Object.entries(RENAMES)) {
+      if (!prog[oldK]) continue;
+      const o = prog[oldK], t = prog[newK] || (prog[newK] = { ok: 0, ng: 0, streak: 0 });
+      t.ok = (t.ok || 0) + (o.ok || 0); t.ng = (t.ng || 0) + (o.ng || 0);
+      t.streak = Math.max(t.streak || 0, o.streak || 0);
+      if (o.dueDate && (!t.dueDate || o.dueDate < t.dueDate)) t.dueDate = o.dueDate;
+      if (o.intervalDays && !t.intervalDays) t.intervalDays = o.intervalDays;
+      delete prog[oldK]; changed = true;
+    }
+    if (changed) saveJSON('abceed_progress', prog);
+    const own = loadJSON('pv_own_sentences', {});
+    changed = false;
+    for (const [oldK, newK] of Object.entries(RENAMES)) {
+      const ok = 'abceed:' + oldK, nk = 'abceed:' + newK;
+      if (own[ok] && !own[nk]) { own[nk] = own[ok]; delete own[ok]; changed = true; }
+    }
+    if (changed) saveJSON('pv_own_sentences', own);
+    const marks = loadJSON('pv_study_question_marks', {});
+    changed = false;
+    for (const k of Object.keys(marks)) {
+      for (const [oldK, newK] of Object.entries(RENAMES)) {
+        if (k.endsWith(':' + oldK)) { marks[k.slice(0, -oldK.length) + newK] = marks[k]; delete marks[k]; changed = true; break; }
+      }
+    }
+    if (changed) saveJSON('pv_study_question_marks', marks);
+  } catch (e) {}
+})();
 
 // ===================== データ統合 =====================
 function myWords() { return loadJSON(LS.MY_WORDS, []); }

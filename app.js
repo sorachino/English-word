@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '336'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '337'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -722,22 +722,59 @@ function daysBetween(dateStrA, dateStrB) {
   const a = new Date(ay, am - 1, ad), b = new Date(by, bm - 1, bd);
   return Math.round((a - b) / 86400000);
 }
+// 間隔反復: 正解するたびに次回復習までの間隔を 1→3→7→14→30日 と延ばし、
+// 間違えたらリセットして翌日に戻す。期限が来た語は「要復習」になる。
+const SRS_INTERVALS = [1, 3, 7, 14, 30];
+function srsIntervalFor(reps) { return SRS_INTERVALS[Math.min(Math.max(reps, 1) - 1, SRS_INTERVALS.length - 1)]; }
+function addDaysKey(baseKey, days) {
+  const [y, m, d] = baseKey.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + days);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+function srsDuePassed(dueDate) { return !!dueDate && daysBetween(todayKey(), dueDate) >= 0; }
+function srsOverdueDays(dueDate) { return dueDate ? daysBetween(todayKey(), dueDate) : -9999; }
+// 進捗レコード（abceed/MY辞書）に期限を持たせる。streak=連続正解回数が段階。
+function updateProgressSrs(entry, ok) {
+  entry.interval = ok ? srsIntervalFor(entry.streak || 1) : 1;
+  entry.dueDate = addDaysKey(todayKey(), entry.interval);
+  entry.lastAt = Date.now();
+}
+// 既存データ移行（build 337）: 期限がとっくに過ぎた語が一斉に要復習にならないよう、
+// 移行日より前に期限切れだった分は期限が古い順に14日間に分散させる。
+// abceed/MY辞書は期限データが無いので、次に解いた時から間隔反復が始まる。
+const LS_SRS_MIG = 'pv_srs_due_migration_337';
+function migrateSrsDueDates() {
+  let migDate = localStorage.getItem(LS_SRS_MIG);
+  if (!migDate) { migDate = todayKey(); localStorage.setItem(LS_SRS_MIG, migDate); }
+  [LS.SRS, 'pv_idiom_srs'].forEach(storeKey => {
+    const srs = loadJSON(storeKey, {});
+    const overdue = Object.values(srs)
+      .filter(e => e && e.dueDate && e.dueDate < migDate && !e.mig337)
+      .sort((a, b) => a.dueDate < b.dueDate ? -1 : 1);
+    if (!overdue.length) return;
+    const perDay = Math.max(1, Math.ceil(overdue.length / 14));
+    overdue.forEach((e, i) => {
+      e.dueDate = addDaysKey(todayKey(), Math.floor(i / perDay));
+      e.mig337 = 1;
+    });
+    saveJSON(storeKey, srs);
+  });
+}
+migrateSrsDueDates();
 function updateSrs(key, ok, usedHelp) {
   const srs = loadSrs();
   const today = todayKey();
   const entry = srs[key] || { interval: 1, dueDate: today, reps: 0 };
   if (ok && !usedHelp) {
     entry.reps = (entry.reps || 0) + 1;
-    entry.interval = entry.reps <= 1 ? 1 : Math.min(60, entry.interval * 2);
+    entry.interval = srsIntervalFor(entry.reps);
   } else if (ok && usedHelp) {
     entry.interval = entry.interval || 1; // ヒント使用の正解は間隔を伸ばさず据え置き
   } else {
     entry.interval = 1;
     entry.reps = 0;
   }
-  const due = new Date();
-  due.setDate(due.getDate() + entry.interval);
-  entry.dueDate = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}`;
+  entry.dueDate = addDaysKey(today, entry.interval);
   srs[key] = entry;
   saveSrs(srs);
 }
@@ -767,9 +804,9 @@ function srsDuePool(words) {
     return s !== null && s <= 0;
   });
 }
-// 復習間隔の段階バー。次の出題までの間隔 1→2→4→8→16→32→60日 の7段階。reps（連続正解回数）が段階。
+// 復習間隔の段階バー。次の出題までの間隔 1→3→7→14→30日 の5段階。reps（連続正解回数）が段階。
 // 不正解で0に戻る。ヒントを使った正解は間隔を据え置くので段階も進まない
-const SRS_LEVELS = 7;
+const SRS_LEVELS = 5;
 function srsBarHtml(entry, lost) {
   // lost: 不正解で失った段階数。そこまでは線だけの丸（○）で残し、どこまで積んでいたかが分かるようにする
   const lv = Math.min(SRS_LEVELS, Math.max(0, (entry && entry.reps) || 0));
@@ -964,13 +1001,15 @@ function wordStatsOf(ownKey) {
   const ok = rec ? (rec.ok || 0) : 0;
   const ng = rec ? (typeof rec.totalNg === 'number' ? rec.totalNg : (rec.ng || 0)) : 0;
   const streak = srs ? (srs.reps || 0) : (rec ? (rec.streak || 0) : 0);
+  const dueDate = (srs && srs.dueDate) || (rec && rec.dueDate) || null;
   let status = 'new';
   if (rec || srs) {
     if (kind === 'pv' || kind === 'idiom') status = (rec && rec.ng > 0) ? 'review' : 'learned';
     else status = ok > ng ? 'learned' : 'review';
+    if (srsDuePassed(dueDate)) status = 'review'; // 復習期限が来たら要復習
     if (!ok && !ng && !srs) status = 'new';
   }
-  return { ok, ng, streak, status, lastAt: rec && rec.lastAt, dueDate: srs && srs.dueDate, interval: srs && srs.interval };
+  return { ok, ng, streak, status, lastAt: rec && rec.lastAt, dueDate, interval: (srs && srs.interval) || (rec && rec.interval) };
 }
 
 // 品詞バッジ: 意味の左に四角枠で1文字（名・代・動・形・副・前・接・間・助）。
@@ -1040,7 +1079,7 @@ function wordDetailHtml(d) {
       <div class="wd-score-top">
         <span class="wd-status-pill"><span class="st-status-dot" style="background:${statusColor}"></span>${statusLabel}</span>
         ${lastStr ? `<span class="wd-score-meta">最後に解いた日 ${lastStr}</span>` : ''}
-        ${st.dueDate ? `<span class="wd-score-meta">次の復習 ${escHtml(st.dueDate.replace(/-/g, '/'))}</span>` : ''}
+        ${st.dueDate ? `<span class="wd-score-meta">次回 ${parseInt(st.dueDate.slice(5, 7), 10)}/${parseInt(st.dueDate.slice(8, 10), 10)}</span>` : ''}
       </div>
       <div class="wd-score-grid">
         ${scoreCell('○', st.ok + '<span class="wd-score-unit">回</span>', '正解', 'wd-ok')}
@@ -4517,7 +4556,7 @@ function pullAndMergeCloud(nickname, verbose) {
         localSrs[key] = { interval: cs.interval || 1, dueDate: cs.dueDate || todayKey(), reps: cs.reps || 0 };
         sub = true;
       });
-      if (sub) { saveJSON(LS.SRS, localSrs); changed = true; }
+      if (sub) { saveJSON(LS.SRS, localSrs); migrateSrsDueDates(); changed = true; }
     }
 
     if (cloud.log && typeof cloud.log === 'object') {
@@ -5348,11 +5387,9 @@ function recordIdiomResult(key, ok) {
 function updateIdiomSrs(key, ok) {
   const srs = loadJSON(LS_IDIOM_SRS, {});
   const entry = srs[key] || { interval: 1, dueDate: todayKey(), reps: 0 };
-  if (ok) { entry.reps = (entry.reps || 0) + 1; entry.interval = entry.reps <= 1 ? 1 : Math.min(60, entry.interval * 2); }
+  if (ok) { entry.reps = (entry.reps || 0) + 1; entry.interval = srsIntervalFor(entry.reps); }
   else { entry.interval = 1; entry.reps = 0; }
-  const due = new Date();
-  due.setDate(due.getDate() + entry.interval);
-  entry.dueDate = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}`;
+  entry.dueDate = addDaysKey(todayKey(), entry.interval);
   srs[key] = entry;
   saveJSON(LS_IDIOM_SRS, srs);
 }
@@ -5367,8 +5404,8 @@ function isNewIdiom(key) {
 function idiomStatusClass(key) {
   const answered = loadJSON(LS_IDIOM_ANSWERED, {});
   const rec = answered[key];
-  if (rec) return rec.ng > 0 ? ' status-ng' : ' status-ok';
-  if (loadJSON(LS_IDIOM_SRS, {})[key]) return ' status-ok';
+  if (rec) return (rec.ng > 0 || srsDuePassed(loadJSON(LS_IDIOM_SRS, {})[key] && loadJSON(LS_IDIOM_SRS, {})[key].dueDate)) ? ' status-ng' : ' status-ok';
+  if (loadJSON(LS_IDIOM_SRS, {})[key]) return srsDuePassed(loadJSON(LS_IDIOM_SRS, {})[key].dueDate) ? ' status-ng' : ' status-ok';
   return '';
 }
 function idiomAnswerStatsHtml(key) {
@@ -5458,7 +5495,7 @@ function mergeIdiomFromCloud(cloud, db, nickname) {
   });
   if (wChanged) saveJSON(LS_IDIOM_WEAK, localWeak);
   if (aChanged) saveJSON(LS_IDIOM_ANSWERED, localAns);
-  if (sChanged) saveJSON(LS_IDIOM_SRS, localSrs);
+  if (sChanged) { saveJSON(LS_IDIOM_SRS, localSrs); migrateSrsDueDates(); }
 
   // この端末にだけある記録（今回の同期対応より前に学習した分など）をクラウドへ上げる
   const updates = {};
@@ -6920,7 +6957,7 @@ function startWordFocusQuiz(wordText) {
   function statusOf(w, prog) {
     const p = prog[w.word.toLowerCase()];
     if (!p || (!p.ok && !p.ng)) return '';
-    return p.ok > p.ng ? 'status-ok' : 'status-ng';
+    return p.ok > p.ng && !srsDuePassed(p.dueDate) ? 'status-ok' : 'status-ng';
   }
   function streakOf(w, prog) {
     const p = (prog || progress())[w.word.toLowerCase()];
@@ -7028,6 +7065,7 @@ function startWordFocusQuiz(wordText) {
     prog[k] = prog[k] || { ok: 0, ng: 0, streak: 0 };
     if (ok) { prog[k].ok++; prog[k].streak = (prog[k].streak || 0) + 1; }
     else { prog[k].ng++; prog[k].streak = 0; }
+    updateProgressSrs(prog[k], ok);
     saveJSON(LS_KEY, prog);
     logToday(ok);
     recordGenericAnswerLog('abceed', w.word, 'abceed:' + k, ok, 'abceed-' + (sessionId || ''));
@@ -7295,11 +7333,14 @@ function startWordFocusQuiz(wordText) {
       else if (it.kind === 'idiom') { rec = idAns[it.ownKey]; srs = idSrs[it.ownKey]; }
       else { rec = pvAns[it.ownKey]; srs = pvSrs[it.ownKey]; }
       // 学習トップのバー/ドーナツと同じ基準:
-      // 句動詞/熟語は連続誤答(ng)>0で要復習、Abceed/MY辞書は正解数>誤答数で習得済
+      // 句動詞/熟語は連続誤答(ng)>0で要復習、Abceed/MY辞書は正解数>誤答数で習得済。
+      // どちらも復習期限（間隔反復）が来たら要復習。
+      const dueDate = (srs && srs.dueDate) || (rec && rec.dueDate);
       if (it.kind === 'pv' || it.kind === 'idiom')
         it.status = !rec && !srs ? 'new' : (rec && rec.ng > 0 ? 'review' : 'learned');
       else
         it.status = !rec || (!rec.ok && !rec.ng) ? 'new' : (rec.ok > rec.ng ? 'learned' : 'review');
+      if (it.status === 'learned' && srsDuePassed(dueDate)) it.status = 'review';
     });
     return items.sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
   }
@@ -7419,7 +7460,7 @@ function startWordFocusQuiz(wordText) {
       `abceed単語 ${items.length}語` + (label !== 'all' ? `（${label}）` : '');
     listEl.innerHTML = items.slice(0, shown).map(w => {
       const p = prog[w.word.toLowerCase()];
-      const st = !p || (!p.ok && !p.ng) ? '' : (p.ok > p.ng ? 'status-ok' : 'status-ng');
+      const st = !p || (!p.ok && !p.ng) ? '' : (p.ok > p.ng && !srsDuePassed(p.dueDate) ? 'status-ok' : 'status-ng');
       const badges = '<span class="abceed-label-badge">abceed</span>' +
         w.labels.map(l => `<span class="abceed-label-badge">${escHtml(l)}</span>`).join('') +
         (w.count > 1 ? `<span class="abceed-label-badge">×${w.count}登録</span>` : '');
@@ -7460,8 +7501,8 @@ function startWordFocusQuiz(wordText) {
 // 範囲: 句動詞 / 熟語・イディオム / abceed単語（全部・ラベル別）/ MY辞書。
 // 判定基準:
 //   未学習 = 解答記録が無い語
-//   習得済 = 記録があり、直近が正解側（句動詞/熟語: 連続誤答0、Abceed/MY辞書: 正解数>誤答数）
-//   要復習 = 記録はあるが習得済でない語
+//   習得済 = 記録があり、直近が正解側（句動詞/熟語: 連続誤答0、Abceed/MY辞書: 正解数>誤答数）で復習期限前
+//   要復習 = 記録はあるが習得済でない語（間隔反復の期限が来た語を含む）
 // 進捗は既存ストア（pv_answered/pv_srs、pv_idiom_*、abceed_progress）を流用し、
 // MY辞書だけ pv_study_progress に {englishLower:{ok,ng,streak}} で記録する。
 // 「?」マークは pv_study_question_marks に {範囲id:項目id: true} で保存する。
@@ -7553,7 +7594,8 @@ function startWordFocusQuiz(wordText) {
         noteRaw: w, etymology: w.etymology || '', illustration: w.illustration,
         freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr, particle: particleOf(w),
         sub: '句動詞', ownKey: key, streak: (srs[key] && srs[key].reps) || 0,
-        status: !rec && !srs[key] ? 'new' : (rec && rec.ng > 0 ? 'review' : 'learned'),
+        status: !rec && !srs[key] ? 'new' : ((rec && rec.ng > 0) || srsDuePassed(srs[key] && srs[key].dueDate) ? 'review' : 'learned'),
+        dueDate: srs[key] && srs[key].dueDate,
         wrongEver: !!(rec && (rec.totalNg || 0) > 0),
         record(ok) {
           recordResult(key, ok ? 'first' : 'wrong');
@@ -7575,7 +7617,8 @@ function startWordFocusQuiz(wordText) {
         nuance: it.nuance || '', etymology: it.etymology || '',
         freq: it.freq, freqKind: 'id', freqNo: it.no, cefr: it.cefr,
         sub: it.categoryLabel || '熟語', ownKey: key, streak: (srs[key] && srs[key].reps) || 0,
-        status: !rec && !srs[key] ? 'new' : (rec && rec.ng > 0 ? 'review' : 'learned'),
+        status: !rec && !srs[key] ? 'new' : ((rec && rec.ng > 0) || srsDuePassed(srs[key] && srs[key].dueDate) ? 'review' : 'learned'),
+        dueDate: srs[key] && srs[key].dueDate,
         wrongEver: !!(rec && (rec.totalNg || 0) > 0),
         record(ok) {
           recordIdiomAnswered(key, ok);
@@ -7597,13 +7640,15 @@ function startWordFocusQuiz(wordText) {
         id: k, word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
         cefr: (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est,
         sub: 'abceed単語・' + w.labels.join(' / '), ownKey: 'abceed:' + k, streak: (p && p.streak) || 0,
-        status: !p || (!p.ok && !p.ng) ? 'new' : (p.ok > p.ng ? 'learned' : 'review'),
+        status: !p || (!p.ok && !p.ng) ? 'new' : (p.ok > p.ng && !srsDuePassed(p.dueDate) ? 'learned' : 'review'),
+        dueDate: p && p.dueDate,
         wrongEver: !!(p && p.ng > 0),
         record(ok) {
           const all = loadJSON('abceed_progress', {});
           all[k] = all[k] || { ok: 0, ng: 0, streak: 0 };
           if (ok) { all[k].ok++; all[k].streak = (all[k].streak || 0) + 1; }
           else { all[k].ng++; all[k].streak = 0; }
+          updateProgressSrs(all[k], ok);
           saveJSON('abceed_progress', all);
           logToday(ok);
           recordGenericAnswerLog('abceed', w.word, 'abceed:' + k, ok, sessionId);
@@ -7618,13 +7663,15 @@ function startWordFocusQuiz(wordText) {
       return {
         id: k, word: w.english, meaning: w.japanese || '', ex: w.example || '', ja: w.exampleJa || '',
         sub: 'MY辞書', ownKey: 'mydict:' + k, streak: (p && p.streak) || 0,
-        status: !p || (!p.ok && !p.ng) ? 'new' : (p.ok > p.ng ? 'learned' : 'review'),
+        status: !p || (!p.ok && !p.ng) ? 'new' : (p.ok > p.ng && !srsDuePassed(p.dueDate) ? 'learned' : 'review'),
+        dueDate: p && p.dueDate,
         wrongEver: !!(p && p.ng > 0),
         record(ok) {
           const all = loadJSON(LS_MYDICT_PROG, {});
           all[k] = all[k] || { ok: 0, ng: 0, streak: 0 };
           if (ok) { all[k].ok++; all[k].streak = (all[k].streak || 0) + 1; }
           else { all[k].ng++; all[k].streak = 0; }
+          updateProgressSrs(all[k], ok);
           saveJSON(LS_MYDICT_PROG, all);
           logToday(ok);
           recordGenericAnswerLog('mydict', w.english, 'mydict:' + k, ok, sessionId);
@@ -7922,6 +7969,12 @@ function startWordFocusQuiz(wordText) {
   // ---- 2択クイズ ----
   function highlightEx(it) { return highlightExampleHtml(it.word, it.ex); }
   function pick(pool, n) { return shuffle(pool.slice()).slice(0, Math.min(n, pool.length)); }
+  // 復習は期限切れが長い順を優先（同順位はランダム）。期限が無い要復習（間違えたまま等）は後ろ。
+  function pickReview(pool, n) {
+    return pool.map(it => ({ it, od: srsOverdueDays(it.dueDate), r: Math.random() }))
+      .sort((a, b) => b.od - a.od || a.r - b.r)
+      .slice(0, Math.min(n, pool.length)).map(x => x.it);
+  }
   function startQuiz(items, kind, method, phase) {
     if (!items.length) { toast('出題できる問題がありません'); return; }
     sessionId = 'study-' + Date.now();
@@ -7968,7 +8021,7 @@ function startWordFocusQuiz(wordText) {
       // 学習結果の「次へ」: 残り分だけ出題（残りが少なければその分だけ）
       const pool = nextPoolItems(kind);
       if (!pool.length) return false;
-      startQuiz(pick(pool, Math.min(s.count, pool.length)), kind, 'sort-quiz');
+      startQuiz(kind === 'review' ? pickReview(pool, Math.min(s.count, pool.length)) : pick(pool, Math.min(s.count, pool.length)), kind, 'sort-quiz');
       return true;
     }
     const newPool = items.filter(it => it.status === 'new');
@@ -7983,7 +8036,8 @@ function startWordFocusQuiz(wordText) {
     const filtered = pool.filter(it =>
       freqMatch(it, fq) &&
       (pt === 'all' || !it.particle || it.particle === pt));
-    startQuiz(pick(filtered.length ? filtered : pool, s.count), kind, 'sort-quiz');
+    const src = filtered.length ? filtered : pool;
+    startQuiz(kind === 'review' ? pickReview(src, s.count) : pick(src, s.count), kind, 'sort-quiz');
   }
   const current = () => quiz && quiz.items[quiz.idx];
   function renderQuestion() {

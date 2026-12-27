@@ -1573,7 +1573,9 @@ button .ic{display:block; margin:0 auto;}
    解説の長さ・開閉でボタン位置が変わらないよう、問題・解説側だけをスクロールさせる */
 #abceed-quiz{overflow:hidden;}
 #study-top:has(#st-quiz:not([hidden])){padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 14px); overflow:hidden;}
+/* スクロール領域は画面端まで広げ、左右16pxの余白は内側paddingで確保する。
+   こうしないと解説見出しのオレンジ帯（margin:0 -16px）がoverflowで切れて狭くなる */
 .abq-scroll{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
-  overscroll-behavior:contain; padding-bottom:8px;}
+  overscroll-behavior:contain; margin:0 -16px; padding:0 16px 8px; box-sizing:border-box;}
 .abq-footer{flex:none; background:#fff; padding-top:10px;}
 .abq-footer .abq-rounds{margin-top:0; padding-top:0;}

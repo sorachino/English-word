@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '345'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '347'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1217,7 +1217,7 @@ function idiomCefrOf(it) {
 // 解説見出し（単語と音声の間）のCEFRバッジ。データが無い語では出さない
 function setExplainCefr(el, lv, est) {
   if (!el) return;
-  el.textContent = lv ? `CEFR ${lv}${est ? '（推定）' : ''}` : '';
+  el.textContent = lv ? `CEFR ${lv}` : '';
   el.hidden = !lv;
 }
 function meaningWithPosHtml(word, meaning, hint) {
@@ -1237,7 +1237,7 @@ function wordDetailHtml(d) {
   const sec = (title, body) => body ? `<div class="wd-sec"><div class="wd-title">${title}</div>${body}</div>` : '';
   const badges = [
     (typeof freqBadgeHtml === 'function' && d.freq) ? freqBadgeHtml(d.freq, d.freqKind, d.freqNo, d.cefr) : '',
-    d.cefr && d.freqKind !== 'pv' && d.cls !== 'fixed' ? `<span class="wd-badge">CEFR ${escHtml(d.cefr)}${d.cefrEst ? '（推定）' : ''}</span>` : '',
+    d.cefr && d.freqKind !== 'pv' && d.cls !== 'fixed' ? `<span class="wd-badge">CEFR ${escHtml(d.cefr)}</span>` : '',
     d.count > 1 ? `<span class="wd-badge">abceedに${d.count}回登録</span>` : '',
   ].join('');
   const exHtml = (ex, ja) => ex ? `<div class="wd-ex-box"><div class="wd-ex">${highlightExampleHtml(d.word, ex)}${speak(ex)}</div>${ja ? `<div class="wd-ja">${escHtml(ja)}</div>` : ''}</div>` : '';
@@ -7515,6 +7515,7 @@ function startWordFocusQuiz(wordText) {
       // 句動詞/熟語は連続誤答(ng)>0で要復習、Abceed/MY辞書は正解数>誤答数で習得済。
       // どちらも復習期限（間隔反復）が来たら要復習。
       const dueDate = (srs && srs.dueDate) || (rec && rec.dueDate);
+      it.dueDate = dueDate;
       if (it.kind === 'pv' || it.kind === 'idiom')
         it.status = !rec && !srs ? 'new' : (rec && rec.ng > 0 ? 'review' : 'learned');
       else
@@ -7551,6 +7552,11 @@ function startWordFocusQuiz(wordText) {
     const newBtn = document.getElementById('dict-new-btn'), revBtn = document.getElementById('dict-review-btn');
     newBtn.textContent = `未学習 ${c.new}問`; newBtn.disabled = c.new === 0;
     revBtn.textContent = c.reviewLabel || `復習 ${c.reviewPool}問`; revBtn.disabled = c.reviewPool === 0;
+    const dueBtn = document.getElementById('dict-due-btn');
+    if (dueBtn) {
+      const dueN = c.duePool != null ? c.duePool : rangeItems.filter(it => srsDuePassed(it.dueDate)).length;
+      dueBtn.textContent = `期限復習 ${dueN}問`; dueBtn.disabled = dueN === 0;
+    }
     document.querySelectorAll('#dict-status-filter [data-status-filter]').forEach(b => {
       const on = b.dataset.statusFilter === statusFilter;
       b.classList.toggle('active', on);
@@ -7624,6 +7630,9 @@ function startWordFocusQuiz(wordText) {
   });
   document.getElementById('dict-review-btn').addEventListener('click', () => {
     if (window.startStudyQuizByRange) window.startStudyQuizByRange(document.getElementById('dict-range-select').value, 'review');
+  });
+  document.getElementById('dict-due-btn').addEventListener('click', () => {
+    if (window.startStudyQuizByRange) window.startStudyQuizByRange(document.getElementById('dict-range-select').value, 'due');
   });
   document.querySelectorAll('#dict-status-filter [data-status-filter]').forEach(b => {
     b.addEventListener('click', () => {
@@ -7988,6 +7997,7 @@ function startWordFocusQuiz(wordText) {
   function pageHtml(r, idx) {
     const items = r.items(), c = counts(items);
     const rp = reviewPoolFor(r, items).length;
+    const dp = duePool(items).length;
     return `<div class="st-page" data-range-idx="${idx}">
       <div class="st-range-name"><div class="st-range-title">${escHtml(r.title || r.name)}</div><div class="st-range-sub">${r.sub ? escHtml(r.sub) + '・' : ''}${c.total}語</div></div>
       <div class="st-donut-wrap">${donutHtml(c)}</div>
@@ -7999,6 +8009,7 @@ function startWordFocusQuiz(wordText) {
       <div class="st-start-row">
         <button type="button" class="st-start-btn" data-start="new" data-range-idx="${idx}" ${c.new === 0 ? 'disabled' : ''}>未学習 ${c.new}問</button>
         <button type="button" class="st-start-btn" data-start="review" data-range-idx="${idx}" ${rp === 0 ? 'disabled' : ''}>${reviewBtnLabel(rp)}</button>
+        <button type="button" class="st-start-btn" data-start="due" data-range-idx="${idx}" ${dp === 0 ? 'disabled' : ''}>期限復習 ${dp}問</button>
       </div>
     </div>`;
   }
@@ -8017,6 +8028,10 @@ function startWordFocusQuiz(wordText) {
       (s.review.learned && it.status === 'learned') ||
       (s.review.question && isMarked(r.id, it.id)) ||
       (s.review.wrong && it.wrongEver));
+  }
+  // 復習間隔（SRS）の期限が来た語だけ。期限切れが長い順に出題する。
+  function duePool(items) {
+    return items.filter(it => srsDuePassed(it.dueDate));
   }
   function carouselWidth() {
     const el = $('st-carousel');
@@ -8193,6 +8208,7 @@ function startWordFocusQuiz(wordText) {
     const items = range().items();
     const doneSet = new Set(lastResults.map(r => r.it));
     let pool = (kind === 'new' ? items.filter(it => it.status === 'new')
+      : kind === 'due' ? duePool(items)
       : reviewPool(items)).filter(it => !doneSet.has(it));
     const pt = quizParticleVal();
     const filtered = pool.filter(it =>
@@ -8218,22 +8234,24 @@ function startWordFocusQuiz(wordText) {
       // 学習結果の「次へ」: 残り分だけ出題（残りが少なければその分だけ）
       const pool = nextPoolItems(kind);
       if (!pool.length) return false;
-      startQuiz(kind === 'review' ? pickReview(pool, Math.min(s.count, pool.length)) : pick(pool, Math.min(s.count, pool.length)), kind, 'sort-quiz');
+      startQuiz((kind === 'review' || kind === 'due') ? pickReview(pool, Math.min(s.count, pool.length)) : pick(pool, Math.min(s.count, pool.length)), kind, 'sort-quiz');
       return true;
     }
     const newPool = items.filter(it => it.status === 'new');
     const revPool = reviewPool(items);
-    let pool = kind === 'new' ? (newPool.length ? newPool : revPool)
+    // 期限復習は期限が来た語だけ（他へのフォールバックはしない）
+    let pool = kind === 'due' ? duePool(items)
+      : kind === 'new' ? (newPool.length ? newPool : revPool)
       : kind === 'list' ? (revPool.length ? revPool : items)
       : (revPool.length ? revPool : newPool);
-    if (!pool.length) pool = items;
+    if (!pool.length && kind !== 'due') pool = items;
     // パーティクルの詳細設定は出題プールにだけ効かせる（件数表示は範囲全体）。
     // 絞り込みで空になる場合は絞り込みなしで出題する
     const pt = quizParticleVal();
     const filtered = pool.filter(it =>
       (pt === 'all' || !it.particle || it.particle === pt));
     const src = filtered.length ? filtered : pool;
-    startQuiz(kind === 'review' ? pickReview(src, s.count) : pick(src, s.count), kind, 'sort-quiz');
+    startQuiz((kind === 'review' || kind === 'due') ? pickReview(src, s.count) : pick(src, s.count), kind, 'sort-quiz');
   }
   const current = () => quiz && quiz.items[quiz.idx];
   function renderQuestion() {
@@ -8638,7 +8656,7 @@ function startWordFocusQuiz(wordText) {
     const r = RANGES.find(x => x.id === rangeId) || RANGES[0];
     const items = r.items();
     const rp = reviewPoolFor(r, items).length;
-    return Object.assign(counts(items), { reviewPool: rp, reviewLabel: reviewBtnLabel(rp) });
+    return Object.assign(counts(items), { reviewPool: rp, reviewLabel: reviewBtnLabel(rp), duePool: duePool(items).length });
   };
   window.startStudyQuizByRange = (rangeId, kind) => {
     const i = RANGES.findIndex(x => x.id === rangeId);

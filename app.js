@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '347'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '348'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1219,6 +1219,18 @@ function setExplainCefr(el, lv, est) {
   if (!el) return;
   el.textContent = lv ? `CEFR ${lv}` : '';
   el.hidden = !lv;
+}
+// 解説見出しの語句が3行にならないよう、長い語句は文字を小さくして最大2行に収める
+function fitExplainWord(el) {
+  if (!el) return;
+  let size = 30;
+  el.style.fontSize = size + 'px';
+  while (size > 16) {
+    const lines = el.getBoundingClientRect().height / (size * 1.2);
+    if (lines <= 2.05) break;
+    size -= 2;
+    el.style.fontSize = size + 'px';
+  }
 }
 function meaningWithPosHtml(word, meaning, hint) {
   return posBadgesHtml(word, meaning, hint) + escHtml(meaning || '');
@@ -7418,6 +7430,7 @@ function startWordFocusQuiz(wordText) {
     const el = $('abceed-explain');
     el.hidden = !el.hidden;
     $('abceed-explain-btn').classList.toggle('active', !el.hidden);
+    if (!el.hidden) fitExplainWord($('abceed-reveal-word'));
     if (!el.hidden) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
   $('abceed-own-btn').addEventListener('click', () => {
@@ -8614,6 +8627,7 @@ function startWordFocusQuiz(wordText) {
     const el = $('st-explain');
     el.hidden = !el.hidden;
     $('st-explain-btn').classList.toggle('active', !el.hidden);
+    if (!el.hidden) fitExplainWord($('st-reveal-word'));
     if (!el.hidden) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
   $('st-question-mark-btn').addEventListener('click', () => {

@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '344'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '345'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7885,15 +7885,15 @@ function startWordFocusQuiz(wordText) {
   const CLASS_DEFS = [['word', '単語'], ['idiom', '熟語'], ['pv', '句動詞']];
   const CEFR_BANDS = [['a', 'A1〜A2', ['A1', 'A2']], ['b', 'B1〜B2', ['B1', 'B2']], ['c', 'C1〜C2', ['C1', 'C2']]];
   const RANGES = [
-    { id: 'all', name: '全部', items: allItems },
+    { id: 'all', name: '全部', title: '全部', sub: '', items: allItems },
     ...CLASS_DEFS.flatMap(([cls, label]) => [
-      { id: cls + '-all', name: label, items: () => allItems().filter(it => it.cls === cls) },
+      { id: cls + '-all', name: label, title: label, sub: '全部', items: () => allItems().filter(it => it.cls === cls) },
       ...CEFR_BANDS.map(([band, name, lvs]) => ({
-        id: cls + '-' + band, name: label + '・' + name,
+        id: cls + '-' + band, name: label + '・' + name, title: label, sub: name,
         items: () => allItems().filter(it => it.cls === cls && lvs.includes(it.cefr)),
       })),
     ]),
-    { id: 'fixed-all', name: '定型表現', items: () => allItems().filter(it => it.cls === 'fixed') },
+    { id: 'fixed-all', name: '定型表現', title: '定型表現', sub: '', items: () => allItems().filter(it => it.cls === 'fixed') },
   ];
   let rangeIdx = 0; // 最初は全部
   let screen = 'home'; // home | list | settings | quiz | done
@@ -7989,7 +7989,7 @@ function startWordFocusQuiz(wordText) {
     const items = r.items(), c = counts(items);
     const rp = reviewPoolFor(r, items).length;
     return `<div class="st-page" data-range-idx="${idx}">
-      <div class="st-range-name">${escHtml(r.name)} ${c.total}語</div>
+      <div class="st-range-name"><div class="st-range-title">${escHtml(r.title || r.name)}</div><div class="st-range-sub">${r.sub ? escHtml(r.sub) + '・' : ''}${c.total}語</div></div>
       <div class="st-donut-wrap">${donutHtml(c)}</div>
       <div class="st-counts">
         <div class="st-count"><div class="st-count-num">${c.learned}<span class="st-count-unit">問</span></div><div class="st-count-label"><span class="st-dot st-dot-learned"></span>習得済</div></div>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="build-version" content="351">
+<meta name="build-version" content="352">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -1004,6 +1004,10 @@
       <div class="lb-nickname-row">
         <span>現在のバージョン：<b id="st-app-build">build …</b></span>
       </div>
+      <div class="lb-nickname-row">
+        <span style="min-width:0; overflow-wrap:anywhere">この端末のID：<b id="st-device-id">確認中…</b></span>
+        <button class="btn-ghost" id="st-device-id-copy" disabled>コピー</button>
+      </div>
     <div class="card" id="voice-legacy-card" hidden>
       <div class="section-label">読み上げ音声</div>
       <select id="voice-select" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fff; margin-bottom:10px;">
@@ -1114,7 +1118,7 @@
 <script src="pos-data.js?v=351"></script>
 <script src="cefr-data.js?v=351"></script>
 <script src="similar-data.js?v=351"></script>
-<script src="app.js?v=351"></script>
+<script src="app.js?v=352"></script>
 <div class="freq-pop" id="freq-pop" hidden>
   <div class="freq-pop-backdrop"></div>
   <div class="freq-pop-card" role="dialog" aria-modal="true">

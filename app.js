@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '351'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '352'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -4634,6 +4634,7 @@ function initFirebase() {
       if (!fbAuthWatchStarted) {
         fbAuthWatchStarted = true;
         auth.onAuthStateChanged(user => {
+          showDeviceId(user && user.uid);
           if (user) {
             // 起動時に未接続で取りこぼしたクラウド同期を、サインイン完了後にやり直す
             pullGlobalGroupDefs();
@@ -4649,6 +4650,24 @@ function initFirebase() {
     fbDB = firebase.database();
   } catch (e) { fbDB = null; }
   return fbDB;
+}
+
+// 学習設定「アカウント・同期」に、このブラウザの匿名ログインのIDを出す。
+// DBのルールはIDの許可リスト方式で、ブラウザやホーム画面アプリごとにIDが違うため、
+// 新しい端末を許可リストへ足すときに、ここで確認してコピーする。
+function showDeviceId(uid) {
+  const label = document.getElementById('st-device-id');
+  const btn = document.getElementById('st-device-id-copy');
+  if (!label || !btn) return;
+  label.textContent = uid || '確認中…';
+  btn.disabled = !uid;
+  btn.onclick = () => {
+    if (!navigator.clipboard) { toast('コピーできませんでした。IDを長押しして選んでください', 4000); return; }
+    navigator.clipboard.writeText(uid).then(
+      () => toast('IDをコピーしました'),
+      () => toast('コピーできませんでした。IDを長押しして選んでください', 4000)
+    );
+  };
 }
 
 function getNickname() { return localStorage.getItem('pv_nickname') || ''; }

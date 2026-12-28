@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '352'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '353'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1274,14 +1274,38 @@ function similarHtml(word) {
   const list = similarWordsOf(word);
   if (!list.length) return '';
   const idx = similarIndex();
-  const chips = list.map(s => {
+  const items = list.map(s => {
     const inApp = idx.has(String(s).toLowerCase());
     return inApp
-      ? `<button type="button" class="similar-chip similar-inapp" data-similar="${escAttr(s)}">${escHtml(s)}</button>`
-      : `<span class="similar-chip">${escHtml(s)}</span>`;
-  }).join('');
-  return `<div class="similar-words"><span class="similar-label">似ている語句</span>${chips}</div>`;
+      ? `<button type="button" class="similar-item similar-inapp" data-similar="${escAttr(s)}">${escHtml(s)}</button>`
+      : `<span class="similar-item">${escHtml(s)}</span>`;
+  }).join(', ');
+  // DOMに入った後に実測して1行に収める（長い場合は文字を小さくする）
+  setTimeout(fitSimilarLines, 0);
+  return `<div class="similar-words"><span class="similar-label">似ている語句: </span>${items}</div>`;
 }
+// 似ている語句はカンマ区切りの羅列で必ず1行。はみ出す場合は文字サイズを下げ、
+// それでも収まらない極端に長いものは横方向に少しだけ縮めて収める。
+function fitSimilarLines() {
+  document.querySelectorAll('.similar-words').forEach(el => {
+    if (!el.clientWidth) return; // 非表示中は開いた時に再計測
+    el.style.transform = '';
+    let size = 13.5;
+    el.style.fontSize = size + 'px';
+    while (el.scrollWidth > el.clientWidth && size > 9) {
+      size -= 0.5;
+      el.style.fontSize = size + 'px';
+    }
+    if (el.scrollWidth > el.clientWidth) {
+      const ratio = el.clientWidth / el.scrollWidth;
+      el.style.transformOrigin = 'left center';
+      el.style.transform = `scaleX(${ratio})`;
+    }
+  });
+}
+window.addEventListener('resize', fitSimilarLines);
+// 解説・詳細を開いた直後（非表示→表示）にも再計測する
+document.addEventListener('click', () => setTimeout(fitSimilarLines, 60));
 function openSimilarCard(word) {
   const info = similarIndex().get(String(word || '').toLowerCase());
   if (!info) return;

@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '348'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '349'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1003,20 +1003,29 @@ const MISTAKE_WORD_INFO = {
   'deals with': { meaning: '〜を扱う、〜に対処する', pos: '動' },
   'runaway': { meaning: '暴走した、逃亡した', pos: '形' },
   'business': { meaning: '事業、仕事', pos: '名' },
+  'period': { meaning: '生理', pos: '名' },
 };
+// 意味は必ず「正しい言い方」（it.right）自身の意味にする。
+// 元の作文のお題語句（it.phrase / it.meaning）の意味は流用しない（Chino指摘）。
 function mistakeWordMeaning(it) {
-  const info = MISTAKE_WORD_INFO[it.right.toLowerCase()];
+  const right = it.right.toLowerCase();
+  const info = MISTAKE_WORD_INFO[right];
   if (info) return info.meaning;
-  // 語形を戻して既存のabceed単語の意味を引く（debts→debt等）
-  const base = it.right.toLowerCase().replace(/(ies)$/, 'y').replace(/(ses|xes|zes|ches|shes)$/, 's')
+  // 語形を戻して既存データの意味を引く（debts→debt、deals with→deal with等）
+  const base = right.replace(/(ies)$/, 'y').replace(/(ses|xes|zes|ches|shes)$/, 's')
     .replace(/s$/, '').replace(/ing$/, '').replace(/ed$/, '');
+  const lemma = right.split(/\s+/).map(mistakeLemma).join(' ');
+  const cands = new Set([right, base, base + 'e', lemma]);
   const hit = (typeof ABCEED_WORDS !== 'undefined' ? ABCEED_WORDS : [])
-    .find(w => !w._mistake && (w.word.toLowerCase() === base || w.word.toLowerCase() === base + 'e'));
+    .find(w => !w._mistake && cands.has(w.word.toLowerCase()));
   if (hit && hit.meaning) return hit.meaning;
-  // 判定コメントの「〜」は…から意味らしい引用を拾う
-  const m = String(it.comment || '').match(/「([^」]{1,24})」は/);
-  if (m && /[぀-ヿ一-鿿]/.test(m[1])) return m[1];
-  if (it.meaning) return it.meaning;
+  try {
+    const pv = allWords().find(w => cands.has(baseForm(w.verb).toLowerCase()));
+    if (pv && pv.meaning) return pv.meaning;
+  } catch (e) {}
+  const idiom = (typeof IDIOM_DATA !== 'undefined' ? IDIOM_DATA : [])
+    .find(x => cands.has(String(x.phrase || '').toLowerCase()));
+  if (idiom && idiom.meaning) return idiom.meaning;
   return '（判定の文脈で使う言い方）';
 }
 // 間違い語句の正しい形をabceed単語の出題プールへ自動投入する。
@@ -8581,7 +8590,7 @@ function startWordFocusQuiz(wordText) {
         <div class="mistake-pair"><span class="mistake-wrong">${escHtml(it.wrong)}</span><span class="mistake-arrow">→</span><span class="mistake-right">${escHtml(it.right)}</span></div>
         <span class="mistake-chev">⌄</span>
         <div class="mistake-detail" hidden>
-          <div class="mistake-detail-label">意味</div><div>${escHtml(it.phrase)}${it.meaning?'（'+escHtml(it.meaning)+'）':''}</div>
+          <div class="mistake-detail-label">意味</div><div>${escHtml(it.right)}（${escHtml(mistakeWordMeaning(it))}）</div>
           <div class="mistake-detail-label">元の文</div><div>${escHtml(it.orig)}</div>
           <div class="mistake-detail-label">直した文</div><div>${escHtml(it.fixed)}</div>
           ${it.comment?`<div class="mistake-detail-label">判定コメント</div><div>${escHtml(it.comment)}</div>`:''}

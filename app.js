@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '358'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '359'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -229,6 +229,48 @@ function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
     'a fell on deaf years': 'a fell on deaf ears',
     'compell': 'compel',
     'headquarter': 'headquarters',
+    // build 359: 字幕由来の話者ラベル除去で見出しが変わった定型表現40件
+    'corps': 'corpse', // build 359: corps名義でcorpseの意味・例文だった重複を統合
+    "[tsubone] no, no. that's just common sense.": "no, no. that's just common sense.",
+    "[narrator] in an attempt to save gon,": "in an attempt to save gon,",
+    "[narrator] gon reared back for the final shattering blow.": "gon reared back for the final shattering blow.",
+    "[killua] you'd better start running, you son of a bitch.": "you'd better start running, you son of a bitch.",
+    "-oh. -[su-in] what brings you here?": "-oh. - what brings you here?",
+    "[man] come on. who wears a watch like this these days?": "come on. who wears a watch like this these days?",
+    "they were having a little get-together, huh? [laughs]": "they were having a little get-together, huh?",
+    "women who take charge. [chuckles]": "women who take charge.",
+    "[laughs] hey, i said i'd get us a hotel room nearby.": "hey, i said i'd get us a hotel room nearby.",
+    "[man] no matter what happens, she never leaves the store unattended.": "no matter what happens, she never leaves the store unattended.",
+    "[man 2] what about your attacker? was he injured at all during the attack?": "what about your attacker? was he injured at all during the attack?",
+    "[knuckle] you've gotta be kidding me.": "you've gotta be kidding me.",
+    "[palm] to be honest, i want to see gon as soon as possible.": "to be honest, i want to see gon as soon as possible.",
+    "[netero] when indeed?": "when indeed?",
+    "[narrator] the instant the king responded, netero leapt.": "the instant the king responded, netero leapt.",
+    "[neferpitou] i have to kill him, no matter the cost.": "i have to kill him, no matter the cost.",
+    "[morel] five wiped out. eighty-four left.": "five wiped out. eighty-four left.",
+    "[narrator] by the time knuckle realized": "by the time knuckle realized",
+    "[silva] i should take your stories with a grain of salt, dad.": "i should take your stories with a grain of salt, dad.",
+    "[silva] would you have preferred i spared him?": "would you have preferred i spared him?",
+    "[shouts] what the hell's the matter with you?": "what the hell's the matter with you?",
+    "[neferpitou] because of her, the king became who he is today.": "because of her, the king became who he is today.",
+    "[narrator] the truth, plain and simple.": "the truth, plain and simple.",
+    "[narrator] gon needed an outlet for his rage,": "gon needed an outlet for his rage,",
+    "[neferpitou] i must protect komugi at any cost.": "i must protect komugi at any cost.",
+    "[narrator] for pitou, gon's words fell on deaf ears.": "for pitou, gon's words fell on deaf ears.",
+    "[shoot] no. i can't pass out, not now.": "no. i can't pass out, not now.",
+    "[menthuthuyoupi] one meat skewer coming right up.": "one meat skewer coming right up.",
+    "[knuckle] calm down, you fool. you're gonna ruin everything.": "calm down, you fool. you're gonna ruin everything.",
+    "[knuckle] please hang in there. please.": "please hang in there. please.",
+    "[narrator] if he could only ask, then everything would be out in the open.": "if he could only ask, then everything would be out in the open.",
+    "[narrator] as much as killua wanted to ask the question,": "as much as killua wanted to ask the question,",
+    "[narrator] gon's will to fight had been set ablaze.": "gon's will to fight had been set ablaze.",
+    "[narrator] pouf's unwavering devotion was both his strength and his weakness.": "pouf's unwavering devotion was both his strength and his weakness.",
+    "[narrator] welfin saw flutter and slipped out of sight,": "welfin saw flutter and slipped out of sight,",
+    "[killua] seriously? how in the hell did he realize that?": "seriously? how in the hell did he realize that?",
+    "all about how \"attempt number two\" is really going. [chuckles]": "all about how \"attempt number two\" is really going.",
+    "'-(chuckles) -my days are all planned out.": "my days are all planned out.",
+    "[eleanor] i'm telling you, tahani's out to get me.": "i'm telling you, tahani's out to get me.",
+    "[scoffs] pick it up if you're so horny for the environment.": "pick it up if you're so horny for the environment.",
   };
   try {
     const prog = loadJSON('abceed_progress', {});

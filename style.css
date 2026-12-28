@@ -1591,3 +1591,19 @@ button .ic{display:block; margin:0 auto;}
 .st-page .st-start-btn{font-size:16px; min-width:0; white-space:nowrap;}
 .dict-progress-actions{gap:10px;}
 .dict-progress-btn{font-size:16px; min-width:0; white-space:nowrap;}
+
+/* 似ている語句（意味の下、控えめに） */
+.similar-words{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:-4px 0 12px; font-size:13.5px; color:#888;}
+.similar-label{font-size:12.5px; color:#999; margin-right:2px;}
+.similar-chip{display:inline-block; border:1px solid #e3e3e8; background:#fff; color:#55555e; border-radius:999px; padding:3px 10px; font-size:13.5px; line-height:1.4;}
+button.similar-chip{cursor:pointer; font-family:inherit;}
+.similar-inapp{color:#c56f00; border-color:#f5cf9a; background:#fff8ec;}
+.wd .similar-words{margin:8px 0 4px;}
+.similar-overlay{position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:999; display:flex; align-items:flex-end; justify-content:center;}
+.similar-overlay[hidden]{display:none;}
+.similar-card{position:relative; background:#fff; width:100%; max-width:560px; max-height:70vh; overflow:auto; border-radius:18px 18px 0 0; padding:20px 20px 28px; box-sizing:border-box;}
+.similar-close{position:absolute; top:10px; right:14px; border:none; background:none; font-size:24px; color:#888; cursor:pointer; padding:4px 8px;}
+.similar-card-word{font-size:26px; font-weight:800; color:#f28c00; line-height:1.25; padding-right:36px;}
+.similar-card-meaning{font-size:18px; font-weight:700; color:#1c1c1e; margin:10px 0;}
+.similar-card-ex{font-size:16px; font-weight:700; color:#1c1c1e; line-height:1.5; margin-top:8px;}
+.similar-card-ja{font-size:14.5px; color:#444; margin-top:5px;}

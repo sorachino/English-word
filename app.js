@@ -7400,7 +7400,6 @@ function startWordFocusQuiz(wordText) {
     else if (mode === 'word') q.textContent = w.word;
     else if (mode === 'ja') q.textContent = w.ja;
     else q.textContent = w.meaning;
-    $('abceed-q-sub').textContent = w.labels.join(' / ');
     { const n = streakOf(w);
       $('abceed-q-streak').textContent = `連続正解 ${n}回` +
         (n >= OWN_SENT_MIN_REPS ? '・作文解放済み' : `・あと${OWN_SENT_MIN_REPS - n}回で作文解放`); }
@@ -8459,11 +8458,6 @@ function startWordFocusQuiz(wordText) {
     else if (mode === 'word') q.textContent = it.word;
     else if (mode === 'ja') q.textContent = it.ja || it.meaning;
     else q.textContent = it.meaning;
-    // 範囲名と出典が重なる時（abceed単語／abceed単語・日常 など）は出典だけ出す
-    { const rn = range().name;
-      $('st-q-sub').textContent =
-        (it.sub === rn || it.sub.startsWith(rn + '・') || (rn.startsWith('abceed単語・') && it.sub.startsWith('abceed単語・')))
-          ? it.sub : `${rn}／${it.sub}`; }
     { const n = wordStatsOf(it.ownKey).streak;
       $('st-q-streak').textContent = `連続正解 ${n}回` +
         (n >= OWN_SENT_MIN_REPS ? '・作文解放済み' : `・あと${OWN_SENT_MIN_REPS - n}回で作文解放`); }

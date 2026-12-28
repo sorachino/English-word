@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '357'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '358'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -216,6 +216,19 @@ function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
     'aspects': 'aspect',
     'pillars': 'pillar',
     'offerings': 'offering',
+    // build 358: つづり切れ・つづり違いの修正（既存語があるものは統合して回数を合算）
+    'perhap': 'perhaps',
+    'credite': 'credit',
+    'interrup': 'interrupt',
+    'nowaday': 'nowadays',
+    'stopove': 'stopover',
+    'stacke': 'stack',
+    'dedicat': 'dedicate',
+    'dwind': 'dwindle',
+    'vexe': 'vex',
+    'a fell on deaf years': 'a fell on deaf ears',
+    'compell': 'compel',
+    'headquarter': 'headquarters',
   };
   try {
     const prog = loadJSON('abceed_progress', {});
@@ -247,6 +260,42 @@ function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
     if (changed) saveJSON('pv_study_question_marks', marks);
   } catch (e) {}
 })();
+
+// ===================== 重複語の統合先（build 358） =====================
+// 消した側のキー → 残した側のキー（n=句動詞、i=熟語、abceed:=単語）。
+// 意味が違う組（get into / go into / call on / stand by の「A」付きなど）は統合しない。
+const DUP_KEEP = {
+  "i185": 'n3',
+  "i168": 'n28',
+  "i145": 'n34',
+  "i171": 'n58',
+  "i167": 'n81',
+  "i170": 'n125',
+  "i184": 'n140',
+  "i211": 'n142',
+  "i204": 'n149',
+  "i144": 'n231',
+  "i186": 'n233',
+  "i166": 'n235',
+  "i154": 'n266',
+  "i174": 'n279',
+  "i206": 'n336',
+  "i214": 'n349',
+  "abceed:along with": 'i71',
+  "abceed:apart from": 'i72',
+  "abceed:regardless of": 'i88',
+  "abceed:as well as": 'i92',
+  "abceed:in search of": 'i120',
+  "abceed:on behalf of": 'i125',
+  "abceed:lead to": 'i180',
+  "abceed:recover from": 'i193',
+  "abceed:refrain from": 'i196',
+  "abceed:rather than": 'i325',
+  "abceed:at the expence of a": 'i95',
+  "abceed:call a back": 'n88',
+  "abceed:go out (with)": 'n129',
+};
+function dupAliasKey(k) { return DUP_KEEP[k] || k; }
 
 // ===================== データ統合 =====================
 function myWords() { return loadJSON(LS.MY_WORDS, []); }
@@ -941,7 +990,14 @@ const OWN_SENT_MIN_REPS = 4;
 // この鍵で署名検証できない判定は取り込まない。
 const OWN_JUDGE_PUBKEY_JWK = {"kty":"EC","x":"gbG7j5OD_4EH_Ab-54hBTAk5NKClZqNucf7dtAGw3_4","y":"F6Qa6fdILNpcOQnsdv7QjbpWZo2U1ZQ40OPrnd-TTak","crv":"P-256"};
 function loadOwnSent() { return loadJSON(LS_OWN_SENT, {}); }
-function ownSentFor(key) { const o = loadOwnSent()[key]; return o && o.text ? o : null; }
+// 重複統合で消した側のキーに書いた例文は、判定の署名がキー込みなので移さず、残した側から参照する
+function ownSentKey(key) {
+  const all = loadOwnSent();
+  if (all[key] && all[key].text) return key;
+  return Object.keys(DUP_KEEP).find(k => DUP_KEEP[k] === key && all[k] && all[k].text)
+    || (all['abceed:' + dupWordOfKey(key)] && all['abceed:' + dupWordOfKey(key)].text ? 'abceed:' + dupWordOfKey(key) : key);
+}
+function ownSentFor(key) { const o = loadOwnSent()[ownSentKey(key)]; return o && o.text ? o : null; }
 // 対象語と意味。保存時に持たせた値を優先し、旧データ（build 276以前）では語データから引く
 function ownSentPhraseMeaning(key, entry) {
   if (entry && entry.phrase) return { phrase: entry.phrase, meaning: entry.meaning || '' };
@@ -1176,6 +1232,7 @@ function ownSentViewInnerHtml(key) {
   return `${icon('pen','ic-sm')} ${escHtml(o.text)}<span class="${o.ok ? 'own-sent-ok' : 'own-sent-ng'}">${o.ok ? '承認済み' : '未承認'}</span>${ownSentJudgeBadgeHtml(key, o)}${o.judge ? `<button type="button" class="own-judge-open" data-own-judge-key="${escAttr(key)}">判定を振り返る</button>` : ''}`;
 }
 function ownSentViewHtml(key) {
+  key = ownSentKey(key);
   if (!ownSentFor(key)) return '';
   return `<div class="own-sent-view" data-own-sent-view="${escAttr(key)}">${ownSentViewInnerHtml(key)}</div>`;
 }
@@ -1963,6 +2020,7 @@ document.addEventListener('click', e => {
 })();
 // validate: 文を受け取り、問題があればメッセージ（文字列）、なければ '' を返す。null なら検証しない
 function renderOwnSentence(elId, key, phrase, validate, reps, meaning) {
+  key = ownSentKey(key);
   const el = document.getElementById(elId);
   if (!el) return;
   ownSentCardArgs[elId] = [elId, key, phrase, validate, reps, meaning];
@@ -2157,6 +2215,155 @@ function cleanupDuplicateLegacyKeys() {
   localStorage.setItem(FLAG, '1');
 }
 cleanupDuplicateLegacyKeys();
+
+// ===================== 重複語の学習記録の合算（build 358） =====================
+// DUP_KEEP の組と、句動詞・熟語と同じつづりのabceed単語の記録を、残した側へ足し込む。
+// 残した側の記録に mg: { 消した側のキー: {ok, ng} }（＝何回分を足したか）を持たせ、増えた差分だけを足す。
+// これで、何度起動しても・クラウドから古い記録が戻っても・別の端末で開いても二重に足されない。
+function dupStoresOf(target) {
+  return target.charAt(0) === 'n'
+    ? { ans: 'pv_answered', weak: 'pv_weak', srs: 'pv_srs', kimon: 'pv_kimon' }
+    : { ans: 'pv_idiom_answered', weak: 'pv_idiom_weak', srs: 'pv_idiom_srs', kimon: 'pv_idiom_kimon' };
+}
+function dupWordOfKey(key) {
+  if (/^n\d+$/.test(key)) { const w = PV_DATA.find(x => 'n' + x.no === key); return w ? dupWordKey(baseForm(w.verb)) : ''; }
+  if (/^i\d+$/.test(key) && typeof IDIOM_DATA !== 'undefined') { const it = IDIOM_DATA.find(x => 'i' + x.no === key); return it ? dupWordKey(it.phrase) : ''; }
+  return '';
+}
+const dupTotalNg = r => (r ? (typeof r.totalNg === 'number' ? r.totalNg : (r.ng || 0)) : 0);
+// 同じ語の記録2つ（端末とクラウド）を1つにする。足し込んだ分(mg)を除いた素の回数は多い方、mgも元ごとに多い方。
+function dupCombine(a, b) {
+  const ma = (a && a.mg) || {}, mb = (b && b.mg) || {}, mg = {};
+  [...Object.keys(ma), ...Object.keys(mb)].forEach(k => {
+    const x = ma[k] || {}, y = mb[k] || {};
+    mg[k] = { ok: Math.max(x.ok || 0, y.ok || 0), ng: Math.max(x.ng || 0, y.ng || 0) };
+  });
+  const sum = (m, f) => Object.values(m).reduce((n, v) => n + (v[f] || 0), 0);
+  const ok = Math.max(0, ((a && a.ok) || 0) - sum(ma, 'ok'), ((b && b.ok) || 0) - sum(mb, 'ok')) + sum(mg, 'ok');
+  const totalNg = Math.max(0, dupTotalNg(a) - sum(ma, 'ng'), dupTotalNg(b) - sum(mb, 'ng')) + sum(mg, 'ng');
+  return Object.keys(mg).length ? { ok, totalNg, mg } : { ok, totalNg };
+}
+// sources: { 消した側のキー: { to, rec, srs, kimon } } を残した側へ足す。変わったら true
+function addDupSources(sources) {
+  const cache = {}, dirty = new Set();
+  const get = k => cache[k] || (cache[k] = loadJSON(k, {}));
+  Object.entries(sources).forEach(([src, s]) => {
+    if (!s.rec && !s.srs) return;
+    const st = dupStoresOf(s.to), ans = get(st.ans), pk = sanitizeKey(src);
+    const had = ans[s.to], t = had || { ok: 0, ng: 0, totalNg: 0 };
+    const prev = t.mg && t.mg[pk], r = s.rec || {};
+    const dOk = Math.max(0, (r.ok || 0) - ((prev && prev.ok) || 0));
+    const dNg = Math.max(0, dupTotalNg(r) - ((prev && prev.ng) || 0));
+    if (prev && !dOk && !dNg) return;
+    // 連続誤答は最後に解いた側に合わせる。日時が無い記録があれば要復習を優先（多い方）
+    t.totalNg = dupTotalNg(t);
+    t.ng = !had ? (r.ng || 0) : (r.lastAt && t.lastAt) ? (r.lastAt > t.lastAt ? (r.ng || 0) : (t.ng || 0)) : Math.max(t.ng || 0, r.ng || 0);
+    t.ok = (t.ok || 0) + dOk;
+    t.totalNg += dNg;
+    const lastAt = Math.max(t.lastAt || 0, r.lastAt || 0);
+    if (lastAt) t.lastAt = lastAt;
+    t.mg = Object.assign({}, t.mg, { [pk]: { ok: Math.max((prev && prev.ok) || 0, r.ok || 0), ng: Math.max((prev && prev.ng) || 0, dupTotalNg(r)) } });
+    ans[s.to] = t; dirty.add(st.ans);
+    if (t.ng > 0 && !get(st.weak)[s.to]) {
+      get(st.weak)[s.to] = s.to.charAt(0) === 'n' ? { hint: 0, choice: 0, wrong: t.ng, okStreak: 0 } : { wrong: t.ng };
+      dirty.add(st.weak);
+    }
+    if (prev) return; // 復習間隔などは最初の1回だけ引き継ぐ
+    if (s.srs && s.srs.dueDate) {
+      const srs = get(st.srs), c = srs[s.to];
+      // 期限は早い方、段階（連続正解）は大きい方
+      srs[s.to] = !c ? { interval: s.srs.interval || 1, dueDate: s.srs.dueDate, reps: s.srs.reps || 0 }
+        : Object.assign({}, c, { dueDate: !c.dueDate || s.srs.dueDate < c.dueDate ? s.srs.dueDate : c.dueDate,
+            interval: Math.max(c.interval || 1, s.srs.interval || 1), reps: Math.max(c.reps || 0, s.srs.reps || 0) });
+      dirty.add(st.srs);
+    }
+    if (s.kimon && !get(st.kimon)[s.to]) { get(st.kimon)[s.to] = { streak: s.kimon.streak || 0 }; dirty.add(st.kimon); }
+  });
+  dirty.forEach(k => saveJSON(k, cache[k]));
+  return dirty.size > 0;
+}
+// クラウドの取り込み前に、消した側の熟語の記録を抜き出す（クラウド上の元データは消さずに残す）
+function takeRetiredCloud(cloud) {
+  const out = {};
+  Object.keys(DUP_KEEP).filter(k => /^i\d+$/.test(k)).forEach(k => {
+    const rec = cloud.idiomAnswered && cloud.idiomAnswered[k], srs = cloud.idiomSrs && cloud.idiomSrs[k];
+    if (rec || srs) out[k] = { to: DUP_KEEP[k], rec, srs };
+    ['idiomAnswered', 'idiomSrs', 'idiomWeak'].forEach(n => { if (cloud[n]) delete cloud[n][k]; });
+  });
+  return out;
+}
+// 端末内の消した側の記録（＋クラウドから抜き出した分）を合算し、端末内の消した側を片づける
+function absorbDuplicates(retiredCloud) {
+  try {
+    const idAns = loadJSON('pv_idiom_answered', {}), idSrs = loadJSON('pv_idiom_srs', {});
+    const idWeak = loadJSON('pv_idiom_weak', {}), idKimon = loadJSON('pv_idiom_kimon', {});
+    const ab = loadJSON('abceed_progress', {}), local = {};
+    Object.entries(DUP_KEEP).forEach(([k, to]) => {
+      if (/^i\d+$/.test(k) && (idAns[k] || idSrs[k])) local[k] = { to, rec: idAns[k], srs: idSrs[k], kimon: idKimon[k] };
+    });
+    const exact = {};
+    const addExact = (word, key) => { const w = dupWordKey(word); if (w && !exact[w]) exact[w] = key; };
+    PV_DATA.forEach(w => addExact(baseForm(w.verb), 'n' + w.no));
+    (typeof IDIOM_DATA !== 'undefined' ? IDIOM_DATA : []).forEach(it => addExact(it.phrase, 'i' + it.no));
+    Object.entries(ab).forEach(([word, p]) => {
+      const to = DUP_KEEP['abceed:' + word] || exact[dupWordKey(word)];
+      if (!to || !p) return;
+      local['abceed:' + word] = { to,
+        rec: { ok: p.ok || 0, ng: !p.streak && p.ng ? 1 : 0, totalNg: p.ng || 0, lastAt: p.lastAt },
+        srs: p.dueDate ? { dueDate: p.dueDate, interval: p.interval || p.intervalDays || 1, reps: p.streak || 0 } : null };
+    });
+    let changed = false;
+    if (Object.keys(local).length) {
+      // 念のため、統合前の記録を端末内に控えておく
+      const bak = loadJSON('pv_dup_backup_358', {});
+      Object.entries(local).forEach(([k, v]) => { if (!bak[k]) bak[k] = v; });
+      saveJSON('pv_dup_backup_358', bak);
+      if (addDupSources(local)) changed = true;
+      Object.keys(local).forEach(k => {
+        if (k.startsWith('abceed:')) delete ab[k.slice(7)];
+      });
+      saveJSON('abceed_progress', ab);
+    }
+    // addDupSources が書き換えた後の内容から、消した側だけを取り除く
+    ['pv_idiom_answered', 'pv_idiom_srs', 'pv_idiom_weak', 'pv_idiom_kimon'].forEach(store => {
+      const d = loadJSON(store, {});
+      const gone = Object.keys(d).filter(k => DUP_KEEP[k]);
+      if (gone.length) { gone.forEach(k => delete d[k]); saveJSON(store, d); }
+    });
+    if (retiredCloud && addDupSources(retiredCloud)) changed = true;
+    migrateDupMarks();
+    return changed;
+  } catch (e) { return false; }
+}
+// ★マーク・「?」マークも残した側へ付け替える
+function migrateDupMarks() {
+  const stars = loadJSON('pv_marked', []);
+  if (stars.some(k => DUP_KEEP[k])) saveJSON('pv_marked', [...new Set(stars.map(dupAliasKey))]);
+  const marks = loadJSON('pv_study_question_marks', {});
+  let changed = false;
+  Object.keys(marks).forEach(mk => {
+    const m = mk.match(/^(?:(.*):)?(?:idiom:(i\d+)|(abceed:.+))$/);
+    const to = m && DUP_KEEP[m[2] || m[3]];
+    if (!to) return;
+    const pv = to.charAt(0) === 'n';
+    const range = m[1] ? m[1].replace(/^(word|idiom|pv)(?=-)/, pv ? 'pv' : 'idiom') + ':' : '';
+    marks[range + (pv ? 'pv:' : 'idiom:') + to] = marks[mk];
+    delete marks[mk]; changed = true;
+  });
+  if (changed) saveJSON('pv_study_question_marks', marks);
+}
+// 合算した語のうち、クラウドの値と違うものだけを送る
+function pushDupTargets(cloud) {
+  const sig = r => { const c = dupCombine(r, null); return JSON.stringify([c.ok, c.totalNg, Object.entries(c.mg || {}).sort()]); };
+  [['pv_answered', 'answered', pushWordStateByKey], ['pv_idiom_answered', 'idiomAnswered', pushIdiomStateToCloud]].forEach(([store, node, push]) => {
+    const remote = cloud[node] || {};
+    Object.entries(loadJSON(store, {})).forEach(([k, r]) => {
+      if (r && r.mg && (!remote[k] || sig(remote[k]) !== sig(r))) push(k);
+    });
+  });
+}
+absorbDuplicates();
+
 // 正答数・通算誤答数（苦手判定用の直近ngとは別に、累積で保持）
 function answerCountsOf(verb) {
   const data = loadJSON(LS_ANSWERED, {});
@@ -4884,6 +5091,7 @@ function pullAndMergeCloud(nickname, verbose) {
     const cloud = snap.val() || {};
     backfillDailyCounts(nickname, cloud.answerLog, cloud.log);
     let changed = false;
+    const retiredCloud = takeRetiredCloud(cloud); // 統合で消した熟語の記録は、通常の取り込みから外して後で合算する
 
     // 旧形式のキー（例: "get at"）は、新形式（"n273"）に読み替えて取り込んだあと、クラウドから削除する。
     // 削除しないと、正解して苦手語から外しても、起動のたびに旧形式のキーから苦手語に復活してしまう。
@@ -4970,12 +5178,11 @@ function pullAndMergeCloud(nickname, verbose) {
         const curOk = (localAnswered[key] && localAnswered[key].ok) || 0;
         const curNg = (localAnswered[key] && localAnswered[key].ng) || 0;
         const curTotalNg = (localAnswered[key] && typeof localAnswered[key].totalNg === 'number') ? localAnswered[key].totalNg : ((localAnswered[key] && localAnswered[key].ng) || 0);
-        const newOk = Math.max(curOk, ca.ok || 0);
         const newNg = Math.max(curNg, ca.ng || 0);
-        const caTotalNg = typeof ca.totalNg === 'number' ? ca.totalNg : (ca.ng || 0);
-        const newTotalNg = Math.max(curTotalNg, caTotalNg);
+        const cm = dupCombine(localAnswered[key], ca);
+        const newOk = cm.ok, newTotalNg = cm.totalNg;
         if (!localAnswered[key] || newOk !== curOk || newNg !== curNg || newTotalNg !== curTotalNg) {
-          localAnswered[key] = { ok: newOk, ng: newNg, totalNg: newTotalNg };
+          localAnswered[key] = { ok: newOk, ng: newNg, totalNg: newTotalNg, ...(cm.mg ? { mg: cm.mg } : {}) };
           sub = true;
         }
       });
@@ -5007,6 +5214,8 @@ function pullAndMergeCloud(nickname, verbose) {
     }
 
     if (mergeIdiomFromCloud(cloud, db, nickname)) changed = true;
+    if (absorbDuplicates(retiredCloud)) changed = true;
+    pushDupTargets(cloud);
 
     // 自分の例文と判定の取り込み。署名検証（WebCrypto）が非同期なので、終わってから表示をそろえる
     mergeOwnSentFromCloud(cloud.ownSentences).then(ownChanged => {
@@ -5068,11 +5277,7 @@ function pushAllToCloud(nickname) {
       Object.keys(local).forEach(k => {
         const c = (cl && cl[sanitizeKey(k)]) || {};
         const l = local[k] || {};
-        out[sanitizeKey(k)] = {
-          ok: Math.max(l.ok || 0, c.ok || 0),
-          ng: Math.max(l.ng || 0, c.ng || 0),
-          totalNg: Math.max(typeof l.totalNg === 'number' ? l.totalNg : (l.ng || 0), typeof c.totalNg === 'number' ? c.totalNg : (c.ng || 0)),
-        };
+        out[sanitizeKey(k)] = { ...dupCombine(l, c), ng: Math.max(l.ng || 0, c.ng || 0) };
       });
       return out;
     };
@@ -5458,9 +5663,10 @@ function bindRoundRows(containerEl, rounds) {
 function openRoundResultDetail(round) {
   const bodyEl = document.getElementById('recent-session-detail-body');
   bodyEl.innerHTML = round.map((e, i) => {
-    const isIdiom = !!(e.k && e.k.charAt(0) === 'i' && /^i\d+$/.test(e.k));
+    const ek = e.k ? dupAliasKey(e.k) : e.k; // 統合で消した語は残した側の解説を出す
+    const isIdiom = !!(ek && /^i\d+$/.test(ek));
     if (isIdiom) {
-      const it = IDIOM_DATA.find(x => idiomKey(x) === e.k);
+      const it = IDIOM_DATA.find(x => idiomKey(x) === ek);
       const label = it ? it.phrase : (e.v || '');
       if (!it) {
         return `<div class="word-item">
@@ -5481,7 +5687,7 @@ function openRoundResultDetail(round) {
       </div>`;
     }
     const verb = baseForm(e.v || '');
-    const w = e.k ? findWordByKey(e.k) : findWordByVerb(verb); // 旧ログ(kなし)は表記から推測（複数意味の語は先頭のものになる可能性あり）
+    const w = ek ? findWordByKey(ek) : findWordByVerb(verb); // 旧ログ(kなし)は表記から推測（複数意味の語は先頭のものになる可能性あり）
     if (!w) {
       return `<div class="word-item">
         <div class="wi-head"><span class="wi-verb">${i + 1}. ${escHtml(verb)}</span><span class="${e.ok ? 'stat-ok' : 'stat-ng'}">${e.ok ? '○ 正解' : '× 不正解'}</span></div>
@@ -5841,16 +6047,16 @@ function mergeIdiomFromCloud(cloud, db, nickname) {
     if (!ca) return;
     const cur = localAns[k];
     if (!cur) { localAns[k] = ca; aChanged = true; return; }
-    const ok = Math.max(cur.ok || 0, ca.ok || 0);
+    const cm = dupCombine(cur, ca);
+    const ok = cm.ok;
     const lastAt = Math.max(cur.lastAt || 0, ca.lastAt || 0);
     // 連続誤答数は「より新しく解答した側」を採用（片方で正解済みなのに誤答が残らないように）
     const newer = (ca.lastAt || 0) > (cur.lastAt || 0) ? ca : cur;
     const ng = (cur.lastAt && ca.lastAt) ? (newer.ng || 0) : Math.max(cur.ng || 0, ca.ng || 0);
     const curTotalNg = typeof cur.totalNg === 'number' ? cur.totalNg : (cur.ng || 0);
-    const caTotalNg = typeof ca.totalNg === 'number' ? ca.totalNg : (ca.ng || 0);
-    const totalNg = Math.max(curTotalNg, caTotalNg);
+    const totalNg = cm.totalNg;
     if (ok !== (cur.ok || 0) || ng !== (cur.ng || 0) || lastAt !== (cur.lastAt || 0) || totalNg !== curTotalNg) {
-      localAns[k] = lastAt ? { ok, ng, totalNg, lastAt } : { ok, ng, totalNg };
+      localAns[k] = { ok, ng, totalNg, ...(lastAt ? { lastAt } : {}), ...(cm.mg ? { mg: cm.mg } : {}) };
       aChanged = true;
     }
   });

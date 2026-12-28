@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '354'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '355'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -7680,11 +7680,12 @@ function startWordFocusQuiz(wordText) {
       nuance: it.nuance || '', etymology: it.etymology || '',
       freq: it.freq, freqKind: 'id', freqNo: it.no, cefr: (idiomCefrOf(it) || {}).lv, cefrEst: !!(idiomCefrOf(it) || {}).est, cls: it.category === 'verb-pattern' ? 'fixed' : 'idiom', markId: 'idiom:' + idiomKey(it),
       src: it.categoryLabel || '熟語', kind: 'idiom', ownKey: idiomKey(it) }));
-    (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS) ? ABCEED_WORDS : []).forEach(w => items.push({
-      word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
-      cefr: (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est, cls: classifyWordClass(w.word),
+    (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS) ? ABCEED_WORDS : [])
+      .concat(typeof LR_WORDS !== 'undefined' && Array.isArray(LR_WORDS) ? LR_WORDS : []).forEach(w => items.push({
+      word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count, known: !!w.known,
+      cefr: w.fixed ? undefined : (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est, cls: w.fixed ? 'fixed' : classifyWordClass(w.word),
       markId: 'abceed:' + w.word.toLowerCase(),
-      src: 'abceed単語・' + w.labels.join(' / '), kind: 'abceed', labels: w.labels, ownKey: 'abceed:' + w.word.toLowerCase() }));
+      src: w.labels.includes('Language Reactor') ? 'Language Reactor' : 'abceed単語・' + w.labels.join(' / '), kind: 'abceed', labels: w.labels, ownKey: 'abceed:' + w.word.toLowerCase() }));
     myDictWords().filter(w => w && w.english).forEach(w => items.push({
       word: w.english, meaning: w.japanese || '', ex: w.example || '', ja: w.exampleJa || '',
       cefr: (cefrOf(w.english) || {}).lv, cefrEst: !!(cefrOf(w.english) || {}).est, cls: classifyWordClass(w.english), markId: 'mydict:' + w.english.trim().toLowerCase(),
@@ -7707,7 +7708,7 @@ function startWordFocusQuiz(wordText) {
       if (it.kind === 'pv' || it.kind === 'idiom')
         it.status = !rec && !srs ? 'new' : (rec && rec.ng > 0 ? 'review' : 'learned');
       else
-        it.status = !rec || (!rec.ok && !rec.ng) ? 'new' : (rec.ok > rec.ng ? 'learned' : 'review');
+        it.status = !rec || (!rec.ok && !rec.ng) ? (it.known ? 'learned' : 'new') : (rec.ok > rec.ng ? 'learned' : 'review');
       if (it.status === 'learned' && srsDuePassed(dueDate)) it.status = 'review';
     });
     return dedupeItems(items).sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
@@ -8020,16 +8021,17 @@ function startWordFocusQuiz(wordText) {
   }
   function abceedItems(label) {
     syncMistakeWordsToAbceed();
-    const data = (typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS)) ? ABCEED_WORDS : [];
+    const data = ((typeof ABCEED_WORDS !== 'undefined' && Array.isArray(ABCEED_WORDS)) ? ABCEED_WORDS : [])
+      .concat((typeof LR_WORDS !== 'undefined' && Array.isArray(LR_WORDS)) ? LR_WORDS : []);
     const prog = loadJSON('abceed_progress', {});
     const pvIdiomKeys = pvIdiomWordKeys();
     return dedupeItems(data.filter(w => (!label || w.labels.includes(label)) && !pvIdiomKeys.has(dupWordKey(w.word))).map(w => {
       const k = w.word.toLowerCase(), p = prog[k];
       return {
         id: k, word: w.word, meaning: w.meaning, ex: w.ex, ja: w.ja, count: w.count,
-        cefr: (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est, cls: classifyWordClass(w.word),
-        sub: 'abceed単語・' + w.labels.join(' / '), ownKey: 'abceed:' + k, streak: (p && p.streak) || 0,
-        status: !p || (!p.ok && !p.ng) ? 'new' : (p.ok > p.ng && !srsDuePassed(p.dueDate) ? 'learned' : 'review'),
+        cefr: w.fixed ? undefined : (cefrOf(w.word) || {}).lv, cefrEst: !!(cefrOf(w.word) || {}).est, cls: w.fixed ? 'fixed' : classifyWordClass(w.word),
+        sub: w.labels.includes('Language Reactor') ? 'Language Reactor' : 'abceed単語・' + w.labels.join(' / '), ownKey: 'abceed:' + k, streak: (p && p.streak) || 0,
+        status: !p || (!p.ok && !p.ng) ? (w.known ? 'learned' : 'new') : (p.ok > p.ng && !srsDuePassed(p.dueDate) ? 'learned' : 'review'),
         dueDate: p && p.dueDate,
         wrongEver: !!(p && p.ng > 0),
         record(ok) {

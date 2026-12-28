@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '353'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '354'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -160,6 +160,61 @@ function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
     'can i get your input?': 'can i get your input',
     'i’m gonna be brutally honest with you.': 'i’m gonna be brutally honest with you',
     'funnily enough,': 'funnily enough', '（have）got to': 'have got to',
+    // build 354: 活用形・複数形を原型化（backfired→backfire等54件、うち4件は既存語へ統合）
+    'measuring': 'measure',
+    'discovered': 'discover',
+    'ached': 'ache',
+    'overseeing': 'oversee',
+    'relinquished': 'relinquish',
+    'compromised': 'compromise',
+    'likened': 'liken',
+    'backfired': 'backfire',
+    'lunged': 'lunge',
+    'staggered': 'stagger',
+    'airlifted': 'airlift',
+    'said': 'say',
+    'sought': 'seek',
+    'meant': 'mean',
+    'fought': 'fight',
+    'knelt': 'kneel',
+    'contains': 'contain',
+    'yields': 'yield',
+    'flirting': 'flirt',
+    'directions': 'direction',
+    'brows': 'brow',
+    'features': 'feature',
+    'conservationists': 'conservationist',
+    'fossils': 'fossil',
+    'cyclists': 'cyclist',
+    'peers': 'peer',
+    'antagonists': 'antagonist',
+    'glitches': 'glitch',
+    'scavengers': 'scavenger',
+    'inspectors': 'inspector',
+    'jurisdictions': 'jurisdiction',
+    'prescriptions': 'prescription',
+    'participants': 'participant',
+    'fixtures': 'fixture',
+    'windowpanes': 'windowpane',
+    'tariffs': 'tariff',
+    'assertions': 'assertion',
+    'breakdowns': 'breakdown',
+    'provisions': 'provision',
+    'adaptations': 'adaptation',
+    'shortcomings': 'shortcoming',
+    'defects': 'defect',
+    'examinations': 'examination',
+    'subordinates': 'subordinate',
+    'petals': 'petal',
+    'pilgrims': 'pilgrim',
+    'plowed right into': 'plow right into',
+    'rolled out of control': 'roll out of control',
+    'popping into': 'pop into',
+    'is obsessed with': 'be obsessed with',
+    'secured': 'secure',
+    'aspects': 'aspect',
+    'pillars': 'pillar',
+    'offerings': 'offering',
   };
   try {
     const prog = loadJSON('abceed_progress', {});
@@ -255,7 +310,7 @@ const IRREGULAR = {
   know:'knew known knowing', lay:'laid laying', leave:'left leaving', let:'letting',
   line:'lined lining', make:'made making', meet:'met meeting', pay:'paid paying',
   put:'putting', read:'reading', ride:'rode ridden riding', run:'ran running',
-  say:'said saying', see:'saw seen seeing', sell:'sold selling', send:'sent sending',
+  say:'said saying', mean:'meant meaning', see:'saw seen seeing', sell:'sold selling', send:'sent sending',
   set:'setting', shut:'shutting', sink:'sank sunk sinking', sit:'sat sitting',
   sneak:'snuck sneaked sneaking', speak:'spoke spoken speaking', spend:'spent spending',
   stand:'stood standing', stick:'stuck sticking', strike:'struck striking',
@@ -7345,7 +7400,6 @@ function startWordFocusQuiz(wordText) {
     else if (mode === 'word') q.textContent = w.word;
     else if (mode === 'ja') q.textContent = w.ja;
     else q.textContent = w.meaning;
-    $('abceed-q-sub').textContent = w.labels.join(' / ');
     { const n = streakOf(w);
       $('abceed-q-streak').textContent = `連続正解 ${n}回` +
         (n >= OWN_SENT_MIN_REPS ? '・作文解放済み' : `・あと${OWN_SENT_MIN_REPS - n}回で作文解放`); }
@@ -8404,11 +8458,6 @@ function startWordFocusQuiz(wordText) {
     else if (mode === 'word') q.textContent = it.word;
     else if (mode === 'ja') q.textContent = it.ja || it.meaning;
     else q.textContent = it.meaning;
-    // 範囲名と出典が重なる時（abceed単語／abceed単語・日常 など）は出典だけ出す
-    { const rn = range().name;
-      $('st-q-sub').textContent =
-        (it.sub === rn || it.sub.startsWith(rn + '・') || (rn.startsWith('abceed単語・') && it.sub.startsWith('abceed単語・')))
-          ? it.sub : `${rn}／${it.sub}`; }
     { const n = wordStatsOf(it.ownKey).streak;
       $('st-q-streak').textContent = `連続正解 ${n}回` +
         (n >= OWN_SENT_MIN_REPS ? '・作文解放済み' : `・あと${OWN_SENT_MIN_REPS - n}回で作文解放`); }

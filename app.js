@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '356'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '357'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1242,6 +1242,11 @@ function cefrOf(word) {
   if (typeof CEFR_DATA === 'undefined') return null;
   const e = CEFR_DATA[String(word || '').toLowerCase().trim()];
   return e ? { lv: e[0], est: !e[1] } : null;
+}
+// 句動詞のCEFR: Oxford照合分（cefr-data.js）をdata.jsの値より優先する
+function pvCefrOf(w) {
+  const c = cefrOf(baseForm(w.verb || ''));
+  return c ? c.lv : w.cefr;
 }
 // 分類: 単語／熟語／句動詞。abceed・句動詞・熟語・MY辞書を一緒くたにして分ける。
 // 句動詞データ由来=pv、熟語データ由来=idiom。それ以外は形で判定:
@@ -2998,7 +3003,7 @@ function finishQuestion(ok, method, delay, userAnswer) {
   document.getElementById('reveal-meaning').innerHTML = meaningWithPosHtml(q.verb || q.word || '', q.meaning || '', 'pv');
   document.getElementById('reveal-similar').innerHTML = similarHtml(q.verb || q.word || '');
   const rf = document.getElementById('reveal-freq');
-  rf.innerHTML = freqBadgeHtml(q.word.freq, 'pv', q.word.no, q.word.cefr); rf.hidden = !rf.innerHTML;
+  rf.innerHTML = freqBadgeHtml(q.word.freq, 'pv', q.word.no, pvCefrOf(q.word)); rf.hidden = !rf.innerHTML;
   document.getElementById('reveal-answer-stats').innerHTML = answerStatsHtml(key);
   document.getElementById('reveal-sentence').textContent = q.full;
   document.getElementById('reveal-speak-btn').dataset.text = q.full || '';
@@ -3178,7 +3183,7 @@ function renderDoneDetail() {
     ${markHtml}
     <div class="reveal-box dd-reveal">
       <div class="reveal-title-row"><div class="reveal-verb">${escHtml(it.verb)}</div>　　<div class="reveal-answer-stats">${answerStatsHtml(key)}</div></div>
-      ${freqBadgeHtml(w.freq, 'pv', w.no, w.cefr) ? `<div class="reveal-freq">${freqBadgeHtml(w.freq, 'pv', w.no, w.cefr)}</div>` : ''}
+      ${freqBadgeHtml(w.freq, 'pv', w.no, pvCefrOf(w)) ? `<div class="reveal-freq">${freqBadgeHtml(w.freq, 'pv', w.no, pvCefrOf(w))}</div>` : ''}
       <div class="reveal-meaning">${escHtml(w.meaning || '')}</div>
       ${w.def ? `<div class="reveal-def">${escHtml(w.def)}</div>` : ''}
       ${w.nuance ? `<div class="reveal-nuance">${icon('bulb','ic-sm')} ${escHtml(w.nuance)}${altHtml(w)}</div>` : ''}
@@ -3425,7 +3430,7 @@ function showFreqWhy(kind, no) {
   const src = kind === 'id' ? (typeof IDIOM_DATA !== 'undefined' ? IDIOM_DATA : []) : allWords();
   const it = src.find(x => String(x.no) === String(no));
   if (!it || !it.freqWhy) return;
-  document.getElementById('freq-pop-title').innerHTML = `<span class="freq-pop-name">${escHtml(kind === 'id' ? it.phrase : baseForm(it.verb))}</span>${freqBadgeHtml(it.freq, kind, it.no, it.cefr)}`;
+  document.getElementById('freq-pop-title').innerHTML = `<span class="freq-pop-name">${escHtml(kind === 'id' ? it.phrase : baseForm(it.verb))}</span>${freqBadgeHtml(it.freq, kind, it.no, kind === 'pv' ? pvCefrOf(it) : it.cefr)}`;
   // 「。ただし〜」の前で改行し、「ふだんの言い方」と「この表現を使う場面」を分けて読みやすくする
   const fw = it.freqWhy, ti = fw.indexOf('。ただし');
   let why = fw;
@@ -3435,7 +3440,7 @@ function showFreqWhy(kind, no) {
   }
   const head = kind === 'id'
     ? '使用頻度: ' + (FREQ_LABEL[it.freq] || '') + '\n\n'
-    : (it.cefr ? 'CEFR難易度: ' + it.cefr + '（使用頻度: ' + (FREQ_LABEL[it.freq] || '') + '）\n\n' : '');
+     : (pvCefrOf(it) ? 'CEFR難易度: ' + pvCefrOf(it) + '（使用頻度: ' + (FREQ_LABEL[it.freq] || '') + '）\n\n' : '');
   document.getElementById('freq-pop-body').textContent = head + why;
   document.getElementById('freq-pop').hidden = false;
 }
@@ -3463,7 +3468,7 @@ function wordItemEl(w) {
   const marked = loadMarked().has(verbKey);
   div.innerHTML = `
     <div class="wi-head">
-      <div><span class="wi-verb">${escHtml(baseForm(w.verb))}</span>${w.mine ? '<span class="wi-badge-mine">マイ単語</span>' : ''}${freqBadgeHtml(w.freq, 'pv', w.no, w.cefr)}</div>
+      <div><span class="wi-verb">${escHtml(baseForm(w.verb))}</span>${w.mine ? '<span class="wi-badge-mine">マイ単語</span>' : ''}${freqBadgeHtml(w.freq, 'pv', w.no, pvCefrOf(w))}</div>
       <div class="wi-right">
         <button class="wi-mark${marked ? ' on' : ''}" type="button" aria-label="マーク">${icon('star')}</button>
         <span class="wi-stage">${w.mine ? 'MY' : 'ST.' + w.stage}</span>
@@ -7674,7 +7679,7 @@ function startWordFocusQuiz(wordText) {
       word: baseForm(w.verb), meaning: w.meaning || '', ex: w.ex1 || '', ja: w.ja1 || '',
       ex2: w.ex2 || '', ja2: w.ja2 || '', def: w.def || '', nuance: w.nuance || '', alt: w.alt || '',
       noteRaw: w, etymology: w.etymology || '', illustration: w.illustration,
-      freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr, cls: 'pv', markId: 'pv:' + wordKey(w),
+      freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: pvCefrOf(w), cls: 'pv', markId: 'pv:' + wordKey(w),
       src: '句動詞', kind: 'pv', ownKey: wordKey(w) }));
     (typeof IDIOM_DATA !== 'undefined' && Array.isArray(IDIOM_DATA) ? IDIOM_DATA : []).forEach(it => items.push({
       word: it.phrase, meaning: it.meaning || '', ex: it.ex || '', ja: it.ja || '',
@@ -7980,7 +7985,7 @@ function startWordFocusQuiz(wordText) {
         id: key, word: baseForm(w.verb), meaning: w.meaning || '', ex: w.ex1 || '', ja: w.ja1 || '',
         ex2: w.ex2 || '', ja2: w.ja2 || '', def: w.def || '', nuance: w.nuance || '', alt: w.alt || '',
         noteRaw: w, etymology: w.etymology || '', illustration: w.illustration,
-        freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: w.cefr, cls: 'pv', particle: particleOf(w),
+        freq: w.freq, freqKind: 'pv', freqNo: w.no, cefr: pvCefrOf(w), cls: 'pv', particle: particleOf(w),
         sub: '句動詞', ownKey: key, streak: Math.max((srs[key] && srs[key].reps) || 0, (ab && ab.streak) || 0),
         status: !rec && !srs[key] && !ab ? 'new' : ((rec && rec.ng > 0) || (ab && ab.ng > ab.ok) || srsDuePassed(srs[key] && srs[key].dueDate) || srsDuePassed(ab && ab.dueDate) ? 'review' : 'learned'),
         dueDate: [srs[key] && srs[key].dueDate, ab && ab.dueDate].filter(Boolean).sort()[0],

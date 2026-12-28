@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '355'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '356'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -84,15 +84,16 @@ function animateScoreDonut(container) {
 // ===================== SVGアイコン（絵文字ボタンの置き換え） =====================
 // index.html冒頭のスプライト（#ic-*）を参照する。色はcurrentColorで配色は従来どおり。
 // スコア画面のドーナツ（正解数 / 問題数）: abceed実画面に寄せる
-// グラフ色はスコア帯で変化（8割以上=緑、6〜7割=黄、6割未満=赤）、評価メッセージ付き、満点は紙吹雪
+// グラフ色・評価メッセージ・紙吹雪はabceed本家実測に合わせる（2026-12-28、10問単位で確認）
+// 80%以上=緑（90%以上Fantastic!／80%以上Good Job!、紙吹雪あり）、40%以上80%未満=黄Not Bad!、40%未満=赤Try a bit more!
 function scoreDonutHtml(score, total) {
   const R = 84, C = 2 * Math.PI * R;
   const frac = total ? score / total : 0;
-  const color = frac >= 0.8 ? '#00bfa6' : frac >= 0.6 ? '#f5b301' : '#e53935';
-  const msg = frac >= 1 ? 'Fantastic!' : frac >= 0.8 ? 'Great!' : frac >= 0.7 ? 'Good!'
-    : frac >= 0.6 ? 'Not Bad!' : 'Keep going!';
+  const color = frac >= 0.8 ? '#00bfa6' : frac >= 0.4 ? '#f5b301' : '#e53935';
+  const msg = frac >= 0.9 ? 'Fantastic!' : frac >= 0.8 ? 'Good Job!'
+    : frac >= 0.4 ? 'Not Bad!' : 'Try a bit more!';
   let confetti = '';
-  if (total > 0 && score === total) {
+  if (total > 0 && frac >= 0.8) {
     const colors = ['#00bfa6', '#f5b301', '#e53935', '#f28c00', '#7e57c2'];
     confetti = '<div class="confetti" aria-hidden="true">' + Array.from({ length: 40 }, (_, i) =>
       `<span style="left:${(i * 37) % 100}%;background:${colors[i % colors.length]};animation-delay:${(i % 10) * 0.12}s;transform:rotate(${(i * 53) % 360}deg)"></span>`).join('') + '</div>';

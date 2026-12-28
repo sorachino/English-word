@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '349'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '351'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -1245,6 +1245,71 @@ function meaningWithPosHtml(word, meaning, hint) {
   return posBadgesHtml(word, meaning, hint) + escHtml(meaning || '');
 }
 
+// 似ている語句（類義語・近い表現）。similar-data.js の SIMILAR_DATA を引く。
+// アプリ内にある語句はタップでその語句の解説（意味・例文）を小さなカードで開ける。
+let _similarIndex = null;
+function similarIndex() {
+  if (_similarIndex) return _similarIndex;
+  const map = new Map();
+  const add = (word, meaning, ex, ja) => {
+    const k = String(word || '').toLowerCase().trim().replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+    if (k && !map.has(k)) map.set(k, { word: k, meaning: meaning || '', ex: ex || '', ja: ja || '' });
+  };
+  if (typeof PV_DATA !== 'undefined') PV_DATA.forEach(w => add(w.verb, w.meaning, w.ex1, w.ja1));
+  if (typeof IDIOM_DATA !== 'undefined') IDIOM_DATA.forEach(w => add(w.phrase, w.meaning, w.ex, w.ja));
+  if (typeof ABCEED_WORDS !== 'undefined') ABCEED_WORDS.forEach(w => add(w.word, w.meaning, w.ex, w.ja));
+  _similarIndex = map;
+  return map;
+}
+function similarWordsOf(word) {
+  if (typeof SIMILAR_DATA === 'undefined') return [];
+  const k = String(word || '').toLowerCase().trim().replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  const list = SIMILAR_DATA[k] || [];
+  const idx = similarIndex();
+  // アプリ内にある語句を先に（タップで飛べるもの優先）
+  return list.slice().sort((a, b) =>
+    (idx.has(String(b).toLowerCase()) ? 1 : 0) - (idx.has(String(a).toLowerCase()) ? 1 : 0));
+}
+function similarHtml(word) {
+  const list = similarWordsOf(word);
+  if (!list.length) return '';
+  const idx = similarIndex();
+  const chips = list.map(s => {
+    const inApp = idx.has(String(s).toLowerCase());
+    return inApp
+      ? `<button type="button" class="similar-chip similar-inapp" data-similar="${escAttr(s)}">${escHtml(s)}</button>`
+      : `<span class="similar-chip">${escHtml(s)}</span>`;
+  }).join('');
+  return `<div class="similar-words"><span class="similar-label">似ている語句</span>${chips}</div>`;
+}
+function openSimilarCard(word) {
+  const info = similarIndex().get(String(word || '').toLowerCase());
+  if (!info) return;
+  let overlay = document.getElementById('similar-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'similar-overlay';
+    overlay.className = 'similar-overlay';
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay || e.target.closest('.similar-close')) overlay.hidden = true;
+    });
+  }
+  overlay.innerHTML = `<div class="similar-card">
+    <button type="button" class="similar-close" aria-label="閉じる">×</button>
+    <div class="similar-card-word">${escHtml(info.word)}</div>
+    <div class="similar-card-meaning">${meaningWithPosHtml(info.word, info.meaning, '')}</div>
+    ${similarHtml(info.word)}
+    ${info.ex ? `<div class="similar-card-ex">${highlightExampleHtml(info.word, info.ex)}</div>` : ''}
+    ${info.ja ? `<div class="similar-card-ja">${escHtml(info.ja)}</div>` : ''}
+  </div>`;
+  overlay.hidden = false;
+}
+document.addEventListener('click', e => {
+  const chip = e.target.closest && e.target.closest('[data-similar]');
+  if (chip) { e.stopPropagation(); openSimilarCard(chip.dataset.similar); }
+});
+
 // d: {word, meaning, ex, ja, ex2, ja2, def, nuance, alt, noteRaw, etymology, illustration,
 //     freq, freqKind, freqNo, cefr, src, count, ownKey, ownId(作文欄のid、解放時のみ)}
 function wordDetailHtml(d) {
@@ -1289,6 +1354,7 @@ function wordDetailHtml(d) {
     ${badges ? `<div class="wd-badges">${badges}</div>` : ''}
     ${statsBody}
     ${d.def ? sec('意味', `<div class="wd-def">${meaningWithPosHtml(d.word, d.def, '')}</div>`) : ''}
+    ${similarHtml(d.word)}
     ${d.nuance ? sec('ニュアンス', `<div class="wd-text wd-nuance">${icon('bulb','ic-sm')} ${escHtml(d.nuance)}${d.alt ? `<div class="nuance-alt">${icon('swap','ic-sm')} ${escHtml(d.alt)}</div>` : ''}</div>`) : ''}
     ${sec('例文', exHtml(d.ex, d.ja) + exHtml(d.ex2, d.ja2))}
     ${(typeof structureHtml === 'function' && structureHtml(d.word, d.ex, d.ex2)) ? sec('構文', `<div class="wd-text">${structureHtml(d.word, d.ex, d.ex2)}</div>`) : ''}
@@ -2850,6 +2916,7 @@ function finishQuestion(ok, method, delay, userAnswer) {
   const reveal = document.getElementById('reveal-box');
   document.getElementById('reveal-verb').textContent = q.answer;
   document.getElementById('reveal-meaning').innerHTML = meaningWithPosHtml(q.verb || q.word || '', q.meaning || '', 'pv');
+  document.getElementById('reveal-similar').innerHTML = similarHtml(q.verb || q.word || '');
   const rf = document.getElementById('reveal-freq');
   rf.innerHTML = freqBadgeHtml(q.word.freq, 'pv', q.word.no, q.word.cefr); rf.hidden = !rf.innerHTML;
   document.getElementById('reveal-answer-stats').innerHTML = answerStatsHtml(key);
@@ -6409,6 +6476,7 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
       document.getElementById('idiom-reveal-category').textContent = q.item.categoryLabel;
       document.getElementById('idiom-reveal-freq').innerHTML = freqBadgeHtml(q.item.freq, 'id', q.item.no);
       document.getElementById('idiom-reveal-meaning').innerHTML = meaningWithPosHtml(q.item.phrase || '', q.item.meaning, '');
+      document.getElementById('idiom-reveal-similar').innerHTML = similarHtml(q.item.phrase || '');
       const nuanceEl = document.getElementById('idiom-reveal-nuance');
       if (q.item.nuance) { nuanceEl.innerHTML = icon('bulb','ic-sm') + ' ' + escHtml(q.item.nuance) + altHtml(q.item); nuanceEl.hidden = false; }
       else { nuanceEl.textContent = ''; nuanceEl.hidden = true; }
@@ -7173,7 +7241,7 @@ function startWordFocusQuiz(wordText) {
       else if (s === 'status-ng') weak++;
     });
     $('abceed-stats').textContent =
-      `収録 ${DATA.length}語（abceed登録1,874件・重複統合）／ 習得 ${learned} ／ 苦手 ${weak} ／ 未学習 ${DATA.length - learned - weak}`;
+      `収録 ${DATA.length}語（abceed登録1,885件・重複統合）／ 習得 ${learned} ／ 苦手 ${weak} ／ 未学習 ${DATA.length - learned - weak}`;
   }
 
   function renderList() {
@@ -7244,6 +7312,7 @@ function startWordFocusQuiz(wordText) {
     { const c = classifyWordClass(w.word) === 'fixed' ? null : cefrOf(w.word); setExplainCefr($('abceed-reveal-cefr'), c && c.lv, c && c.est); }
     $('abceed-reveal-speak').dataset.text = w.word;
     $('abceed-reveal-meaning').innerHTML = meaningWithPosHtml(w.word, w.meaning, '');
+    $('abceed-reveal-similar').innerHTML = similarHtml(w.word);
     $('abceed-reveal-ex').innerHTML = highlightEx(w);
     $('abceed-reveal-ex-speak').dataset.text = w.ex;
     $('abceed-reveal-ja').textContent = w.ja;
@@ -8305,6 +8374,7 @@ function startWordFocusQuiz(wordText) {
     setExplainCefr($('st-reveal-cefr'), it.cls === 'fixed' ? null : it.cefr, it.cefrEst);
     $('st-reveal-speak').dataset.text = it.word;
     $('st-reveal-meaning').innerHTML = meaningWithPosHtml(it.word, it.meaning, it.sub === '句動詞' ? 'pv' : '');
+    $('st-reveal-similar').innerHTML = similarHtml(it.word);
     $('st-reveal-ex').innerHTML = highlightEx(it);
     $('st-reveal-ex-speak').dataset.text = it.ex || it.word;
     $('st-reveal-ja').textContent = it.ja;

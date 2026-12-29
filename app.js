@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '368'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '369'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -388,6 +388,20 @@ const ABCEED_RENAMES = {
     "making one's personal entry code as valuable as one's own life.": "the system works by making one's personal entry code as valuable as one's own life.",
     "or, as nen is known to intensify after death,": "or, as nen is known to intensify after death, it may have grown even stronger.",
     "figured it would cause less suspicion and make things easier for": "figured it would cause less suspicion and make things easier for us.",
+    "eluding": "elude",
+    "evaded": "evade",
+    "redeveloped": "redevelop",
+    "unforgiveable": "unforgivable",
+    "compressing": "compress",
+    "conceding": "concede",
+    "raise eyebrow": "raise an eyebrow",
+    "i never know that": "i never knew that",
+    "what you talking about": "what are you talking about",
+    "what get you into": "what got you into",
+    "makes it a rule to": "make it a rule to",
+    "discourage me from ing": "discourage me from doing",
+    "do it now. spare no haste.": "do it now. make haste.",
+    "keep me on my toes, aren't you?": "keeping me on my toes, aren't you?",
 };
 // build 366: RENAMESはanswerLogの旧キー照合（answerLogAggregate）でも使うため外に出した
 (function migrateAbceedRenames() {

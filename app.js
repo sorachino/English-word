@@ -2675,8 +2675,8 @@ function studyMinutesOfEntries(entries) {
   return Math.round(ms / 6000) / 10; // 分（小数1桁）
 }
 function formatStudyMinutes(minutes) {
-  const m = Math.round((minutes || 0) * 10) / 10;
-  return (Number.isInteger(m) ? String(m) : m.toFixed(1)) + '分';
+  // 表示は整数分に切り捨て（記録値自体は小数1桁のまま）
+  return Math.floor(minutes || 0) + '分';
 }
 // 日別の学習時間と問題数。minutes は t付き記録が無い日は null（不明＝表示は「—」）
 function dailyStudyStats(dateKey) {

@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '372'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '373'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -403,6 +403,16 @@ const ABCEED_RENAMES = {
     "do it now. spare no haste.": "do it now. make haste.",
     "keep me on my toes, aren't you?": "keeping me on my toes, aren't you?",
     "an emphasis on": "put an emphasis on",
+    "desire for sleep": "desire for",
+    "plow right into": "plow into",
+    "do catch a cold": "catch a cold",
+    "fumble over the word": "fumble over",
+    "to sit around and do nothing": "sit around",
+    "a newer crop of": "a new crop of",
+    "you have a drinking problem": "a drinking problem",
+    "get in on the ground level": "get in on the ground floor",
+    "with their lives": "with one's life",
+    "the end of the rainbow": "the pot of gold at the end of the rainbow",
 };
 // build 366: RENAMESはanswerLogの旧キー照合（answerLogAggregate）でも使うため外に出した
 (function migrateAbceedRenames() {
@@ -630,7 +640,8 @@ function blankSentence(sentence, verb) {
   const headPat = headPattern(head.toLowerCase());
   let pat;
   if (tail.length) {
-    const tailPat = tail.map(esc).join('\\s+');
+    // one's は所有格（my/his/their など）に一致させる
+    const tailPat = tail.map(t => /^one['’]s$/i.test(t) ? '(?:my|your|his|her|its|our|their)' : esc(t)).join('\\s+');
     pat = '\\b(' + headPat + ')((?:\\s+\\w+){0,3})?\\s+(' + tailPat + ')\\b';
   } else {
     pat = '\\b(' + headPat + ')\\b';

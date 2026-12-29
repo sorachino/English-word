@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '362'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '363'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -150,6 +150,7 @@ function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 (function migrateAbceedRenames() {
   const RENAMES = {
     // build 362: 断片だった定型表現の見出しを完結形へ
+    'center': 'self-centered', // build 363
     "they belong... to me?": "they belong to me?",
     "yeah, i dropped by to bring some food and to check up on her, and...": "yeah, i dropped by to bring some food and to check up on her.",
     "-oh. - what brings you here?": "oh. what brings you here?",

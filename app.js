@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '365'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '366'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -147,8 +147,7 @@ function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 
 // build 342: abceed単語の末尾記号等を除去（hype.→hype 等24件）したため、
 // 旧キーで保存された学習記録（進捗・作文・?マーク）を新キーへ引き継ぐ。
-(function migrateAbceedRenames() {
-  const RENAMES = {
+const ABCEED_RENAMES = {
     // build 362: 断片だった定型表現の見出しを完結形へ
     'center': 'self-centered', // build 363
     "they belong... to me?": "they belong to me?",
@@ -389,7 +388,10 @@ function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
     "making one's personal entry code as valuable as one's own life.": "the system works by making one's personal entry code as valuable as one's own life.",
     "or, as nen is known to intensify after death,": "or, as nen is known to intensify after death, it may have grown even stronger.",
     "figured it would cause less suspicion and make things easier for": "figured it would cause less suspicion and make things easier for us.",
-  };
+};
+// build 366: RENAMESはanswerLogの旧キー照合（answerLogAggregate）でも使うため外に出した
+(function migrateAbceedRenames() {
+  const RENAMES = ABCEED_RENAMES;
   try {
     const prog = loadJSON('abceed_progress', {});
     let changed = false;
@@ -1349,6 +1351,77 @@ function dedupeItems(items) {
   }
   return out;
 }
+// build 366: 「未学習なのに解いた語が出る」対策の最終防衛。
+// abceed単語・LR・MY辞書の進捗（abceed_progress / pv_study_progress）は
+// build 365まで端末内だけに保存され、クラウド同期されていなかった。
+// そのため別ブラウザ・別端末・キャッシュ消去後は進捗だけが消え、
+// クラウドから戻るanswerLogには回答記録があるのに status='new' になっていた。
+// answerLog（全モード共通・クラウド同期済み）に回答がある語は未学習にしない。
+// キー形式はモードで違う（n番号/i番号/abceed:語/mydict:語/v表記/旧形式はvのみ）ので、
+// 表記（dupWordKey）へ正規化し、見出しリネーム（ABCEED_RENAMES）と
+// 重複統合（DUP_KEEP）の旧キーも新しい見出しへ寄せて照合する。
+let _ansLogAggCache = { sig: '', map: null };
+function resolveAbceedRename(w) {
+  let cur = String(w || '').toLowerCase().trim();
+  for (let i = 0; i < 5 && ABCEED_RENAMES[cur]; i++) cur = ABCEED_RENAMES[cur];
+  return cur;
+}
+function answerLogAggregate() {
+  let raw = '';
+  try { raw = localStorage.getItem(LS.ANSWER_LOG) || ''; } catch (e) {}
+  const sig = raw.length + ':' + raw.slice(-64);
+  if (_ansLogAggCache.map && _ansLogAggCache.sig === sig) return _ansLogAggCache.map;
+  const map = new Map();
+  const add = (word, ok) => {
+    const k = dupWordKey(word);
+    if (!k) return;
+    const cur = map.get(k) || { ok: 0, ng: 0 };
+    if (ok) cur.ok++; else cur.ng++;
+    map.set(k, cur);
+  };
+  try {
+    const log = JSON.parse(raw || '{}');
+    Object.values(log).forEach(entries => {
+      if (!Array.isArray(entries)) return;
+      entries.forEach(e => {
+        if (!e) return;
+        const words = new Set();
+        if (e.v) words.add(e.v);
+        const k = e.k || '';
+        if (k.startsWith('abceed:')) words.add(k.slice(7));
+        else if (k.startsWith('mydict:')) words.add(k.slice(7));
+        else if (/^[ni]\d+$/.test(k)) { const w = dupWordOfKey(k); if (w) words.add(w); }
+        else if (k.startsWith('v') && k.length > 1) words.add(k.slice(1));
+        if (DUP_KEEP[k]) { const tw = dupWordOfKey(DUP_KEEP[k]); if (tw) words.add(tw); }
+        const seen = new Set();
+        words.forEach(w => {
+          [w, resolveAbceedRename(w)].forEach(x => {
+            const dk = dupWordKey(x);
+            if (dk && !seen.has(dk)) { seen.add(dk); add(x, !!e.ok); }
+          });
+        });
+      });
+    });
+  } catch (err) {}
+  _ansLogAggCache = { sig, map };
+  return map;
+}
+// status='new' なのにanswerLogに回答記録がある語を、記録の正誤から
+// 習得済/要復習へ直す（件数表示・未学習プール・一覧ドットをそろえるため、
+// 項目を作る側で一括して適用する）。
+function applyAnswerLogStatus(items) {
+  const agg = answerLogAggregate();
+  if (!agg.size) return items;
+  items.forEach(it => {
+    if (it.status !== 'new') return;
+    const a = agg.get(dupWordKey(it.word));
+    if (!a || (!a.ok && !a.ng)) return;
+    it.status = a.ok > a.ng ? 'learned' : 'review';
+    it.wrongEver = !!(it.wrongEver || a.ng > 0);
+    it.fromAnswerLog = a;
+  });
+  return items;
+}
 // 句動詞・熟語と重なるabceed単語は、句動詞・熟語側を残してabceed側を出さない
 function pvIdiomWordKeys() {
   const keys = new Set();
@@ -1406,6 +1479,16 @@ function wordStatsOf(ownKey) {
   else if (ownKey.startsWith('mydict:')) { kind = 'mydict'; rec = loadJSON('pv_study_progress', {})[ownKey.slice(7)]; }
   else if (/^i\d+$/.test(ownKey)) { kind = 'idiom'; rec = loadJSON('pv_idiom_answered', {})[ownKey]; srs = loadJSON('pv_idiom_srs', {})[ownKey]; }
   else { rec = loadJSON('pv_answered', {})[ownKey]; srs = loadSrs()[ownKey]; }
+  if (!rec && !srs) {
+    // 進捗ストアに記録が無くてもanswerLogに回答があれば、その回数を出す
+    // （未学習判定の最終防衛 applyAnswerLogStatus と表示をそろえる。build 366）
+    const w = ownKey.startsWith('abceed:') || ownKey.startsWith('mydict:')
+      ? ownKey.slice(ownKey.indexOf(':') + 1)
+      : (/^[ni]\d+$/.test(ownKey) ? dupWordOfKey(ownKey) : ownKey.replace(/^v/, ''));
+    const a = w && answerLogAggregate().get(dupWordKey(w));
+    if (a && (a.ok || a.ng))
+      return { ok: a.ok, ng: a.ng, streak: 0, status: a.ok > a.ng ? 'learned' : 'review', lastAt: null, dueDate: null, interval: null };
+  }
   const ok = rec ? (rec.ok || 0) : 0;
   const ng = rec ? (typeof rec.totalNg === 'number' ? rec.totalNg : (rec.ng || 0)) : 0;
   const streak = srs ? (srs.reps || 0) : (rec ? (rec.streak || 0) : 0);
@@ -2639,6 +2722,10 @@ function flushPendingCloud() {
     const type = id.slice(0, i), key = id.slice(i + 1);
     if (type === 'o') pushOwnSentToCloud(key);
     else if (type === 'w') pushWordStateByKey(key);
+    else if (type === 'p') {
+      const j = key.indexOf(':');
+      if (j > 0) pushProgressToCloud(key.slice(0, j) === 'abceedProgress' ? 'abceed_progress' : 'pv_study_progress', key.slice(j + 1));
+    }
     else if (type === 'i') pushIdiomStateToCloud(key);
     else if (type === 'a') {
       const entries = (loadJSON(LS.ANSWER_LOG, {}))[key];
@@ -5407,6 +5494,14 @@ function pullAndMergeCloud(nickname, verbose) {
     }
 
     if (mergeIdiomFromCloud(cloud, db, nickname)) changed = true;
+    // abceed単語・LR・MY辞書の進捗も合体する（build 366。以前は端末内だけだった）
+    const progUpdates = {};
+    [['abceed_progress', cloud.abceedProgress], ['pv_study_progress', cloud.studyProgress]].forEach(([store, node]) => {
+      const r = mergeProgressFromCloud(store, node, nickname);
+      if (r.changed) changed = true;
+      Object.assign(progUpdates, r.updates);
+    });
+    if (Object.keys(progUpdates).length) db.ref().update(progUpdates).catch(() => {});
     if (absorbDuplicates(retiredCloud)) changed = true;
     pushDupTargets(cloud);
 
@@ -5490,6 +5585,9 @@ function pushAllToCloud(nickname) {
     Object.keys(is).forEach(k => { updates[`${base}/idiomSrs/${sanitizeKey(k)}`] = is[k]; });
     const ia = mergeAnswered(loadJSON(LS_IDIOM_ANSWERED, {}), cloud.idiomAnswered);
     Object.keys(ia).forEach(k => { updates[`${base}/idiomAnswered/${k}`] = ia[k]; });
+    [['abceed_progress', cloud.abceedProgress], ['pv_study_progress', cloud.studyProgress]].forEach(([store, node]) => {
+      Object.assign(updates, mergeProgressFromCloud(store, node, nickname).updates);
+    });
     if (!Object.keys(updates).length) { toast('この端末に送る記録がありません'); return; }
     return db.ref().update(updates).then(() => {
       toast(`クラウドへ送りました（回答履歴${Object.keys(ans).length + Object.keys(ia).length}語分・${logDays}日分）`, 4000);
@@ -5578,6 +5676,68 @@ function pushWordStateByKey(key) {
   const p = db.ref().update(updates);
   p.catch(() => {});
   trackCloudWrite('w', key, p);
+}
+
+// build 366: abceed単語・LR・MY辞書の進捗もクラウドへ同期する。
+// 以前は端末内だけだったため、別ブラウザ・別端末・キャッシュ消去で
+// 進捗が消え、解いた語が未学習に戻っていた（answerLogだけが戻っていた）。
+// キーに使えない文字（. # $ / [ ]）は sanitizeKey で置き換え、
+// 元の語は値の w に入れて復元できるようにする。
+function pushProgressToCloud(store, wordKeyLower) {
+  const db = initFirebase();
+  if (!db) return;
+  const nickname = getNickname();
+  if (!nickname) return;
+  const node = store === 'abceed_progress' ? 'abceedProgress' : 'studyProgress';
+  const rec = loadJSON(store, {})[wordKeyLower];
+  const p = db.ref(`users/${nickname}/${node}/${sanitizeKey(wordKeyLower)}`)
+    .set(rec ? Object.assign({}, rec, { w: wordKeyLower }) : null);
+  p.catch(() => {});
+  trackCloudWrite('p', node + ':' + wordKeyLower, p);
+}
+// 端末とクラウドの進捗を語ごとに合体する。回数は多い方、連続正解と期限は
+// より多く解いた側（同数なら最後に解いた側）を採用する。
+// 戻り値: { merged, changed, updates } updatesはクラウドへ送り返す差分。
+function mergeProgressFromCloud(store, cloudNode, nickname) {
+  const local = loadJSON(store, {});
+  const merged = Object.assign({}, local);
+  const updates = {};
+  let changed = false;
+  const node = store === 'abceed_progress' ? 'abceedProgress' : 'studyProgress';
+  const cloudByWord = {};
+  Object.values(cloudNode || {}).forEach(c => {
+    if (!c || typeof c !== 'object') return;
+    let w = c.w;
+    if (!w) return;
+    if (store === 'abceed_progress') w = resolveAbceedRename(w);
+    const prev = cloudByWord[w];
+    if (!prev || (c.ok || 0) + (c.ng || 0) > (prev.ok || 0) + (prev.ng || 0)) cloudByWord[w] = c;
+  });
+  const words = new Set([...Object.keys(local), ...Object.keys(cloudByWord)]);
+  words.forEach(w => {
+    const l = local[w], c = cloudByWord[w];
+    if (!c) { // 端末にだけある分はクラウドへ送る（初回同期で既存進捗を上げる）
+      if (l && (l.ok || l.ng)) updates[`users/${nickname}/${node}/${sanitizeKey(w)}`] = Object.assign({}, l, { w });
+      return;
+    }
+    const lTot = l ? (l.ok || 0) + (l.ng || 0) : 0, cTot = (c.ok || 0) + (c.ng || 0);
+    const base = (!l || cTot > lTot || (cTot === lTot && (c.lastAt || 0) > (l.lastAt || 0))) ? c : l;
+    const m = {
+      ok: Math.max((l && l.ok) || 0, c.ok || 0),
+      ng: Math.max((l && l.ng) || 0, c.ng || 0),
+      streak: base.streak || 0,
+    };
+    if (base.dueDate) m.dueDate = base.dueDate;
+    if (base.interval) m.interval = base.interval;
+    if (base.intervalDays) m.intervalDays = base.intervalDays;
+    const lastAt = Math.max((l && l.lastAt) || 0, c.lastAt || 0);
+    if (lastAt) m.lastAt = lastAt;
+    if (JSON.stringify(m) !== JSON.stringify(l || null)) { merged[w] = m; changed = true; }
+    if (m.ok !== (c.ok || 0) || m.ng !== (c.ng || 0))
+      updates[`users/${nickname}/${node}/${sanitizeKey(w)}`] = Object.assign({}, m, { w });
+  });
+  if (changed) saveJSON(store, merged);
+  return { changed, updates };
 }
 
 function markCurrentAsWrong() {
@@ -7834,6 +7994,7 @@ function startWordFocusQuiz(wordText) {
     else { prog[k].ng++; prog[k].streak = 0; }
     updateProgressSrs(prog[k], ok);
     saveJSON(LS_KEY, prog);
+    pushProgressToCloud('abceed_progress', k);
     logToday(ok);
     recordGenericAnswerLog('abceed', w.word, 'abceed:' + k, ok, 'abceed-' + (sessionId || ''));
   }
@@ -8112,7 +8273,7 @@ function startWordFocusQuiz(wordText) {
         it.status = !rec || (!rec.ok && !rec.ng) ? (it.known ? 'learned' : 'new') : (rec.ok > rec.ng ? 'learned' : 'review');
       if (it.status === 'learned' && srsDuePassed(dueDate)) it.status = 'review';
     });
-    return dedupeItems(items).sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
+    return applyAnswerLogStatus(dedupeItems(items)).sort((x, y) => x.word.toLowerCase().localeCompare(y.word.toLowerCase()));
   }
   const RANGE_LABEL = { all: '全部まとめ', 'fixed-all': '定型表現' };
   const CEFR_BAND_LVS = {};
@@ -8442,6 +8603,7 @@ function startWordFocusQuiz(wordText) {
           else { all[k].ng++; all[k].streak = 0; }
           updateProgressSrs(all[k], ok);
           saveJSON('abceed_progress', all);
+          pushProgressToCloud('abceed_progress', k);
           logToday(ok);
           recordGenericAnswerLog('abceed', w.word, 'abceed:' + k, ok, sessionId);
         },
@@ -8465,6 +8627,7 @@ function startWordFocusQuiz(wordText) {
           else { all[k].ng++; all[k].streak = 0; }
           updateProgressSrs(all[k], ok);
           saveJSON(LS_MYDICT_PROG, all);
+          pushProgressToCloud('pv_study_progress', k);
           logToday(ok);
           recordGenericAnswerLog('mydict', w.english, 'mydict:' + k, ok, sessionId);
         },
@@ -8474,12 +8637,12 @@ function startWordFocusQuiz(wordText) {
   // 範囲は大きくまとめる: 全部（句動詞・熟語・abceed単語・MY辞書）／abceed単語（全部・ラベル別）
   function allItems() {
     const tag = (src, items) => items.map(it => Object.assign({}, it, { id: src + ':' + it.id }));
-    return dedupeItems(tag('pv', pvItems()).concat(tag('idiom', idiomItems()),
-      tag('abceed', abceedItems(null)), tag('mydict', myDictItems())));
+    return applyAnswerLogStatus(dedupeItems(tag('pv', pvItems()).concat(tag('idiom', idiomItems()),
+      tag('abceed', abceedItems(null)), tag('mydict', myDictItems()))));
   }
   function pvIdiomItems() {
     const tag = (src, items) => items.map(it => Object.assign({}, it, { id: src + ':' + it.id }));
-    return dedupeItems(tag('pv', pvItems()).concat(tag('idiom', idiomItems())));
+    return applyAnswerLogStatus(dedupeItems(tag('pv', pvItems()).concat(tag('idiom', idiomItems()))));
   }
   // 出題範囲: 全部／単語・熟語・句動詞（abceed含め一緒くた）×CEFR帯（A1〜A2／B1〜B2／C1〜C2）
   const CLASS_DEFS = [['word', '単語'], ['idiom', '熟語'], ['pv', '句動詞']];
@@ -8815,10 +8978,11 @@ function startWordFocusQuiz(wordText) {
   }
   function nextPoolItems(kind) {
     const items = range().items();
-    const doneSet = new Set(lastResults.map(r => r.it));
+    // itemsは毎回作り直されるので、オブジェクト同一性ではなくidで直前のセットを除く
+    const doneIds = new Set(lastResults.map(r => r.it.id));
     let pool = (kind === 'new' ? items.filter(it => it.status === 'new')
       : kind === 'due' ? duePool(items)
-      : reviewPool(items)).filter(it => !doneSet.has(it));
+      : reviewPool(items)).filter(it => !doneIds.has(it.id));
     const pt = quizParticleVal();
     const filtered = pool.filter(it =>
       (pt === 'all' || !it.particle || it.particle === pt));
@@ -8848,12 +9012,16 @@ function startWordFocusQuiz(wordText) {
     }
     const newPool = items.filter(it => it.status === 'new');
     const revPool = reviewPool(items);
+    // 未学習・復習は、対象が無ければ黙って別のプールで始めない（build 366。
+    // 以前は未学習が尽きた範囲で「未学習」ボタンを押すと復習語が出ていた）
+    if (kind === 'new' && !newPool.length) { toast('この範囲に未学習の問題はありません'); return; }
+    if (kind === 'review' && !revPool.length) { toast('この範囲に復習の問題はありません'); return; }
     // 期限復習は期限が来た語だけ（他へのフォールバックはしない）
     let pool = kind === 'due' ? duePool(items)
-      : kind === 'new' ? (newPool.length ? newPool : revPool)
+      : kind === 'new' ? newPool
       : kind === 'list' ? (revPool.length ? revPool : items)
-      : (revPool.length ? revPool : newPool);
-    if (!pool.length && kind !== 'due') pool = items;
+      : revPool;
+    if (!pool.length && kind === 'list') pool = items;
     // パーティクルの詳細設定は出題プールにだけ効かせる（件数表示は範囲全体）。
     // 絞り込みで空になる場合は絞り込みなしで出題する
     const pt = quizParticleVal();

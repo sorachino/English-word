@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '371'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '374'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -403,6 +403,16 @@ const ABCEED_RENAMES = {
     "do it now. spare no haste.": "do it now. make haste.",
     "keep me on my toes, aren't you?": "keeping me on my toes, aren't you?",
     "an emphasis on": "put an emphasis on",
+    "desire for sleep": "desire for",
+    "plow right into": "plow into",
+    "do catch a cold": "catch a cold",
+    "fumble over the word": "fumble over",
+    "to sit around and do nothing": "sit around",
+    "a newer crop of": "a new crop of",
+    "you have a drinking problem": "a drinking problem",
+    "get in on the ground level": "get in on the ground floor",
+    "with their lives": "with one's life",
+    "the end of the rainbow": "the pot of gold at the end of the rainbow",
 };
 // build 366: RENAMESはanswerLogの旧キー照合（answerLogAggregate）でも使うため外に出した
 (function migrateAbceedRenames() {
@@ -630,7 +640,8 @@ function blankSentence(sentence, verb) {
   const headPat = headPattern(head.toLowerCase());
   let pat;
   if (tail.length) {
-    const tailPat = tail.map(esc).join('\\s+');
+    // one's は所有格（my/his/their など）に一致させる
+    const tailPat = tail.map(t => /^one['’]s$/i.test(t) ? '(?:my|your|his|her|its|our|their)' : esc(t)).join('\\s+');
     pat = '\\b(' + headPat + ')((?:\\s+\\w+){0,3})?\\s+(' + tailPat + ')\\b';
   } else {
     pat = '\\b(' + headPat + ')\\b';
@@ -716,6 +727,8 @@ function matchTargetPhrase(phrase, ex) {
   // 例: pay a visit to の a までオレンジにする）。文頭の A でも、次が動詞でなければ
   // 冠詞（A great majority of など）として扱う。
   const isPlaceholder = (p, i) => {
+    // 例文に something がそのまま出てくるなら対象語の一部（something is off など）
+    if (/^something$/i.test(p) && /\bsomething\b/i.test(ex)) return false;
     if (/^[AB](?:['’]s)?$/.test(p)) {
       if (p === 'A' && i === 0) {
         const next = (tokens[1] || '').toLowerCase();
@@ -724,7 +737,7 @@ function matchTargetPhrase(phrase, ex) {
       return true;
     }
     // 熟語末尾の do/doing/ing は動詞のプレースホルダ（cannot help doing など）
-    if (i > 0 && /^(do|doing|ing)$/i.test(p)) return true;
+    if (i > 0 && i === tokens.length - 1 && /^(do|doing|ing)$/i.test(p)) return true;
     // 日本語のプレースホルダ（（人）など）だけ読み飛ばす。I’m のような ’ は対象語の一部
     return /^(~|〜|someone|something|one['’]s|oneself|SV|V|\.\.\.|…)$/i.test(p) || /[぀-ヿ一-鿿]/.test(p);
   };

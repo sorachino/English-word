@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '364'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '365'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -129,7 +129,7 @@ const LS = {
   EXTRA_WORD_GROUPS: 'pv_extra_word_groups', // { [no]: [groupId, ...] } 402語の組み込みデータに後から追加されたグループ所属
   GROUP_NOTE_BASE_OVERRIDE: 'pv_group_note_base_override', // { [groupId]: "上書きされた基本解説文" } 組み込みグループ(GROUP_INFO)の基本解説文を書き換えた場合の上書き値。全ユーザー共有(customGroups等と同様)。
   MY_DICT: 'pv_my_dict', // [{ japanese, english, example, exampleJa, note }] 句動詞とは別の日本語→英語単語帳
-  ANSWER_LOG: 'pv_answer_log', // { "2026-08-15": [{m:'quiz'|'match', v:verb, ok:bool}, ...] } 日別の個別問題履歴
+  ANSWER_LOG: 'pv_answer_log', // { "2026-08-15": [{m, v, k, ok, s, t}, ...] } 日別の個別問題履歴（t=回答時刻、build 365から）
 };
 
 // Firebase接続の使い回し用（宣言はファイル先頭で行う。
@@ -2568,9 +2568,39 @@ function recordGenericAnswerLog(mode, verb, key, ok, sessionId) {
   const log = loadJSON(LS.ANSWER_LOG, {});
   const dateKey = todayKey();
   if (!log[dateKey]) log[dateKey] = [];
-  log[dateKey].push({ m: mode, v: verb, k: key, ok: !!ok, s: sessionId });
+  // t: 回答した時刻（学習時間の計算用。build 365から記録。旧エントリには無い）
+  log[dateKey].push({ m: mode, v: verb, k: key, ok: !!ok, s: sessionId, t: Date.now() });
   saveJSON(LS.ANSWER_LOG, log);
   pushAnswerLogToCloud(dateKey, log[dateKey]);
+}
+// ---------- 学習時間の計算 ----------
+// その日の回答時刻（t付きエントリ）を並べ、連続する回答間隔の合計を学習時間とする。
+// 間隔が180秒を超えたら休憩とみなして数えない。最初の1問目の前は数えないので、
+// t付きが1問だけの日は0分。tの無い旧エントリは計算に入れない。
+const STUDY_GAP_MAX_MS = 180 * 1000;
+function studyMinutesOfEntries(entries) {
+  if (!Array.isArray(entries)) return 0;
+  const ts = entries
+    .map(e => (e && typeof e.t === 'number' && e.t > 0) ? e.t : null)
+    .filter(t => t !== null)
+    .sort((a, b) => a - b);
+  let ms = 0;
+  for (let i = 1; i < ts.length; i++) {
+    const gap = ts[i] - ts[i - 1];
+    if (gap > 0 && gap <= STUDY_GAP_MAX_MS) ms += gap;
+  }
+  return Math.round(ms / 6000) / 10; // 分（小数1桁）
+}
+function formatStudyMinutes(minutes) {
+  const m = Math.round((minutes || 0) * 10) / 10;
+  return (Number.isInteger(m) ? String(m) : m.toFixed(1)) + '分';
+}
+// 日別の学習時間と問題数。minutes は t付き記録が無い日は null（不明＝表示は「—」）
+function dailyStudyStats(dateKey) {
+  const entries = (loadJSON(LS.ANSWER_LOG, {}))[dateKey];
+  if (!Array.isArray(entries) || !entries.length) return { minutes: null, count: 0 };
+  const timed = entries.filter(e => e && typeof e.t === 'number' && e.t > 0).length;
+  return { minutes: timed ? studyMinutesOfEntries(entries) : null, count: entries.length };
 }
 // ---------- クラウド送信の取りこぼし対策 ----------
 // 機内モードなど回線が無い間に書いた記録は、Firebase の送信待ちとしてアプリのメモリにしか残らない。
@@ -2684,7 +2714,10 @@ function pushAnswerLogToCloud(dateKey, entries) {
       // 日別の回答数（数字のみ）を公開カウンタにも記録する。
       // Muse がログインなしでその日の進捗（解いた問題数）を確認するために使う。
       // 回答内容は含まない。読み取り側は dailyCounts のみ公開ルールで許可される。
-      db.ref(`dailyCounts/${nickname}/${dateKey}`).set(merged.length)
+      db.ref(`dailyCounts/${nickname}/${dateKey}`).set(merged.length),
+      // 日別の学習時間（分、数字のみ）も同じタイミングで記録する。
+      // 回答間隔の合計で、3分を超える間隔は休憩として除く（studyMinutesOfEntries）。
+      db.ref(`dailyMinutes/${nickname}/${dateKey}`).set(studyMinutesOfEntries(merged))
     ]);
   });
   trackCloudWrite('a', dateKey, job);
@@ -6248,12 +6281,8 @@ function mergeIdiomFromCloud(cloud, db, nickname) {
   return wChanged || aChanged || sChanged;
 }
 function recordIdiomAnswerLog(mode, item, ok, sessionId) {
-  const log = loadJSON(LS.ANSWER_LOG, {});
-  const dateKey = todayKey();
-  if (!log[dateKey]) log[dateKey] = [];
-  log[dateKey].push({ m: mode, v: item.phrase, k: idiomKey(item), ok: !!ok, s: sessionId });
-  saveJSON(LS.ANSWER_LOG, log);
-  pushAnswerLogToCloud(dateKey, log[dateKey]);
+  // 共通経路に寄せる（回答時刻 t の記録漏れを防ぐ）
+  recordGenericAnswerLog(mode, item.phrase, idiomKey(item), ok, sessionId);
 }
 
 (function () {
@@ -8623,6 +8652,11 @@ function startWordFocusQuiz(wordText) {
     carouselPos = rangeIdx + 1;
     setTrack(0, false);
     renderDots();
+    const tm = $('st-today-minutes');
+    if (tm) {
+      const st = dailyStudyStats(todayKey());
+      tm.textContent = '今日の学習時間 ' + (st.minutes === null ? '0分' : formatStudyMinutes(st.minutes));
+    }
   }
   function snapCarousel() {
     // クローン位置に着いたら、見た目を変えずに本物位置へ戻す
@@ -8739,6 +8773,19 @@ function startWordFocusQuiz(wordText) {
         saveSettings(cur); renderSettings();
       }));
     $('st-count-val').textContent = s.count;
+    const sm = $('st-study-minutes');
+    if (sm) {
+      const youbi = ['日', '月', '火', '水', '木', '金', '土'];
+      sm.innerHTML = [0, 1, 2, 3, 4, 5, 6].map(offset => {
+        const key = todayKey(offset);
+        const d = new Date(key + 'T00:00:00');
+        const st = dailyStudyStats(key);
+        const label = `${d.getMonth() + 1}/${d.getDate()}（${youbi[d.getDay()]}）${offset === 0 ? ' 今日' : ''}`;
+        const val = st.count === 0 ? '—'
+          : `${st.minutes === null ? '—' : formatStudyMinutes(st.minutes)}・${st.count}問`;
+        return `<div class="st-minutes-row"><span class="st-minutes-date">${label}</span><span class="st-minutes-val">${val}</span></div>`;
+      }).join('');
+    }
   }
 
   // ---- 2択クイズ ----

@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '370'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '371'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -402,6 +402,7 @@ const ABCEED_RENAMES = {
     "discourage me from ing": "discourage me from doing",
     "do it now. spare no haste.": "do it now. make haste.",
     "keep me on my toes, aren't you?": "keeping me on my toes, aren't you?",
+    "an emphasis on": "put an emphasis on",
 };
 // build 366: RENAMESはanswerLogの旧キー照合（answerLogAggregate）でも使うため外に出した
 (function migrateAbceedRenames() {

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="build-version" content="364">
+<meta name="build-version" content="365">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="句動詞ノート">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=364">
+<link rel="stylesheet" href="style.css?v=365">
 <style>
   .done-mix-summary { margin: 6px 0 10px; font-size: 13.5px; line-height: 1.7; text-align: center; }
   .nuance-verb-chip .nv-counts { font-size: 10.5px; opacity: .7; }
@@ -952,6 +952,7 @@
       <div class="st-track" id="st-track"></div>
     </div>
     <div class="st-dots" id="st-dots" aria-hidden="true"></div>
+    <div class="st-today-minutes" id="st-today-minutes"></div>
   </div>
 
   <div id="st-list" hidden>
@@ -1007,6 +1008,8 @@
         <span style="min-width:0; overflow-wrap:anywhere">この端末のID：<b id="st-device-id">確認中…</b></span>
         <button class="btn-ghost" id="st-device-id-copy" disabled>コピー</button>
       </div>
+    <div class="st-set-title">学習時間（直近7日）</div>
+    <div id="st-study-minutes"></div>
     <div class="card" id="voice-legacy-card" hidden>
       <div class="section-label">読み上げ音声</div>
       <select id="voice-select" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fff; margin-bottom:10px;">
@@ -1105,19 +1108,19 @@
 <script src="tts-config.js?v=2"></script>
 <script src="ai-config.js?v=1"></script>
 <script src="data.js?v=53"></script>
-<script src="idioms.js?v=364"></script>
+<script src="idioms.js?v=365"></script>
 <script src="dialogues.js?v=39"></script>
 <script src="collocations.js?v=14"></script>
 <script src="prep-chunks.js?v=7"></script>
 <script src="idiom-chunks.js?v=11"></script>
 <script src="pv-chunks.js?v=17"></script>
 <script src="my-chunks.js?v=5"></script>
-<script src="abceed-words.js?v=364"></script>
-<script src="lr-words.js?v=364"></script>
-<script src="pos-data.js?v=364"></script>
-<script src="cefr-data.js?v=364"></script>
-<script src="similar-data.js?v=364"></script>
-<script src="app.js?v=364"></script>
+<script src="abceed-words.js?v=365"></script>
+<script src="lr-words.js?v=365"></script>
+<script src="pos-data.js?v=365"></script>
+<script src="cefr-data.js?v=365"></script>
+<script src="similar-data.js?v=365"></script>
+<script src="app.js?v=365"></script>
 <div class="freq-pop" id="freq-pop" hidden>
   <div class="freq-pop-backdrop"></div>
   <div class="freq-pop-card" role="dialog" aria-modal="true">

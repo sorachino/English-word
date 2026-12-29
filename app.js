@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '373'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '374'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -727,6 +727,8 @@ function matchTargetPhrase(phrase, ex) {
   // 例: pay a visit to の a までオレンジにする）。文頭の A でも、次が動詞でなければ
   // 冠詞（A great majority of など）として扱う。
   const isPlaceholder = (p, i) => {
+    // 例文に something がそのまま出てくるなら対象語の一部（something is off など）
+    if (/^something$/i.test(p) && /\bsomething\b/i.test(ex)) return false;
     if (/^[AB](?:['’]s)?$/.test(p)) {
       if (p === 'A' && i === 0) {
         const next = (tokens[1] || '').toLowerCase();
@@ -735,7 +737,7 @@ function matchTargetPhrase(phrase, ex) {
       return true;
     }
     // 熟語末尾の do/doing/ing は動詞のプレースホルダ（cannot help doing など）
-    if (i > 0 && /^(do|doing|ing)$/i.test(p)) return true;
+    if (i > 0 && i === tokens.length - 1 && /^(do|doing|ing)$/i.test(p)) return true;
     // 日本語のプレースホルダ（（人）など）だけ読み飛ばす。I’m のような ’ は対象語の一部
     return /^(~|〜|someone|something|one['’]s|oneself|SV|V|\.\.\.|…)$/i.test(p) || /[぀-ヿ一-鿿]/.test(p);
   };

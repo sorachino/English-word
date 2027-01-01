@@ -1613,3 +1613,6 @@ button.similar-item{border:none; background:none; padding:0; margin:0; font:inhe
 .similar-card-meaning{font-size:18px; font-weight:700; color:#1c1c1e; margin:10px 0;}
 .similar-card-ex{font-size:16px; font-weight:700; color:#1c1c1e; line-height:1.5; margin-top:8px;}
 .similar-card-ja{font-size:14.5px; color:#444; margin-top:5px;}
+
+/* オフライン・未同期の小さな表示（build 375） */
+.offline-badge{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;background:#444;color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:999px;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}

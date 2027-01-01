@@ -3,7 +3,7 @@
 // ズレていた場合、以降のコードで何が起きても分かるよう、まず警告バナーを出す。
 (function checkBuildVersion() {
   try {
-    const EXPECTED_BUILD = '374'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
+    const EXPECTED_BUILD = '375'; // ← app.jsのバージョンを上げるたびに、index.htmlのmeta build-versionと必ず揃えること
     const meta = document.querySelector('meta[name="build-version"]');
     const htmlBuild = meta ? meta.getAttribute('content') : null;
     window.__APP_BUILD = { js: EXPECTED_BUILD, html: htmlBuild }; // ヘッダーのバージョン表示用
@@ -2721,6 +2721,24 @@ const PENDING_KEY = 'pv_cloud_pending';
 const pendingInflight = {}; // 今のセッションで送信待ち・送信中の件数（id → 件数）。これは自動で送られるので再送しない
 function loadPending() { try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || {}; } catch (e) { return {}; } }
 function savePending(p) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(p)); } catch (e) {} }
+// 送信できなかった分に「未送信」の印だけ付ける（db未接続・名前未設定でも取りこぼさない）
+function markPending(type, key) {
+  const p = loadPending(); p[type + ':' + key] = 1; savePending(p);
+  updateOfflineBadge();
+}
+// オフライン中／未同期がある間だけ、小さな表示を出す（普段は何も出ない）
+function updateOfflineBadge() {
+  const el = document.getElementById('offline-badge');
+  if (!el) return;
+  const n = Object.keys(loadPending()).length;
+  const offline = navigator.onLine === false;
+  if (!offline && !n) { el.hidden = true; return; }
+  el.textContent = offline
+    ? (n ? `オフライン・未同期${n}件` : 'オフライン')
+    : `未同期${n}件`;
+  el.hidden = false;
+}
+window.updateOfflineBadge = updateOfflineBadge;
 function trackCloudWrite(type, key, promise) {
   const id = type + ':' + key;
   const p = loadPending(); p[id] = 1; savePending(p);
@@ -2732,7 +2750,8 @@ function trackCloudWrite(type, key, promise) {
       if (ok) { const q = loadPending(); delete q[id]; savePending(q); }
     }
   };
-  Promise.resolve(promise).then(() => done(true), () => done(false));
+  updateOfflineBadge();
+  Promise.resolve(promise).then(() => { done(true); updateOfflineBadge(); }, () => { done(false); updateOfflineBadge(); });
 }
 let flushingPending = false;
 function flushPendingCloud() {
@@ -2755,6 +2774,9 @@ function flushPendingCloud() {
       if (j > 0) pushProgressToCloud(key.slice(0, j) === 'abceedProgress' ? 'abceed_progress' : 'pv_study_progress', key.slice(j + 1));
     }
     else if (type === 'i') pushIdiomStateToCloud(key);
+    else if (type === 'd') pushMyDictToCloud();
+    else if (type === 'y') pushMyWordsToCloud();
+    else if (type === 'm') pushQuestionMarksToCloud();
     else if (type === 'a') {
       const entries = (loadJSON(LS.ANSWER_LOG, {}))[key];
       if (entries) pushAnswerLogToCloud(key, entries); else { const q = loadPending(); delete q[id]; savePending(q); }
@@ -2765,13 +2787,24 @@ function flushPendingCloud() {
       const base = `users/${nickname}/log/${key}`;
       trackCloudWrite('l', key, db.ref(base).get().then(snap => {
         const c = snap.val() || {};
-        return db.ref(base).set({ solved: Math.max(local.solved || 0, c.solved || 0), correct: Math.max(local.correct || 0, c.correct || 0) });
+        // 解いた数が端末側以上なら、正解数は端末側を正とする
+        // （オフライン中の「正解の取り消し」訂正も反映するため）。
+        // 別端末が先に進んでいる場合は大きい方を残して二重に数えない。
+        const solved = Math.max(local.solved || 0, c.solved || 0);
+        const correct = (local.solved || 0) >= (c.solved || 0)
+          ? (local.correct || 0)
+          : Math.max(local.correct || 0, c.correct || 0);
+        return db.ref(base).set({ solved, correct });
       }));
     }
   });
 }
-window.addEventListener('online', flushPendingCloud);
+window.addEventListener('online', () => { updateOfflineBadge(); flushPendingCloud(); });
+window.addEventListener('offline', updateOfflineBadge);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flushPendingCloud(); });
+// onlineイベントが飛ばない復帰（機内モード解除直後など）に備えた定期チェック
+setInterval(() => { updateOfflineBadge(); flushPendingCloud(); }, 60000);
+document.addEventListener('DOMContentLoaded', updateOfflineBadge);
 
 // 回答ログ（1日分）を、クラウド側と端末側で合体させる。
 // セッションID（s）は1つの端末でしか生まれないので、セッション単位で分ければ
@@ -2814,9 +2847,8 @@ function mergeAnswerLogEntries(cloudEntries, localEntries) {
 
 function pushAnswerLogToCloud(dateKey, entries) {
   const db = initFirebase();
-  if (!db) return;
   const nickname = getNickname();
-  if (!nickname) return;
+  if (!db || !nickname) { markPending('a', dateKey); return; }
   // 端末の内容でいきなり上書きせず、まずクラウド側と合体させてから書く。
   // 記録の少ない別のブラウザで解き始めても、その日の記録が消えないようにするため。
   const job = db.ref(`users/${nickname}/answerLog/${dateKey}`).get().then(snap => {
@@ -4815,6 +4847,7 @@ function myDictItemEl(w) {
       const m = loadJSON('pv_study_question_marks', {});
       if (m[markKey]) delete m[markKey]; else m[markKey] = true;
       saveJSON('pv_study_question_marks', m);
+      if (window.syncQuestionMarks) window.syncQuestionMarks();
       markBtn.classList.toggle('on', !!m[markKey]);
       markBtn.setAttribute('aria-pressed', String(!!m[markKey]));
       return;
@@ -4975,10 +5008,11 @@ document.getElementById('mydict-ai-fill-btn').addEventListener('click', async ()
 
 function pushMyDictToCloud() {
   const db = initFirebase();
-  if (!db) return;
   const nickname = getNickname();
-  if (!nickname) return;
-  db.ref(`users/${nickname}/myDict`).set(myDictWords()).catch(() => {});
+  if (!db || !nickname) { markPending('d', 'myDict'); return; }
+  const p = db.ref(`users/${nickname}/myDict`).set(myDictWords());
+  p.catch(() => {});
+  trackCloudWrite('d', 'myDict', p);
 }
 
 function renderMyWordList() {
@@ -5385,11 +5419,30 @@ function pullGlobalGroupDefs() {
 
 function pushMyWordsToCloud() {
   const db = initFirebase();
-  if (!db) return;
   const nickname = getNickname();
-  if (!nickname) return;
-  db.ref(`users/${nickname}/myWords`).set(myWords()).catch(() => {});
+  if (!db || !nickname) { markPending('y', 'myWords'); return; }
+  const p = db.ref(`users/${nickname}/myWords`).set(myWords());
+  p.catch(() => {});
+  trackCloudWrite('y', 'myWords', p);
 }
+
+// ?マークのクラウド同期（build 375）。全体を {marks, ts} で送り、
+// 取り込み時は ts の新しい方を採用する（オフラインで付け外ししても消えない）。
+function pushQuestionMarksToCloud() {
+  const db = initFirebase();
+  const nickname = getNickname();
+  if (!db || !nickname) { markPending('m', 'marks'); return; }
+  const ts = parseInt(localStorage.getItem('pv_study_question_marks_ts') || '0', 10) || 0;
+  const p = db.ref(`users/${nickname}/questionMarks`).set({
+    marks: loadJSON('pv_study_question_marks', {}), ts,
+  });
+  p.catch(() => {});
+  trackCloudWrite('m', 'marks', p);
+}
+window.syncQuestionMarks = function () {
+  try { localStorage.setItem('pv_study_question_marks_ts', String(Date.now())); } catch (e) {}
+  pushQuestionMarksToCloud();
+};
 
 function pullAndMergeCloud(nickname, verbose) {
   const db = initFirebase();
@@ -5521,6 +5574,17 @@ function pullAndMergeCloud(nickname, verbose) {
       if (sub) { saveJSON(LS.MY_DICT, [...map.values()]); changed = true; }
     }
 
+    if (cloud.questionMarks && typeof cloud.questionMarks === 'object') {
+      const localTs = parseInt(localStorage.getItem('pv_study_question_marks_ts') || '0', 10) || 0;
+      if ((cloud.questionMarks.ts || 0) > localTs && cloud.questionMarks.marks) {
+        saveJSON('pv_study_question_marks', cloud.questionMarks.marks);
+        try { localStorage.setItem('pv_study_question_marks_ts', String(cloud.questionMarks.ts)); } catch (e) {}
+        changed = true;
+      } else if (localTs > (cloud.questionMarks.ts || 0)) {
+        pushQuestionMarksToCloud(); // 端末側が新しい（オフライン分）ので送り返す
+      }
+    }
+
     if (mergeIdiomFromCloud(cloud, db, nickname)) changed = true;
     // abceed単語・LR・MY辞書の進捗も合体する（build 366。以前は端末内だけだった）
     const progUpdates = {};
@@ -5648,9 +5712,14 @@ function monthKey(d = new Date()) {
 
 function syncLeaderboard(word, ok) {
   const db = initFirebase();
-  if (!db) return;
-  const nickname = ensureNickname();
-  if (!nickname) return;
+  const nickname = getNickname() || (navigator.onLine === false ? '' : ensureNickname());
+  if (!db || !nickname) {
+    // オフライン・未接続でも未送信の印を残し、復帰時に日別ログを
+    // 「大きい方採用」で送り直す（incrementの二重加算を避ける）
+    markPending('l', todayKey());
+    if (word) markPending('w', wordKey(word));
+    return;
+  }
   const today = todayKey();
   const updates = {};
   // 日別ログ（アトミック加算）だけを唯一の情報源にする。ランキングの日/週/月は
@@ -5690,9 +5759,8 @@ function isDateInCurrentWeek(dateStr) {
 function pushWordStateToCloud(word) { pushWordStateByKey(wordKey(word)); }
 function pushWordStateByKey(key) {
   const db = initFirebase();
-  if (!db) return;
   const nickname = getNickname();
-  if (!nickname) return;
+  if (!db || !nickname) { markPending('w', key); return; }
   const safeVerb = sanitizeKey(key);
   const weak = loadJSON(LS.WEAK, {});
   const answered = loadJSON(LS_ANSWERED, {});
@@ -5713,10 +5781,9 @@ function pushWordStateByKey(key) {
 // 元の語は値の w に入れて復元できるようにする。
 function pushProgressToCloud(store, wordKeyLower) {
   const db = initFirebase();
-  if (!db) return;
   const nickname = getNickname();
-  if (!nickname) return;
   const node = store === 'abceed_progress' ? 'abceedProgress' : 'studyProgress';
+  if (!db || !nickname) { markPending('p', node + ':' + wordKeyLower); return; }
   const rec = loadJSON(store, {})[wordKeyLower];
   const p = db.ref(`users/${nickname}/${node}/${sanitizeKey(wordKeyLower)}`)
     .set(rec ? Object.assign({}, rec, { w: wordKeyLower }) : null);
@@ -5808,11 +5875,10 @@ function markCurrentAsWrong() {
     log[today].correct -= 1;
     saveJSON(LS.LOG, log);
   }
-  const db = initFirebase();
-  const nickname = getNickname();
-  if (db && nickname) {
-    db.ref(`users/${nickname}/log/${today}/correct`).set(firebase.database.ServerValue.increment(-1)).catch(() => {});
-  }
+  // クラウド側の日別ログは未送信キュー経由で端末側の値にそろえる
+  // （increment(-1)直接送信だとオフライン時に取りこぼすため）
+  markPending('l', today);
+  flushPendingCloud();
 
   // 個別の回答履歴（記録タブの集計）も不正解に訂正する
   const answerLog = loadJSON(LS.ANSWER_LOG, {});
@@ -6303,16 +6369,17 @@ function appVersionDetail() {
   }
 })();
 
-// ===================== Service Worker（一時停止） =====================
-// キャッシュの不整合が続いたため、開発中はオフライン対応を一時停止し、
-// 既存のService Workerとキャッシュを自動で解除する。
+// ===================== Service Worker（オフライン対応 build 375） =====================
+// アプリ本体と全データJSを端末にキャッシュし、機内モードでも起動して
+// クイズが解けるようにする。画面（index.html）はネットワーク優先なので、
+// オンライン時は常に最新版が開き、古い版に張り付かない。
+// 回答記録の同期は未送信キュー（pv_cloud_pending）が受け持つ。
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(regs => {
-    regs.forEach(r => r.unregister());
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.update().catch(() => {}); // 新buildのSWがあれば取りに行く
+    }).catch(() => {});
   });
-}
-if ('caches' in window) {
-  caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
 }
 
 
@@ -6396,9 +6463,8 @@ function pickIdiomDistractors(it, count) {
 // （以前は端末のlocalStorageだけに保存しており、別の端末やブラウザで開くと未学習に戻っていた）
 function pushIdiomStateToCloud(key) {
   const db = initFirebase();
-  if (!db) return;
   const nickname = getNickname();
-  if (!nickname) return;
+  if (!db || !nickname) { markPending('i', key); return; }
   const safe = sanitizeKey(key);
   const updates = {};
   updates[`users/${nickname}/idiomWeak/${safe}`] = loadJSON(LS_IDIOM_WEAK, {})[key] || null;
@@ -7216,11 +7282,8 @@ function recordIdiomAnswerLog(mode, item, ok, sessionId) {
       log[today].correct -= 1;
       saveJSON(LS.LOG, log);
     }
-    const db = initFirebase();
-    const nickname = getNickname();
-    if (db && nickname) {
-      db.ref(`users/${nickname}/log/${today}/correct`).set(firebase.database.ServerValue.increment(-1)).catch(() => {});
-    }
+    markPending('l', today);
+    flushPendingCloud();
 
     const answerLog = loadJSON(LS.ANSWER_LOG, {});
     const todayEntries = answerLog[today];
@@ -8389,6 +8452,7 @@ function startWordFocusQuiz(wordText) {
           const on = !m[k];
           keys.forEach(key => { if (on) m[key] = true; else delete m[key]; });
           saveJSON('pv_study_question_marks', m);
+          if (window.syncQuestionMarks) window.syncQuestionMarks();
           el.querySelectorAll('[data-dict-mark]').forEach(b => {
             b.classList.toggle('on', on);
             b.setAttribute('aria-pressed', String(on));
@@ -8554,6 +8618,7 @@ function startWordFocusQuiz(wordText) {
     const m = marks(); const k = markKey(rangeId, itemId);
     if (m[k]) delete m[k]; else m[k] = true;
     saveJSON(LS_MARKS, m);
+    if (window.syncQuestionMarks) window.syncQuestionMarks();
     return !!m[k];
   }
 
